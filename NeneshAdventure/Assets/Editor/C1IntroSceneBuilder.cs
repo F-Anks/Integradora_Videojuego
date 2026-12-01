@@ -41,6 +41,7 @@ namespace NeneshAdventure.Editor
             Camera cam = Camera.main;
             cam.orthographic = true;
             cam.orthographicSize = 4.5f;
+            cam.transparencySortMode = TransparencySortMode.Orthographic;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Palette.SkyDayTop;
             cam.nearClipPlane = 0.1f;
@@ -214,10 +215,23 @@ namespace NeneshAdventure.Editor
             dir.ValleyCloudA = SpawnSprite("ValleyCloudA", $"{Cutouts}/Cutout_CloudA.png", p, new Vector3(-4.5f, 3.5f, 0f), 0.45f, 4).transform;
             dir.ValleyCloudB = SpawnSprite("ValleyCloudB", $"{Cutouts}/Cutout_CloudB.png", p, new Vector3( 4.5f, 3.3f, 0f), 0.42f, 4).transform;
 
-            dir.ValleyTreeL = SpawnSprite("ValleyTreeL", $"{Cutouts}/Cutout_Tree.png", p, new Vector3(-6.8f, -3.65f, 0f), 0.68f, 30).transform;
-            dir.ValleyTreeR = SpawnSprite("ValleyTreeR", $"{Cutouts}/Cutout_Tree.png", p, new Vector3( 6.8f, -3.65f, 0f), 0.68f, 30, flipX: true).transform;
-            dir.ValleyBushL = SpawnSprite("ValleyBushL", $"{Cutouts}/Cutout_Bush.png", p, new Vector3(-5.2f, -4.25f, 0f), 0.45f, 35).transform;
-            dir.ValleyBushR = SpawnSprite("ValleyBushR", $"{Cutouts}/Cutout_Bush.png", p, new Vector3( 5.2f, -4.25f, 0f), 0.45f, 35, flipX: true).transform;
+            // Clean fence-free valley trees & rich foreground meadow bushes!
+            dir.ValleyTreeL = SpawnSprite("ValleyTreeL", $"{Cutouts}/Cutout_Tree_Clean.png", p, new Vector3(-7.4f, -4.35f, 0f), 0.70f, 30).transform;
+            dir.ValleyTreeR = SpawnSprite("ValleyTreeR", $"{Cutouts}/Cutout_Tree_Clean.png", p, new Vector3( 7.4f, -4.35f, 0f), 0.70f, 30, flipX: true).transform;
+            dir.ValleyBushL = SpawnSprite("ValleyBushL", $"{Cutouts}/Cutout_Bush.png", p, new Vector3(-4.8f, -4.45f, 0f), 0.40f, 35).transform;
+            dir.ValleyBushR = SpawnSprite("ValleyBushR", $"{Cutouts}/Cutout_Bush.png", p, new Vector3( 4.8f, -4.45f, 0f), 0.40f, 35, flipX: true).transform;
+
+            // Extra hillside shrubbery so the valley slopes feel lush and alive!
+            Vector3[] extraValleyBushes = {
+                new Vector3(-7.0f, -4.55f, 0.36f),
+                new Vector3(-3.1f, -4.60f, 0.30f),
+                new Vector3(-1.4f, -4.85f, 0.28f),
+                new Vector3( 1.6f, -4.85f, 0.28f),
+                new Vector3( 4.15f, -4.60f, 0.30f),
+                new Vector3( 7.0f, -4.55f, 0.36f),
+            };
+            for (int i = 0; i < extraValleyBushes.Length; i++)
+                SpawnSprite($"ValleyExtraBush_{i}", $"{Cutouts}/Cutout_Bush.png", p, new Vector3(extraValleyBushes[i].x, extraValleyBushes[i].y, 0f), extraValleyBushes[i].z, 33 + (i % 2), flipX: i % 2 == 1);
 
             dir.ValleyDeerA = BuildDeer2D("ValleyDeerA", p, 12);
             dir.ValleyDeerB = BuildDeer2D("ValleyDeerB", p, 12);
@@ -236,52 +250,60 @@ namespace NeneshAdventure.Editor
             dir.VillageStageRoot = root;
             Transform p = root.transform;
 
-            // Overscanned 2D backdrop covering all pans & zooms (cobble ground + village horizon built into art!)
-            var bgSR = SpawnSprite("VillageBackdrop", $"{Cutouts}/Backdrop_Tupu2D.png", p, new Vector3(0f, 0.25f, 0f), 2.45f, 0);
+            // Full-scale Tupu Plaza backdrop (scale 1.52f -> keeps entire cobblestone plaza y=-4.4..-2.15 + painted cottages in view!)
+            var bgSR = SpawnSprite("VillageBackdrop", $"{Cutouts}/Backdrop_Tupu2D.png", p, new Vector3(0f, 0.15f, 0f), 1.52f, 0);
             dir.VillageBackdropSR = bgSR;
 
-            // Cottages & Trees framing left & right (pushed wide so plaza actors & table sit clearly on cobbles!)
-            SpawnSprite("PlazaCottageL", $"{Cutouts}/Cutout_Cottage.png", p, new Vector3(-7.9f, -2.15f, 0f), 0.56f, 7);
-            SpawnSprite("PlazaCottageR", $"{Cutouts}/Cutout_Cottage.png", p, new Vector3( 7.9f, -2.15f, 0f), 0.56f, 7, flipX: true);
-            SpawnSprite("PlazaTreeL", $"{Cutouts}/Cutout_Tree.png", p, new Vector3(-9.4f, -2.45f, 0f), 0.80f, 10);
-            SpawnSprite("PlazaTreeR", $"{Cutouts}/Cutout_Tree.png", p, new Vector3( 9.4f, -2.45f, 0f), 0.80f, 10, flipX: true);
-            SpawnSprite("PlazaBushL", $"{Cutouts}/Cutout_Bush.png", p, new Vector3(-6.4f, -4.45f, 0f), 0.40f, 34);
-            SpawnSprite("PlazaBushR", $"{Cutouts}/Cutout_Bush.png", p, new Vector3( 6.4f, -4.45f, 0f), 0.40f, 34, flipX: true);
+            // Natural framing trees (no wooden fences) & abundant shrubbery along plaza border
+            SpawnSprite("PlazaTreeL", $"{Cutouts}/Cutout_Tree_Clean.png", p, new Vector3(-9.5f, -3.55f, 0f), 0.72f, 8);
+            SpawnSprite("PlazaTreeR", $"{Cutouts}/Cutout_Tree_Clean.png", p, new Vector3( 9.5f, -3.55f, 0f), 0.72f, 8, flipX: true);
+            Vector4[] plazaBushes = {
+                new Vector4(-6.2f, -2.55f, 0.24f, 4),
+                new Vector4(-4.6f, -2.30f, 0.22f, 4),
+                new Vector4(-0.9f, -2.18f, 0.20f, 3),
+                new Vector4( 1.0f, -2.18f, 0.21f, 3),
+                new Vector4( 4.6f, -2.35f, 0.22f, 4),
+                new Vector4( 6.4f, -2.65f, 0.25f, 4),
+                new Vector4(-6.3f, -4.45f, 0.36f, 34),
+                new Vector4( 6.3f, -4.45f, 0.36f, 34),
+            };
+            for (int i = 0; i < plazaBushes.Length; i++)
+                SpawnSprite($"PlazaBush_{i}", $"{Cutouts}/Cutout_Bush.png", p, new Vector3(plazaBushes[i].x, plazaBushes[i].y, 0f), plazaBushes[i].z, (int)plazaBushes[i].w, flipX: i % 2 == 1);
 
-            // Tall Medieval Tower (Intact & Broken swap in Shot 5!)
-            dir.TowerIntact2D = SpawnSprite("TowerIntact2D", $"{Sprites2D}/Prop_TowerIntact2D.png", p, new Vector3(2.45f, -1.95f, 0f), 0.68f, 6).transform;
-            dir.TowerBroken2D = SpawnSprite("TowerBroken2D", $"{Sprites2D}/Prop_TowerBroken2D.png", p, new Vector3(2.45f, -1.95f, 0f), 0.68f, 6).transform;
+            // Tall Medieval Tower anchored firmly ON back-right edge of cobblestone plaza (y = -2.35f!)
+            dir.TowerIntact2D = SpawnSprite("TowerIntact2D", $"{Sprites2D}/Prop_TowerIntact2D.png", p, new Vector3(2.55f, -2.35f, 0f), 0.62f, 6).transform;
+            dir.TowerBroken2D = SpawnSprite("TowerBroken2D", $"{Sprites2D}/Prop_TowerBroken2D.png", p, new Vector3(2.55f, -2.35f, 0f), 0.62f, 6).transform;
             dir.TowerBroken2D.gameObject.SetActive(false);
 
-            dir.Boulder2D = SpawnSprite("CatapultBoulder2D", $"{Sprites2D}/Prop_Boulder2D.png", p, Vector3.zero, 0.85f, 28).transform;
+            dir.Boulder2D = SpawnSprite("CatapultBoulder2D", $"{Sprites2D}/Prop_Boulder2D.png", p, Vector3.zero, 0.80f, 28).transform;
             dir.TowerImpactDust2D = SpawnSprite("TowerImpactDust2D", $"{Cutouts}/Cutout_DustCloud2D.png", p, Vector3.zero, 0.45f, 29).transform;
             dir.TowerDebrisTiles = new Transform[7];
             for (int i = 0; i < 7; i++)
-                dir.TowerDebrisTiles[i] = SpawnSprite($"RoofDebris_{i}", $"{Sprites2D}/Prop_RoofDebris2D.png", p, Vector3.zero, 0.72f, 29).transform;
+                dir.TowerDebrisTiles[i] = SpawnSprite($"RoofDebris_{i}", $"{Sprites2D}/Prop_RoofDebris2D.png", p, Vector3.zero, 0.68f, 29).transform;
 
-            // Furniture & Work Props (aligned on cobble lane, zero cottage overlap)
-            dir.BanquetTable2D = SpawnSprite("BanquetTable2D", $"{Sprites2D}/Prop_BanquetTable2D.png", p, new Vector3(-2.75f, -2.95f, 0f), 0.78f, 15).transform;
-            dir.AnvilForge2D = SpawnSprite("AnvilForge2D", $"{Sprites2D}/Prop_AnvilForge2D.png", p, new Vector3(3.35f, -2.95f, 0f), 0.58f, 16).transform;
-            dir.PlazaExtraBarrel2D = SpawnSprite("PlazaBarrel2D", $"{Sprites2D}/Prop_Barrel2D.png", p, new Vector3(5.15f, -2.75f, 0f), 0.65f, 16).transform;
-            dir.CarriedCrate2D = SpawnSprite("CarriedCrate2D", $"{Sprites2D}/Prop_Crate2D.png", p, Vector3.zero, 0.62f, 19).transform;
-            dir.NeneshWorkBarrel2D = SpawnSprite("NeneshWorkBarrel2D", $"{Sprites2D}/Prop_Barrel2D.png", p, Vector3.zero, 0.72f, 21).transform;
+            // Furniture & Work Props cleanly resting on the cobblestone plaza (y = -3.15f .. -3.10f)
+            dir.BanquetTable2D = SpawnSprite("BanquetTable2D", $"{Sprites2D}/Prop_BanquetTable2D.png", p, new Vector3(-3.05f, -3.15f, 0f), 0.68f, 15).transform;
+            dir.AnvilForge2D = SpawnSprite("AnvilForge2D", $"{Sprites2D}/Prop_AnvilForge2D.png", p, new Vector3(3.35f, -3.10f, 0f), 0.56f, 16).transform;
+            dir.PlazaExtraBarrel2D = SpawnSprite("PlazaBarrel2D", $"{Sprites2D}/Prop_Barrel2D.png", p, new Vector3(5.35f, -2.95f, 0f), 0.60f, 16).transform;
+            dir.CarriedCrate2D = SpawnPartSprite("CarriedCrate2D", $"{Sprites2D}/Prop_Crate2D.png", p, new Vector3(0f, 0f, -18 * 0.04f - 5 * 0.002f), 0.52f, 18 * 20 + 5, keepZ: true).transform;
+            dir.NeneshWorkBarrel2D = SpawnPartSprite("NeneshWorkBarrel2D", $"{Sprites2D}/Prop_Barrel2D.png", p, new Vector3(0f, 0f, -22 * 0.04f - 5 * 0.002f), 0.62f, 22 * 20 + 5, keepZ: true).transform;
 
-            // Characters
+            // Characters (feet grounded at localY = 0!)
             dir.VillagerEaterA = BuildVillager2D("VillagerEaterA", p, "VillagerA_Torso.png", "Villager_HeadHappy.png", "Villager_HeadShock.png", false, 14);
             dir.VillagerEaterB = BuildVillager2D("VillagerEaterB", p, "VillagerB_Torso.png", "Villager_HeadHappy.png", "Villager_HeadShock.png", false, 14);
             dir.VillagerSmith = BuildVillager2D("VillagerSmith", p, "VillagerC_Torso.png", "Villager_HeadSmith.png", "Villager_HeadShock.png", true, 15);
             dir.VillagerCarrier = BuildVillager2D("VillagerCarrier", p, "VillagerB_Torso.png", "Villager_HeadHappy.png", "Villager_HeadShock.png", false, 18);
 
             dir.AlertWomanVillage = BuildAlertWoman2D("AlertWomanVillage", p, 13);
-            dir.ScreamWave2D = SpawnSprite("ScreamWave2D", $"{Cutouts}/Cutout_ScreamWave2D.png", p, Vector3.zero, 0.90f, 24).transform;
+            dir.ScreamWave2D = SpawnSprite("ScreamWave2D", $"{Cutouts}/Cutout_ScreamWave2D.png", p, Vector3.zero, 0.45f, 24).transform;
 
             dir.NeneshVillage = BuildNenesh2D("NeneshVillage", p, false, 10);
-            dir.SicseVillage = BuildSicse2D("SicseVillage", p, 25);
-            dir.ChickenVillage = BuildChicken2D("ChickenVillage", p, 26);
+            dir.SicseVillage = BuildSicse2D("SicseVillage", p, 26);
+            dir.ChickenVillage = BuildChicken2D("ChickenVillage", p, 27);
 
-            dir.ChaseDustVillage = new Transform[3];
-            for (int i = 0; i < 3; i++)
-                dir.ChaseDustVillage[i] = SpawnSprite($"ChaseDust_{i}", $"{Cutouts}/Cutout_DustCloud2D.png", p, Vector3.zero, 0.65f, 24).transform;
+            dir.ChaseDustVillage = new Transform[2];
+            for (int i = 0; i < 2; i++)
+                dir.ChaseDustVillage[i] = SpawnSprite($"ChaseDust_{i}", $"{Cutouts}/Cutout_DustCloud2D.png", p, Vector3.zero, 0.28f, 24).transform;
         }
 
         // =====================================================================
@@ -294,47 +316,53 @@ namespace NeneshAdventure.Editor
             dir.ForestStageRoot = root;
             Transform p = root.transform;
 
-            // Overscanned 2D Village-to-Forest Backdrop (zero flat color bands!)
-            dir.BorderSkyBackdropSR = SpawnSprite("BorderVillageBackdrop", $"{Cutouts}/Backdrop_Tupu2D.png", p, new Vector3(-1.0f, 0.20f, 0f), 2.50f, 0);
+            // Cohesive Village-Left -> Cobble/Dirt Trail Center -> Dense Woods-Right backdrop (zero house overlap in woods!)
+            dir.BorderSkyBackdropSR = SpawnSprite("BorderVillageBackdrop", $"{Cutouts}/Backdrop_BorderForest2D.png", p, new Vector3(0f, 0.15f, 0f), 1.52f, 0);
 
-            // Left (-X): Village Border Cottages + Tower (pushed left & modest size so center/left foreground stays open!)
-            SpawnSprite("BorderCottageL", $"{Cutouts}/Cutout_Cottage.png", p, new Vector3(-6.8f, -2.20f, 0f), 0.56f, 6);
-            SpawnSprite("BorderCottageMid", $"{Cutouts}/Cutout_Cottage.png", p, new Vector3(-3.5f, -2.10f, 0f), 0.48f, 5, flipX: true);
-            SpawnSprite("BorderTowerBG", $"{Sprites2D}/Prop_TowerIntact2D.png", p, new Vector3(-5.2f, -1.95f, 0f), 0.52f, 4);
-
-            // Fire Plumes over burning village roofs (proportioned so roofs burn visibly without blocking foreground action!)
+            // Fire Plumes aligned cleanly on the painted Tupu left cottages' thatch & chimney tops (below top letterbox)!
             Vector3[] firePos = {
-                new Vector3(-6.8f, -0.45f, 0f),
-                new Vector3(-3.5f, -0.55f, 0f),
-                new Vector3(-5.2f,  0.65f, 0f),
-                new Vector3(-2.4f, -0.75f, 0f),
+                new Vector3(-6.75f, -0.85f, 0f),
+                new Vector3(-5.65f, -0.45f, 0f),
+                new Vector3(-4.15f, -1.05f, 0f),
+                new Vector3(-5.95f, -1.55f, 0f),
             };
             dir.FirePlumesBorder = new Transform[firePos.Length];
             for (int i = 0; i < firePos.Length; i++)
             {
-                dir.FirePlumesBorder[i] = SpawnSprite($"BorderFirePlume_{i}", $"{Cutouts}/Cutout_FirePlume2D.png", p, firePos[i], 0.32f, 8 + (i % 2), flipX: i % 2 == 1).transform;
+                dir.FirePlumesBorder[i] = SpawnSprite($"BorderFirePlume_{i}", $"{Cutouts}/Cutout_FirePlume2D.png", p, firePos[i], 0.24f, 6 + (i % 2), flipX: i % 2 == 1).transform;
                 dir.FirePlumesBorder[i].gameObject.SetActive(false);
             }
 
-            // Right (+X): Lush Forest Trees & Layered Chicken-Hide Bushes
-            SpawnSprite("ForestTree_A", $"{Cutouts}/Cutout_Tree.png", p, new Vector3(3.2f, -2.35f, 0f), 0.78f, 7);
-            SpawnSprite("ForestTree_B", $"{Cutouts}/Cutout_Tree.png", p, new Vector3(6.4f, -2.40f, 0f), 0.84f, 8, flipX: true);
-            SpawnSprite("ForestTree_FG", $"{Cutouts}/Cutout_Tree.png", p, new Vector3(9.2f, -2.65f, 0f), 0.90f, 32);
+            // Right (+X): Fence-free Forest Trees & Rich Multi-layer Bushes framing meadow & trail!
+            SpawnSprite("ForestTree_A", $"{Cutouts}/Cutout_Tree_Clean.png", p, new Vector3(4.8f, -2.85f, 0f), 0.72f, 7);
+            SpawnSprite("ForestTree_B", $"{Cutouts}/Cutout_Tree_Clean.png", p, new Vector3(7.6f, -3.15f, 0f), 0.84f, 9, flipX: true);
+            SpawnSprite("ForestTree_FG", $"{Cutouts}/Cutout_Tree_Clean.png", p, new Vector3(9.6f, -3.65f, 0f), 0.90f, 32);
 
-            dir.ForestRootProp2D = SpawnSprite("TreeRootTrip2D", $"{Sprites2D}/Prop_TreeRoot2D.png", p, new Vector3(0.35f, -2.75f, 0f), 0.65f, 18).transform;
-            dir.HideBushBack2D = SpawnSprite("HideBushBack2D", $"{Cutouts}/Cutout_Bush.png", p, new Vector3(3.95f, -2.70f, 0f), 0.34f, 19, flipX: true).transform;
-            dir.HideBushFront2D = SpawnSprite("HideBushFront2D", $"{Cutouts}/Cutout_Bush.png", p, new Vector3(4.25f, -2.95f, 0f), 0.38f, 26).transform;
+            // Abundant natural bushes along forest line and village edge
+            Vector4[] forestEdgeBushes = {
+                new Vector4(-7.5f, -3.85f, 0.30f, 30),
+                new Vector4(-4.5f, -2.75f, 0.22f, 4),
+                new Vector4( 1.9f, -2.55f, 0.24f, 6),
+                new Vector4( 5.6f, -3.55f, 0.34f, 20),
+                new Vector4( 7.2f, -3.95f, 0.38f, 28),
+            };
+            for (int i = 0; i < forestEdgeBushes.Length; i++)
+                SpawnSprite($"ForestEdgeBush_{i}", $"{Cutouts}/Cutout_Bush.png", p, new Vector3(forestEdgeBushes[i].x, forestEdgeBushes[i].y, 0f), forestEdgeBushes[i].z, (int)forestEdgeBushes[i].w, flipX: i % 2 == 1);
+
+            dir.ForestRootProp2D = SpawnSprite("TreeRootTrip2D", $"{Sprites2D}/Prop_TreeRoot2D.png", p, new Vector3(-0.35f, -3.45f, 0f), 0.56f, 18).transform;
+            dir.HideBushBack2D = SpawnSprite("HideBushBack2D", $"{Cutouts}/Cutout_Bush.png", p, new Vector3(3.95f, -3.05f, 0f), 0.32f, 19, flipX: true).transform;
+            dir.HideBushFront2D = SpawnSprite("HideBushFront2D", $"{Cutouts}/Cutout_Bush.png", p, new Vector3(4.15f, -3.35f, 0f), 0.36f, 26).transform;
 
             // Shot 4 Actors
             dir.SicseForest = BuildSicse2D("SicseForest", p, 25);
             dir.ChickenForest = BuildChicken2D("ChickenForest", p, 24);
-            dir.ForestTripDust2D = SpawnSprite("ForestTripDust2D", $"{Cutouts}/Cutout_DustCloud2D.png", p, Vector3.zero, 0.75f, 21).transform;
-            dir.ShadowRaidersCluster2D = SpawnSprite("ShadowCluster2D", $"{Cutouts}/Cutout_ShadowRaiders2D.png", p, Vector3.zero, 0.72f, 20).transform;
+            dir.ForestTripDust2D = SpawnSprite("ForestTripDust2D", $"{Cutouts}/Cutout_DustCloud2D.png", p, Vector3.zero, 0.45f, 21).transform;
+            dir.ShadowRaidersCluster2D = SpawnSprite("ShadowCluster2D", $"{Cutouts}/Cutout_ShadowRaiders2D.png", p, Vector3.zero, 0.50f, 20).transform;
             dir.ShadowRaiders2D = new Puppet2DHumanoid[3];
             for (int i = 0; i < 3; i++)
                 dir.ShadowRaiders2D[i] = BuildRaider2D($"ShadowRaider_{i}", p, false, 23);
 
-            var ambushSack = SpawnSprite("AmbushSack2D", $"{Sprites2D}/Prop_SackFrontRim2D.png", p, Vector3.zero, 0.95f, 27);
+            var ambushSack = SpawnSprite("AmbushSack2D", $"{Sprites2D}/Prop_SackFrontRim2D.png", p, Vector3.zero, 1.05f, 28);
             dir.AmbushSackOverlay2D = ambushSack.transform;
 
             // Shot 6 & 8 Raid Crowd + Loot Props
@@ -346,26 +374,27 @@ namespace NeneshAdventure.Editor
             dir.BorderVillagers[0] = BuildVillager2D("BorderDefender", p, "VillagerA_Torso.png", "Villager_HeadSmith.png", "Villager_HeadShock.png", true, 21);
             dir.BorderVillagers[1] = BuildVillager2D("BorderRunner", p, "VillagerB_Torso.png", "Villager_HeadHappy.png", "Villager_HeadShock.png", false, 16);
 
-            dir.StolenBarrelProp2D = SpawnSprite("StolenBarrel2D", $"{Sprites2D}/Prop_Barrel2D.png", p, Vector3.zero, 0.68f, 19).transform;
-            dir.StolenGoldSackProp2D = SpawnSprite("StolenGoldSack2D", $"{Sprites2D}/Prop_GoldSack2D.png", p, Vector3.zero, 0.65f, 26).transform;
+            dir.StolenBarrelProp2D = SpawnSprite("StolenBarrel2D", $"{Sprites2D}/Prop_Barrel2D.png", p, Vector3.zero, 0.62f, 19).transform;
+            dir.StolenGoldSackProp2D = SpawnSprite("StolenGoldSack2D", $"{Sprites2D}/Prop_GoldSack2D.png", p, Vector3.zero, 0.56f, 28).transform;
 
             // Shot 7 Layered Burlap Sack (Back 20 < SicseHead 22 < FrontRim 24 < RopeKnot 25, all x20)
             var sackRoot = new GameObject("StruggleSackRoot").transform;
             sackRoot.SetParent(p, false);
             dir.StruggleSackRoot = sackRoot;
             SpawnSprite("SackBack2D", $"{Sprites2D}/Prop_SackBack2D.png", sackRoot, Vector3.zero, 0.82f, 20);
-            var sHeadSR = SpawnSprite("SicseHeadInSack2D", $"{Sprites2D}/Sicse_HeadPanic.png", sackRoot, new Vector3(0f, 0.54f, 0f), 0.38f, 22);
+            var sHeadSR = SpawnSprite("SicseHeadInSack2D", $"{Sprites2D}/Sicse_HeadPanic.png", sackRoot, new Vector3(0f, 0.48f, 0f), 0.29f, 22);
             dir.SicseHeadInSackSR = sHeadSR;
             SpawnSprite("SackFrontRim2D", $"{Sprites2D}/Prop_SackFrontRim2D.png", sackRoot, new Vector3(0f, -0.04f, 0f), 0.82f, 24);
-            dir.RopeKnot2D = SpawnSprite("RopeKnot2D", $"{Sprites2D}/Prop_RopeKnot2D.png", sackRoot, new Vector3(0f, 0.38f, 0f), 0.68f, 25).transform;
+            dir.RopeKnot2D = SpawnSprite("RopeKnot2D", $"{Sprites2D}/Prop_RopeKnot2D.png", sackRoot, new Vector3(0f, 0.36f, 0f), 0.68f, 25).transform;
 
             dir.RaiderCaptor = BuildRaider2D("RaiderCaptor", p, false, 23);
-            dir.StruggleDust2D = SpawnSprite("StruggleDust2D", $"{Cutouts}/Cutout_DustCloud2D.png", p, Vector3.zero, 0.45f, 25).transform;
+            dir.StruggleDust2D = SpawnSprite("StruggleDust2D", $"{Cutouts}/Cutout_DustCloud2D.png", p, Vector3.zero, 0.26f, 19).transform;
 
-            // Shot 8 Hero + Ground Barrel Lid & Forest Stick
-            SpawnSprite("BrokenBarrelGround2D", $"{Sprites2D}/Prop_Barrel2D.png", p, new Vector3(-3.85f, -3.05f, 0f), 0.68f, 16).transform.rotation = Quaternion.Euler(0f, 0f, -72f);
-            dir.WorldBarrelLid2D = SpawnSprite("WorldBarrelLid2D", $"{Sprites2D}/Prop_BarrelLid2D.png", p, new Vector3(-3.45f, -3.22f, 0f), 0.62f, 20).transform;
-            dir.WorldForestStick2D = SpawnSprite("WorldForestStick2D", $"{Sprites2D}/Prop_ForestStick2D.png", p, new Vector3(-1.85f, -3.22f, 0f), 0.56f, 20).transform;
+            // Shot 8 Hero + Grounded Broken Barrel, Barrel Lid & Forest Stick (hidden during Shot 4!)
+            dir.BrokenBarrelGround2D = SpawnSprite("BrokenBarrelGround2D", $"{Sprites2D}/Prop_Barrel2D.png", p, new Vector3(-2.15f, -3.65f, 0f), 0.58f, 14).transform;
+            dir.BrokenBarrelGround2D.rotation = Quaternion.Euler(0f, 0f, -72f);
+            dir.WorldBarrelLid2D = SpawnSprite("WorldBarrelLid2D", $"{Sprites2D}/Prop_BarrelLid2D.png", p, new Vector3(-2.95f, -3.72f, 0f), 0.58f, 20).transform;
+            dir.WorldForestStick2D = SpawnSprite("WorldForestStick2D", $"{Sprites2D}/Prop_ForestStick2D.png", p, new Vector3(-1.35f, -3.72f, 0f), 0.52f, 20).transform;
             dir.WorldForestStick2D.rotation = Quaternion.Euler(0f, 0f, 76f);
 
             dir.NeneshBorder = BuildNenesh2D("NeneshBorder", p, true, 28);
@@ -378,15 +407,14 @@ namespace NeneshAdventure.Editor
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
-            go.AddComponent<SortingGroup>();
             var rig = go.AddComponent<Puppet2DHumanoid>();
 
             var body = new GameObject("BodyRoot").transform;
             body.SetParent(go.transform, false);
             rig.BodyRoot = body;
 
-            // Uniform coherent puppet scale (~2.1 units tall) with seamless neck/shoulder/hip joints
-            var tSR = SpawnPartSprite("Torso", $"{Sprites2D}/Nenesh_Torso.png", body, new Vector3(0f, 0.84f, 0f), 0.25f, 4);
+            // Grounded at localY = 0: boot soles rest directly at transform.position.y!
+            var tSR = SpawnPartSprite("Torso", $"{Sprites2D}/Nenesh_Torso.png", body, new Vector3(0f, 1.29f, 0f), 0.25f, 4);
             rig.TorsoSR = tSR;
 
             rig.HeadCalm = LoadSprite($"{Sprites2D}/Nenesh_Head.png");
@@ -398,8 +426,8 @@ namespace NeneshAdventure.Editor
             rig.HeadPivot = headSR.transform;
             rig.HeadSR = headSR;
 
-            var legL = SpawnPartSprite("LegL", $"{Sprites2D}/Nenesh_LegL.png", body, new Vector3(-0.17f, 0.56f, 0f), 0.25f, 2);
-            var legR = SpawnPartSprite("LegR", $"{Sprites2D}/Nenesh_LegR.png", body, new Vector3( 0.17f, 0.56f, 0f), 0.25f, 3);
+            var legL = SpawnPartSprite("LegL", $"{Sprites2D}/Nenesh_LegL.png", body, new Vector3(-0.17f, 1.01f, 0f), 0.25f, 2);
+            var legR = SpawnPartSprite("LegR", $"{Sprites2D}/Nenesh_LegR.png", body, new Vector3( 0.17f, 1.01f, 0f), 0.25f, 3);
             rig.LegLPivot = legL.transform;
             rig.LegRPivot = legR.transform;
 
@@ -414,8 +442,8 @@ namespace NeneshAdventure.Editor
                 lid.gameObject.SetActive(false);
                 rig.HandPropL = lid;
 
-                var stk = SpawnPartSprite("HandForestStick", $"{Sprites2D}/Prop_ForestStick2D.png", armR.transform, new Vector3(0f, -2.45f, 0f), 2.35f, 8);
-                stk.transform.localRotation = Quaternion.Euler(0f, 0f, -55f);
+                var stk = SpawnPartSprite("HandForestStick", $"{Sprites2D}/Prop_ForestStick2D.png", armR.transform, new Vector3(0.45f, -2.55f, 0f), 2.35f, 8);
+                stk.transform.localRotation = Quaternion.Euler(0f, 0f, -110f);
                 stk.gameObject.SetActive(false);
                 rig.HandPropR = stk;
             }
@@ -429,14 +457,13 @@ namespace NeneshAdventure.Editor
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
-            go.AddComponent<SortingGroup>();
             var rig = go.AddComponent<Puppet2DHumanoid>();
 
             var body = new GameObject("BodyRoot").transform;
             body.SetParent(go.transform, false);
             rig.BodyRoot = body;
 
-            var tSR = SpawnPartSprite("Torso", $"{Sprites2D}/Raider_Torso.png", body, new Vector3(0f, 0.92f, 0f), 0.25f, 4);
+            var tSR = SpawnPartSprite("Torso", $"{Sprites2D}/Raider_Torso.png", body, new Vector3(0f, 1.20f, 0f), 0.25f, 4);
             rig.TorsoSR = tSR;
 
             rig.HeadCalm = LoadSprite($"{Sprites2D}/Raider_Head.png");
@@ -444,8 +471,8 @@ namespace NeneshAdventure.Editor
             rig.HeadPivot = headSR.transform;
             rig.HeadSR = headSR;
 
-            rig.LegLPivot = SpawnPartSprite("LegL", $"{Sprites2D}/Raider_LegL.png", body, new Vector3(-0.22f, 0.56f, 0f), 0.25f, 2).transform;
-            rig.LegRPivot = SpawnPartSprite("LegR", $"{Sprites2D}/Raider_LegR.png", body, new Vector3( 0.22f, 0.56f, 0f), 0.25f, 3).transform;
+            rig.LegLPivot = SpawnPartSprite("LegL", $"{Sprites2D}/Raider_LegL.png", body, new Vector3(-0.22f, 0.84f, 0f), 0.25f, 2).transform;
+            rig.LegRPivot = SpawnPartSprite("LegR", $"{Sprites2D}/Raider_LegR.png", body, new Vector3( 0.22f, 0.84f, 0f), 0.25f, 3).transform;
 
             var armL = SpawnPartSprite("ArmL", $"{Sprites2D}/Raider_ArmL.png", tSR.transform, new Vector3(-1.20f, 0.88f, 0f), 0.94f, 7);
             var armR = SpawnPartSprite("ArmR", $"{Sprites2D}/Raider_ArmR.png", tSR.transform, new Vector3( 1.20f, 0.88f, 0f), 0.94f, 1);
@@ -466,19 +493,18 @@ namespace NeneshAdventure.Editor
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
-            go.AddComponent<SortingGroup>();
             var rig = go.AddComponent<Puppet2DHumanoid>();
 
             var body = new GameObject("BodyRoot").transform;
             body.SetParent(go.transform, false);
             rig.BodyRoot = body;
 
-            var legL = SpawnPartSprite("LegL", $"{Sprites2D}/Villager_Leg.png", body, new Vector3(-0.13f, 0.44f, 0f), 0.23f, 2);
-            var legR = SpawnPartSprite("LegR", $"{Sprites2D}/Villager_Leg.png", body, new Vector3( 0.13f, 0.44f, 0f), 0.23f, 3);
+            var legL = SpawnPartSprite("LegL", $"{Sprites2D}/Villager_Leg.png", body, new Vector3(-0.14f, 0.44f, 0f), 0.26f, 2);
+            var legR = SpawnPartSprite("LegR", $"{Sprites2D}/Villager_Leg.png", body, new Vector3( 0.14f, 0.44f, 0f), 0.26f, 3);
             rig.LegLPivot = legL.transform;
             rig.LegRPivot = legR.transform;
 
-            var dress = SpawnPartSprite("DressTorso", $"{Sprites2D}/Woman_DressTorso.png", body, new Vector3(0f, 0.66f, 0f), 0.28f, 4);
+            var dress = SpawnPartSprite("DressTorso", $"{Sprites2D}/Woman_DressTorso.png", body, new Vector3(0f, 0.72f, 0f), 0.30f, 4);
             rig.TorsoSR = dress;
 
             rig.HeadCalm = LoadSprite($"{Sprites2D}/Woman_HeadCalm.png");
@@ -504,17 +530,16 @@ namespace NeneshAdventure.Editor
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
-            go.AddComponent<SortingGroup>();
             var rig = go.AddComponent<Puppet2DHumanoid>();
 
             var body = new GameObject("BodyRoot").transform;
             body.SetParent(go.transform, false);
             rig.BodyRoot = body;
 
-            rig.LegLPivot = SpawnPartSprite("LegL", $"{Sprites2D}/Villager_Leg.png", body, new Vector3(-0.14f, 0.46f, 0f), 0.26f, 2).transform;
-            rig.LegRPivot = SpawnPartSprite("LegR", $"{Sprites2D}/Villager_Leg.png", body, new Vector3( 0.14f, 0.46f, 0f), 0.26f, 3).transform;
+            rig.LegLPivot = SpawnPartSprite("LegL", $"{Sprites2D}/Villager_Leg.png", body, new Vector3(-0.16f, 0.49f, 0f), 0.30f, 2).transform;
+            rig.LegRPivot = SpawnPartSprite("LegR", $"{Sprites2D}/Villager_Leg.png", body, new Vector3( 0.16f, 0.49f, 0f), 0.30f, 3).transform;
 
-            var tSR = SpawnPartSprite("Torso", $"{Sprites2D}/{torsoFile}", body, new Vector3(0f, 0.60f, 0f), 0.27f, 4);
+            var tSR = SpawnPartSprite("Torso", $"{Sprites2D}/{torsoFile}", body, new Vector3(0f, 0.67f, 0f), 0.31f, 4);
             rig.TorsoSR = tSR;
 
             rig.HeadCalm = LoadSprite($"{Sprites2D}/{calmHead}");
@@ -544,14 +569,13 @@ namespace NeneshAdventure.Editor
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
-            go.AddComponent<SortingGroup>();
             var rig = go.AddComponent<Puppet2DAnimal>();
 
             var body = new GameObject("BodyRoot").transform;
             body.SetParent(go.transform, false);
             rig.BodyRoot = body;
 
-            var bSR = SpawnPartSprite("SicseBody", $"{Sprites2D}/Sicse_Body.png", body, new Vector3(0f, 0.62f, 0f), 0.25f, 4);
+            var bSR = SpawnPartSprite("SicseBody", $"{Sprites2D}/Sicse_Body.png", body, new Vector3(0f, 0.86f, 0f), 0.25f, 4);
             rig.BodySR = bSR;
 
             rig.HeadHappy = LoadSprite($"{Sprites2D}/Sicse_HeadHappy.png");
@@ -574,7 +598,6 @@ namespace NeneshAdventure.Editor
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
-            go.AddComponent<SortingGroup>();
             var rig = go.AddComponent<Puppet2DAnimal>();
 
             var body = new GameObject("BodyRoot").transform;
@@ -595,13 +618,12 @@ namespace NeneshAdventure.Editor
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
-            go.AddComponent<SortingGroup>();
             var rig = go.AddComponent<Puppet2DAnimal>();
             var body = new GameObject("BodyRoot").transform;
             body.SetParent(go.transform, false);
             rig.BodyRoot = body;
 
-            var bSR = SpawnPartSprite("DeerBody", $"{Sprites2D}/Fauna_DeerBody2D.png", body, Vector3.zero, 0.42f, 4);
+            var bSR = SpawnPartSprite("DeerBody", $"{Sprites2D}/Fauna_DeerBody2D.png", body, new Vector3(0f, 0.26f, 0f), 0.36f, 4);
             rig.BodySR = bSR;
             var hSR = SpawnPartSprite("DeerHead", $"{Sprites2D}/Fauna_DeerHead2D.png", bSR.transform, new Vector3(0.75f, 0.28f, 0f), 0.92f, 6);
             rig.HeadPivot = hSR.transform;
@@ -614,7 +636,6 @@ namespace NeneshAdventure.Editor
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
-            go.AddComponent<SortingGroup>();
             var rig = go.AddComponent<Puppet2DAnimal>();
             var body = new GameObject("BodyRoot").transform;
             body.SetParent(go.transform, false);
@@ -631,13 +652,13 @@ namespace NeneshAdventure.Editor
         // HELPERS & UI
         // =====================================================================
         static SpriteRenderer SpawnSprite(string name, string assetPath, Transform parent, Vector3 localPos, float scale, int order, bool flipX = false)
-            => SpawnPartSprite(name, assetPath, parent, localPos, scale, order * 20, flipX);
+            => SpawnPartSprite(name, assetPath, parent, new Vector3(localPos.x, localPos.y, -order * 0.04f), scale, order * 20, flipX, keepZ: true);
 
-        static SpriteRenderer SpawnPartSprite(string name, string assetPath, Transform parent, Vector3 localPos, float scale, int rawOrder, bool flipX = false)
+        static SpriteRenderer SpawnPartSprite(string name, string assetPath, Transform parent, Vector3 localPos, float scale, int rawOrder, bool flipX = false, bool keepZ = false)
         {
             var go = new GameObject(name);
             if (parent != null) go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPos;
+            go.transform.localPosition = keepZ ? localPos : new Vector3(localPos.x, localPos.y, -rawOrder * 0.002f);
             go.transform.localScale = new Vector3((flipX ? -1f : 1f) * scale, scale, 1f);
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = LoadSprite(assetPath);

@@ -104,6 +104,7 @@ namespace NeneshAdventure.Cutscenes
 
         public Transform WorldBarrelLid2D;
         public Transform WorldForestStick2D;
+        public Transform BrokenBarrelGround2D;
 
         [Header("UI Overlays (Clean Freeze-Frame & Impact Snap)")]
         public CanvasGroup BurstOverlay;
@@ -269,6 +270,9 @@ namespace NeneshAdventure.Cutscenes
             SetActiveSafe(StruggleDust2D, false);
             SetActiveSafe(StolenBarrelProp2D, false);
             SetActiveSafe(StolenGoldSackProp2D, false);
+            SetActiveSafe(BrokenBarrelGround2D, false);
+            SetActiveSafe(WorldBarrelLid2D, false);
+            SetActiveSafe(WorldForestStick2D, false);
 
             if (TowerDebrisTiles != null)
                 for (int i = 0; i < TowerDebrisTiles.Length; i++) SetActiveSafe(TowerDebrisTiles[i], false);
@@ -290,25 +294,27 @@ namespace NeneshAdventure.Cutscenes
             // Smooth orthographic zoom into the village in the center of the valley (always inside 20x11.25 backdrop!)
             SetOrthoCam(org + new Vector3(0f, Mathf.Lerp(0.15f, -0.35f, u), -10f), Mathf.Lerp(4.85f, 3.15f, u));
 
-            // Multiplane parallax trees & bushes anchored along bottom frame as camera pushes in
-            if (ValleyTreeL != null) ValleyTreeL.position = org + new Vector3(-6.8f - u * 0.9f, -3.65f, 0f);
-            if (ValleyTreeR != null) ValleyTreeR.position = org + new Vector3( 6.8f + u * 0.9f, -3.65f, 0f);
-            if (ValleyBushL != null) ValleyBushL.position = org + new Vector3(-5.2f - u * 1.1f, -4.25f - u * 0.35f, 0f);
-            if (ValleyBushR != null) ValleyBushR.position = org + new Vector3( 5.2f + u * 1.1f, -4.25f - u * 0.35f, 0f);
+            // Multiplane parallax trees & bushes anchored along bottom foreground slopes as camera pushes in
+            if (ValleyTreeL != null) SetXY(ValleyTreeL, org + new Vector3(-7.4f - u * 0.9f, -4.35f, 0f));
+            if (ValleyTreeR != null) SetXY(ValleyTreeR, org + new Vector3( 7.4f + u * 0.9f, -4.35f, 0f));
+            if (ValleyBushL != null) SetXY(ValleyBushL, org + new Vector3(-4.8f - u * 1.1f, -4.45f - u * 0.25f, 0f));
+            if (ValleyBushR != null) SetXY(ValleyBushR, org + new Vector3( 4.8f + u * 1.1f, -4.45f - u * 0.25f, 0f));
 
-            if (ValleyCloudA != null) ValleyCloudA.position = org + new Vector3(-4.6f + t * 0.16f, 3.55f, 0f);
-            if (ValleyCloudB != null) ValleyCloudB.position = org + new Vector3( 4.8f - t * 0.14f, 3.35f, 0f);
+            if (ValleyCloudA != null) SetXY(ValleyCloudA, org + new Vector3(-4.6f + t * 0.16f, 3.55f, 0f));
+            if (ValleyCloudB != null) SetXY(ValleyCloudB, org + new Vector3( 4.8f - t * 0.14f, 3.35f, 0f));
 
-            // Two 2D deer grazing clearly in open sunlit valley meadow
+            // Two 2D deer grazing peacefully together on open sunlit foreground green pasture (zero houses or bushes under hooves!)
             if (ValleyDeerA != null)
             {
-                ValleyDeerA.transform.position = org + new Vector3(-3.1f, -2.15f, 0f);
+                SetXY(ValleyDeerA.transform, org + new Vector3(-3.90f, -3.20f, 0f));
+                ValleyDeerA.SetSortingOrder(12);
                 ValleyDeerA.SetFacingRight(true);
                 ValleyDeerA.PoseDeerGraze2D(t, 0.0f);
             }
             if (ValleyDeerB != null)
             {
-                ValleyDeerB.transform.position = org + new Vector3(3.2f, -2.05f, 0f);
+                SetXY(ValleyDeerB.transform, org + new Vector3(-2.25f, -3.05f, 0f));
+                ValleyDeerB.SetSortingOrder(12);
                 ValleyDeerB.SetFacingRight(false);
                 ValleyDeerB.PoseDeerGraze2D(t, 1.8f);
             }
@@ -322,7 +328,8 @@ namespace NeneshAdventure.Cutscenes
                     float bt = t * 1.05f + i * 1.6f;
                     float bx = Mathf.Lerp(-7.8f, 7.8f, (bt % 10f) / 10f);
                     float by = 1.65f + (i % 3) * 0.55f + Mathf.Sin(t * 5f + i) * 0.16f;
-                    ValleyBirds[i].transform.position = org + new Vector3(bx, by, 0f);
+                    SetXY(ValleyBirds[i].transform, org + new Vector3(bx, by, 0f));
+                    ValleyBirds[i].SetSortingOrder(10);
                     ValleyBirds[i].SetFacingRight(true);
                     ValleyBirds[i].PoseBirdFlap2D(t, i * 0.8f);
                 }
@@ -344,7 +351,7 @@ namespace NeneshAdventure.Cutscenes
             SetActiveSafe(SicseVillage != null ? SicseVillage.gameObject : null, false);
             SetActiveSafe(ChickenVillage != null ? ChickenVillage.gameObject : null, false);
 
-            SetOrthoCam(new Vector3(Mathf.Lerp(-1.15f, 1.05f, u), -0.45f, -10f), 4.05f);
+            SetOrthoCam(new Vector3(Mathf.Lerp(-0.95f, 0.95f, u), -0.35f, -10f), 3.95f);
             PlaceVillageResidents(t, lt);
         }
 
@@ -356,46 +363,46 @@ namespace NeneshAdventure.Cutscenes
             if (VillagerEaterA != null)
             {
                 SetActiveSafe(VillagerEaterA.gameObject, true);
+                SetXY(VillagerEaterA.transform, new Vector3(-3.95f, -3.15f, 0f));
                 VillagerEaterA.SetSortingOrder(14);
-                VillagerEaterA.transform.position = new Vector3(-3.65f, -2.85f, 0f);
                 VillagerEaterA.SetFacingRight(true);
                 VillagerEaterA.PoseEatAtBench2D(t, 0.0f);
             }
             if (VillagerEaterB != null)
             {
                 SetActiveSafe(VillagerEaterB.gameObject, true);
+                SetXY(VillagerEaterB.transform, new Vector3(-2.25f, -3.15f, 0f));
                 VillagerEaterB.SetSortingOrder(14);
-                VillagerEaterB.transform.position = new Vector3(-1.85f, -2.85f, 0f);
                 VillagerEaterB.SetFacingRight(false);
                 VillagerEaterB.PoseEatAtBench2D(t, 1.5f);
             }
             if (VillagerSmith != null)
             {
                 SetActiveSafe(VillagerSmith.gameObject, true);
+                SetXY(VillagerSmith.transform, new Vector3(4.20f, -3.10f, 0f));
                 VillagerSmith.SetSortingOrder(15);
-                VillagerSmith.transform.position = new Vector3(4.10f, -2.85f, 0f);
                 VillagerSmith.SetFacingRight(false);
                 VillagerSmith.PoseSmithHammer2D(t);
             }
             if (VillagerCarrier != null)
             {
                 SetActiveSafe(VillagerCarrier.gameObject, true);
+                float cx = Mathf.Lerp(-5.5f, 5.2f, (walkTime % 9.5f) / 9.5f);
+                SetXY(VillagerCarrier.transform, new Vector3(cx, -3.95f, 0f));
                 VillagerCarrier.SetSortingOrder(18);
-                float cx = Mathf.Lerp(-4.8f, 2.4f, (walkTime % 9.5f) / 9.5f);
-                VillagerCarrier.transform.position = new Vector3(cx, -2.95f, 0f);
                 VillagerCarrier.SetFacingRight(true);
                 VillagerCarrier.PoseCarryBarrel2D(t);
                 if (CarriedCrate2D != null)
                 {
                     SetActiveSafe(CarriedCrate2D, true);
-                    CarriedCrate2D.position = VillagerCarrier.transform.position + new Vector3(0.42f, 0.65f + Mathf.Abs(Mathf.Sin(t * 7.5f)) * 0.06f, 0f);
+                    SetXY(CarriedCrate2D, new Vector3(cx + 0.46f, -3.95f + 0.72f + Mathf.Abs(Mathf.Sin(t * 7.5f)) * 0.05f, 0f));
                 }
             }
             if (AlertWomanVillage != null)
             {
                 SetActiveSafe(AlertWomanVillage.gameObject, true);
+                SetXY(AlertWomanVillage.transform, new Vector3(1.15f, -2.85f, 0f));
                 AlertWomanVillage.SetSortingOrder(13);
-                AlertWomanVillage.transform.position = new Vector3(1.35f, -2.55f, 0f);
                 AlertWomanVillage.SetFacingRight(false);
                 AlertWomanVillage.PoseIdle2D(t, 0.6f);
             }
@@ -413,75 +420,85 @@ namespace NeneshAdventure.Cutscenes
             if (t < 21.6f)
             {
                 float u = Ease.InOutSmooth((t - 18.0f) / 3.6f);
-                SetOrthoCam(new Vector3(Mathf.Lerp(-0.6f, 0.3f, u), -0.65f, -10f), 3.95f);
+                SetOrthoCam(new Vector3(Mathf.Lerp(-0.55f, 0.25f, u), -0.40f, -10f), 3.95f);
 
                 if (NeneshVillage != null)
                 {
                     SetActiveSafe(NeneshVillage.gameObject, true);
-                    NeneshVillage.SetSortingOrder(9);
                     NeneshVillage.SetTint(new Color(0.84f, 0.80f, 0.84f, 1f)); // Subtle mid-ground shade!
-                    NeneshVillage.transform.localScale = Vector3.one * 0.72f;
-                    NeneshVillage.transform.position = new Vector3(Mathf.Lerp(1.6f, -0.7f, u), -2.05f, 0f);
+                    NeneshVillage.transform.localScale = Vector3.one * 0.68f;
+                    SetXY(NeneshVillage.transform, new Vector3(Mathf.Lerp(1.6f, -0.7f, u), -2.45f, 0f));
+                    NeneshVillage.SetSortingOrder(9);
                     NeneshVillage.SetFacingRight(false);
                     NeneshVillage.PoseCarryBarrel2D(t);
 
                     if (NeneshWorkBarrel2D != null)
                     {
                         SetActiveSafe(NeneshWorkBarrel2D, true);
-                        NeneshWorkBarrel2D.localScale = Vector3.one * 0.70f;
-                        NeneshWorkBarrel2D.position = NeneshVillage.transform.position + new Vector3(-0.34f, 0.48f, 0f);
+                        NeneshWorkBarrel2D.localScale = Vector3.one * 0.56f;
+                        SetSpriteOrderZ(NeneshWorkBarrel2D, 9 * 20 + 5, -9 * 0.04f - 0.010f);
+                        SetXY(NeneshWorkBarrel2D, new Vector3(NeneshVillage.transform.position.x - 0.30f, -2.45f + 0.56f, 0f));
                     }
                 }
                 SetActiveSafe(SicseVillage != null ? SicseVillage.gameObject : null, false);
                 SetActiveSafe(ChickenVillage != null ? ChickenVillage.gameObject : null, false);
             }
-            // 3B (21.6 - 25.2s): Hero spotlight reveal of Nenesh working!
+            // 3B (21.6 - 25.2s): Hero spotlight reveal of Nenesh working cleanly on center cobble plaza!
             else if (t < 25.2f)
             {
                 float lt = t - 21.6f;
                 float zoomU = Ease.OutBack(Mathf.Clamp01(lt / 0.55f));
-                SetOrthoCam(new Vector3(0.05f, -1.45f, -10f), Mathf.Lerp(3.75f, 2.75f, zoomU));
+                SetOrthoCam(new Vector3(0.05f, -1.65f, -10f), Mathf.Lerp(3.75f, 2.75f, zoomU));
 
                 if (VillagerCarrier != null) SetActiveSafe(VillagerCarrier.gameObject, false);
                 SetActiveSafe(CarriedCrate2D, false);
                 if (AlertWomanVillage != null)
-                    AlertWomanVillage.transform.position = new Vector3(2.15f, -2.55f, 0f);
+                {
+                    SetXY(AlertWomanVillage.transform, new Vector3(2.10f, -2.85f, 0f));
+                    AlertWomanVillage.SetSortingOrder(13);
+                }
 
                 if (NeneshVillage != null)
                 {
                     SetActiveSafe(NeneshVillage.gameObject, true);
-                    NeneshVillage.SetSortingOrder(22);
                     NeneshVillage.SetTint(Color.white);
                     NeneshVillage.transform.localScale = Vector3.one;
-                    NeneshVillage.transform.position = new Vector3(0.0f, -2.65f, 0f);
+                    SetXY(NeneshVillage.transform, new Vector3(0.0f, -3.35f, 0f));
+                    NeneshVillage.SetSortingOrder(22);
                     NeneshVillage.SetFacingRight(true);
                     NeneshVillage.PoseCarryBarrel2D(t, 6.2f);
                     if (NeneshWorkBarrel2D != null)
                     {
                         SetActiveSafe(NeneshWorkBarrel2D, true);
-                        NeneshWorkBarrel2D.localScale = Vector3.one * 0.90f;
-                        NeneshWorkBarrel2D.position = new Vector3(0.62f, -2.25f + Mathf.Abs(Mathf.Sin(t * 6.2f)) * 0.14f, 0f);
+                        NeneshWorkBarrel2D.localScale = Vector3.one * 0.68f;
+                        SetSpriteOrderZ(NeneshWorkBarrel2D, 22 * 20 + 5, -22 * 0.04f - 0.010f);
+                        SetXY(NeneshWorkBarrel2D, new Vector3(0.40f, -2.52f + Mathf.Abs(Mathf.Sin(t * 6.2f)) * 0.12f, 0f));
                     }
                 }
                 SetActiveSafe(SicseVillage != null ? SicseVillage.gameObject : null, false);
                 SetActiveSafe(ChickenVillage != null ? ChickenVillage.gameObject : null, false);
             }
-            // 3C (25.2 - 30.0s): Sicse galloping playfully chasing the panicked Chicken across a clear foreground lane!
+            // 3C (25.2 - 30.0s): Sicse galloping playfully chasing the panicked Chicken across foreground cobbles!
             else
             {
                 float lt = t - 25.2f;
                 float u = lt / 4.8f;
-                SetOrthoCam(new Vector3(Mathf.Lerp(-2.2f, 2.4f, Ease.InOutSmooth(u)), -1.45f, -10f), 3.65f);
+                SetOrthoCam(new Vector3(Mathf.Lerp(-2.2f, 2.4f, Ease.InOutSmooth(u)), -1.55f, -10f), 3.65f);
 
                 if (VillagerCarrier != null) SetActiveSafe(VillagerCarrier.gameObject, false);
                 SetActiveSafe(CarriedCrate2D, false);
+                if (AlertWomanVillage != null)
+                {
+                    SetXY(AlertWomanVillage.transform, new Vector3(2.10f, -2.85f, 0f));
+                    AlertWomanVillage.SetSortingOrder(13);
+                }
                 if (NeneshVillage != null)
                 {
                     SetActiveSafe(NeneshVillage.gameObject, true);
-                    NeneshVillage.SetSortingOrder(13);
                     NeneshVillage.SetTint(Color.white);
-                    NeneshVillage.transform.localScale = Vector3.one * 0.92f;
-                    NeneshVillage.transform.position = new Vector3(0.1f, -2.45f, 0f);
+                    NeneshVillage.transform.localScale = Vector3.one * 0.90f;
+                    SetXY(NeneshVillage.transform, new Vector3(0.0f, -2.90f, 0f));
+                    NeneshVillage.SetSortingOrder(13);
                     NeneshVillage.PoseIdle2D(t);
                     SetActiveSafe(NeneshWorkBarrel2D, false);
                 }
@@ -492,15 +509,15 @@ namespace NeneshAdventure.Cutscenes
                 if (ChickenVillage != null)
                 {
                     SetActiveSafe(ChickenVillage.gameObject, true);
+                    SetXY(ChickenVillage.transform, new Vector3(chicX, -3.85f, 0f));
                     ChickenVillage.SetSortingOrder(27);
-                    ChickenVillage.transform.position = new Vector3(chicX, -3.10f, 0f);
                     ChickenVillage.PoseChickenPanic2D(t, facingRight: true);
                 }
                 if (SicseVillage != null)
                 {
                     SetActiveSafe(SicseVillage.gameObject, true);
+                    SetXY(SicseVillage.transform, new Vector3(sicseX, -3.85f, 0f));
                     SicseVillage.SetSortingOrder(26);
-                    SicseVillage.transform.position = new Vector3(sicseX, -3.10f, 0f);
                     SicseVillage.PoseGoatGallop2D(t, 16f);
                 }
                 if (ChaseDustVillage != null)
@@ -509,9 +526,9 @@ namespace NeneshAdventure.Cutscenes
                     {
                         if (ChaseDustVillage[i] == null) continue;
                         SetActiveSafe(ChaseDustVillage[i], true);
-                        float pulse = 0.35f + 0.16f * Mathf.Abs(Mathf.Sin(t * 12f + i * 1.4f));
-                        ChaseDustVillage[i].position = new Vector3(sicseX - 0.95f - i * 0.72f, -3.25f + i * 0.06f, 0f);
-                        ChaseDustVillage[i].localScale = new Vector3(pulse * 1.15f, pulse * 0.90f, 1f);
+                        float pulse = 0.22f + 0.10f * Mathf.Abs(Mathf.Sin(t * 12f + i * 1.4f));
+                        SetXY(ChaseDustVillage[i], new Vector3(sicseX - 0.85f - i * 0.52f, -3.72f + i * 0.04f, 0f));
+                        ChaseDustVillage[i].localScale = new Vector3(pulse * 1.1f, pulse * 0.85f, 1f);
                     }
                 }
             }
@@ -527,6 +544,7 @@ namespace NeneshAdventure.Cutscenes
             SetActiveSafe(NeneshBorder != null ? NeneshBorder.gameObject : null, false);
             SetActiveSafe(RaiderCaptor != null ? RaiderCaptor.gameObject : null, false);
             SetActiveSafe(ForestRootProp2D, true);
+            SetActiveSafe(BrokenBarrelGround2D, false); // Zero post-raid broken barrels during calm chase!
             SetActiveSafe(WorldBarrelLid2D, false);
             SetActiveSafe(WorldForestStick2D, false);
             AnimateBorderFlames(0f, 0f);
@@ -535,20 +553,21 @@ namespace NeneshAdventure.Cutscenes
             if (t < 33.2f)
             {
                 float u = (t - 30.0f) / 3.2f;
-                SetOrthoCam(org + new Vector3(Mathf.Lerp(-2.6f, 0.5f, Ease.InOutSmooth(u)), -1.05f, -10f), 3.75f);
+                SetOrthoCam(org + new Vector3(Mathf.Lerp(-2.6f, 0.5f, Ease.InOutSmooth(u)), -1.40f, -10f), 3.75f);
 
                 if (ChickenForest != null)
                 {
                     SetActiveSafe(ChickenForest.gameObject, true);
+                    ChickenForest.transform.localScale = Vector3.one;
+                    SetXY(ChickenForest.transform, org + new Vector3(Mathf.Lerp(-4.8f, 2.2f, u), -3.40f, 0f));
                     ChickenForest.SetSortingOrder(24);
-                    ChickenForest.transform.position = org + new Vector3(Mathf.Lerp(-4.8f, 2.2f, u), -2.55f, 0f);
                     ChickenForest.PoseChickenPanic2D(t, facingRight: true);
                 }
                 if (SicseForest != null)
                 {
                     SetActiveSafe(SicseForest.gameObject, true);
+                    SetXY(SicseForest.transform, org + new Vector3(Mathf.Lerp(-6.8f, -0.85f, u), -3.40f, 0f));
                     SicseForest.SetSortingOrder(25);
-                    SicseForest.transform.position = org + new Vector3(Mathf.Lerp(-6.8f, -0.35f, u), -2.55f, 0f);
                     SicseForest.PoseGoatGallop2D(t, 16f);
                 }
             }
@@ -557,25 +576,26 @@ namespace NeneshAdventure.Cutscenes
             {
                 float tripU = (t - 33.2f) / 2.6f;
                 float shake = (t >= 34.10f && t <= 34.65f) ? 0.14f * Mathf.Exp(-(t - 34.10f) * 8f) : 0f;
-                SetOrthoCam(org + new Vector3(1.25f + Mathf.Sin(t * 70f) * shake, -1.10f + Mathf.Cos(t * 82f) * shake, -10f), 3.45f);
+                SetOrthoCam(org + new Vector3(1.25f + Mathf.Sin(t * 70f) * shake, -1.45f + Mathf.Cos(t * 82f) * shake, -10f), 3.45f);
 
                 if (SicseForest != null)
                 {
                     SetActiveSafe(SicseForest.gameObject, true);
-                    SicseForest.SetSortingOrder(25); // Clearly in FRONT of trail & dust!
-                    float skidX = Mathf.Lerp(-0.35f, 1.35f, Ease.OutCubic(Mathf.Clamp01(tripU * 1.45f)));
-                    SicseForest.transform.position = org + new Vector3(skidX, -2.55f, 0f);
+                    float skidX = Mathf.Lerp(-0.85f, 1.05f, Ease.OutCubic(Mathf.Clamp01(tripU * 1.45f)));
+                    float tripY = Mathf.Lerp(-3.40f, -2.92f, Ease.OutCubic(Mathf.Clamp01(tripU * 3.0f)));
+                    SetXY(SicseForest.transform, org + new Vector3(skidX, tripY, 0f));
+                    SicseForest.SetSortingOrder(25); // Clearly in FRONT of trail & root!
                     SicseForest.PoseGoatTrip2D(tripU);
                 }
                 if (ForestTripDust2D != null && tripU > 0.34f && tripU < 0.84f)
                 {
                     SetActiveSafe(ForestTripDust2D, true);
-                    float ds = Mathf.Sin(((tripU - 0.34f) / 0.50f) * Mathf.PI) * 0.55f;
-                    ForestTripDust2D.position = org + new Vector3(1.15f, -2.75f, 0f);
+                    float ds = Mathf.Sin(((tripU - 0.34f) / 0.50f) * Mathf.PI) * 0.42f;
+                    SetXY(ForestTripDust2D, org + new Vector3(1.15f, -3.30f, 0f));
                     ForestTripDust2D.localScale = new Vector3(ds * 1.15f, ds * 0.85f, 1f);
                 }
 
-                // Chicken dives neatly BETWEEN HideBushBack2D (19) and HideBushFront2D (26) at x=4.1 and disappears!
+                // Chicken dives neatly BETWEEN HideBushBack2D (3.95f) and HideBushFront2D (4.15f) at x=4.05 and disappears!
                 bool chicVis = t < 34.65f;
                 if (ChickenForest != null)
                 {
@@ -583,8 +603,8 @@ namespace NeneshAdventure.Cutscenes
                     if (chicVis)
                     {
                         float cu = (t - 33.2f) / 1.45f;
+                        SetXY(ChickenForest.transform, org + new Vector3(Mathf.Lerp(2.2f, 4.05f, cu), -3.35f + Mathf.Sin(cu * Mathf.PI) * 0.72f, 0f));
                         ChickenForest.SetSortingOrder(22);
-                        ChickenForest.transform.position = org + new Vector3(Mathf.Lerp(2.2f, 4.10f, cu), -2.55f + Mathf.Sin(cu * Mathf.PI) * 0.75f, 0f);
                         ChickenForest.PoseChickenPanic2D(t, facingRight: true, speed: 24f);
                         ChickenForest.transform.localScale = Vector3.one * Mathf.Lerp(1.0f, 0.35f, cu * cu);
                     }
@@ -605,16 +625,16 @@ namespace NeneshAdventure.Cutscenes
 
                 bool shadowsOn = t >= 37.8f;
                 float u = Ease.InOutSmooth((t - 35.8f) / 7.2f);
-                SetOrthoCam(org + new Vector3(Mathf.Lerp(1.75f, 1.55f, u), -1.15f, -10f), Mathf.Lerp(3.35f, 3.05f, u));
+                SetOrthoCam(org + new Vector3(Mathf.Lerp(1.65f, 1.45f, u), -1.50f, -10f), Mathf.Lerp(3.35f, 3.05f, u));
 
-                bool bagged = t >= 41.85f;
+                bool bagged = t >= 41.55f;
                 if (SicseForest != null)
                 {
                     SetActiveSafe(SicseForest.gameObject, !bagged);
                     if (!bagged)
                     {
+                        SetXY(SicseForest.transform, org + new Vector3(1.45f, -3.35f, 0f));
                         SicseForest.SetSortingOrder(24);
-                        SicseForest.transform.position = org + new Vector3(1.55f, -2.55f, 0f);
                         SicseForest.PoseGoatSearch2D(t, shadowsOn, shadowsOn ? ExclaimSprite : QuestionSprite);
                     }
                 }
@@ -622,33 +642,32 @@ namespace NeneshAdventure.Cutscenes
                 if (shadowsOn)
                 {
                     float su = Ease.OutCubic(Mathf.Clamp01((t - 37.8f) / 3.2f));
-                    // Dark shadow cluster mist disabled so clean articulated shadow raiders stand crisp
                     SetActiveSafe(ShadowRaidersCluster2D, false);
                     if (ShadowRaiders2D != null)
                     {
                         float[] startX = { -1.6f, 4.6f, 2.2f };
-                        float[] endX = { 0.35f, 2.85f, 1.65f };
+                        float[] endX = { 0.45f, 2.75f, 1.55f };
                         for (int i = 0; i < ShadowRaiders2D.Length && i < 3; i++)
                         {
                             var sr = ShadowRaiders2D[i];
                             if (sr == null) continue;
                             SetActiveSafe(sr.gameObject, true);
+                            SetXY(sr.transform, org + new Vector3(Mathf.Lerp(startX[i], endX[i], su), -3.35f + (i == 2 ? 0.15f : 0f), 0f));
                             sr.SetSortingOrder(i == 2 ? 21 : 23);
-                            sr.transform.position = org + new Vector3(Mathf.Lerp(startX[i], endX[i], su), -2.45f + (i == 2 ? 0.15f : 0f), 0f);
-                            sr.SetFacingRight(sr.transform.position.x < org.x + 1.55f);
+                            sr.SetFacingRight(sr.transform.position.x < org.x + 1.45f);
                             sr.PoseWalkRun2D(t * 0.45f, 8f);
                             sr.SetTint(new Color(0.08f, 0.06f, 0.14f, 0.96f));
                         }
                     }
 
-                    // Sack descends smoothly over Sicse at 41.15 .. 43.0s
+                    // Sack descends cleanly covering Sicse (y=-3.35 -> y=-2.80 center of sack)
                     if (t >= 41.15f && AmbushSackOverlay2D != null)
                     {
                         SetActiveSafe(AmbushSackOverlay2D, true);
-                        float drop = Ease.OutCubic(Mathf.Clamp01((t - 41.15f) / 0.65f));
+                        float drop = Ease.OutCubic(Mathf.Clamp01((t - 41.15f) / 0.55f));
                         float wiggle = bagged ? Mathf.Sin(t * 36f) * 8f : 0f;
-                        AmbushSackOverlay2D.position = org + new Vector3(1.55f, Mathf.Lerp(0.15f, -2.15f, drop), 0f);
-                        AmbushSackOverlay2D.localScale = Vector3.one * 0.85f;
+                        SetXY(AmbushSackOverlay2D, org + new Vector3(1.45f, Mathf.Lerp(-0.6f, -2.85f, drop), 0f));
+                        AmbushSackOverlay2D.localScale = Vector3.one * 0.96f;
                         AmbushSackOverlay2D.rotation = Quaternion.Euler(0f, 0f, wiggle);
                     }
                 }
@@ -670,18 +689,18 @@ namespace NeneshAdventure.Cutscenes
             bool impacted = t >= 44.70f;
             SetTowerIntact(!impacted);
 
-            // Clear 1.25-second parabolic boulder flight (43.45 .. 44.70s) straight into the tall tower!
+            // Clear 1.25-second parabolic boulder flight (43.45 .. 44.70s) straight into the tall tower roof!
             if (t >= 43.45f && t < 44.82f && Boulder2D != null)
             {
                 SetActiveSafe(Boulder2D, true);
                 float bu = Mathf.Clamp01((t - 43.45f) / 1.25f);
-                Vector3 p0 = new Vector3(7.2f, 3.8f, 0f);
-                Vector3 p1 = new Vector3(4.8f, 3.4f, 0f);
-                Vector3 p2 = new Vector3(2.45f, 1.45f, 0f);
+                Vector3 p0 = new Vector3(7.2f, 3.6f, 0f);
+                Vector3 p1 = new Vector3(4.8f, 3.0f, 0f);
+                Vector3 p2 = new Vector3(2.55f, 0.35f, 0f);
                 Vector3 arc = Mathf.Pow(1f - bu, 2) * p0 + 2f * (1f - bu) * bu * p1 + bu * bu * p2;
-                Boulder2D.position = arc;
+                SetXY(Boulder2D, arc);
                 Boulder2D.rotation = Quaternion.Euler(0f, 0f, -t * 320f);
-                Boulder2D.localScale = Vector3.one * Mathf.Lerp(0.75f, 1.05f, bu);
+                Boulder2D.localScale = Vector3.one * Mathf.Lerp(0.70f, 0.95f, bu);
             }
 
             // Flying terracotta tile debris & modest dust on impact so shattered tower stays visible!
@@ -691,8 +710,8 @@ namespace NeneshAdventure.Cutscenes
                 if (TowerImpactDust2D != null && dt < 1.8f)
                 {
                     SetActiveSafe(TowerImpactDust2D, true);
-                    float ds = Mathf.Lerp(0.42f, 0.85f, Ease.OutCubic(dt / 1.8f));
-                    TowerImpactDust2D.position = new Vector3(2.45f, 1.45f + dt * 0.20f, 0f);
+                    float ds = Mathf.Lerp(0.38f, 0.72f, Ease.OutCubic(dt / 1.8f));
+                    SetXY(TowerImpactDust2D, new Vector3(2.55f, 0.35f + dt * 0.20f, 0f));
                     TowerImpactDust2D.localScale = new Vector3(ds * 1.15f, ds * 0.90f, 1f);
                 }
                 if (TowerDebrisTiles != null && dt < 2.8f)
@@ -702,10 +721,10 @@ namespace NeneshAdventure.Cutscenes
                         if (TowerDebrisTiles[i] == null) continue;
                         SetActiveSafe(TowerDebrisTiles[i], true);
                         float ang = 0.35f + (i / (float)Mathf.Max(1, TowerDebrisTiles.Length)) * Mathf.PI * 1.3f;
-                        Vector2 vel = new Vector2(Mathf.Cos(ang) * 3.6f, Mathf.Sin(ang) * 4.5f + 1.5f);
-                        Vector3 pos = new Vector3(2.45f, 1.45f, 0f) + new Vector3(vel.x * dt, vel.y * dt - 6.5f * dt * dt, 0f);
-                        pos.y = Mathf.Max(-2.95f, pos.y);
-                        TowerDebrisTiles[i].position = pos;
+                        Vector2 vel = new Vector2(Mathf.Cos(ang) * 3.4f, Mathf.Sin(ang) * 4.2f + 1.4f);
+                        Vector3 pos = new Vector3(2.55f, 0.35f, 0f) + new Vector3(vel.x * dt, vel.y * dt - 6.5f * dt * dt, 0f);
+                        pos.y = Mathf.Max(-2.55f, pos.y);
+                        SetXY(TowerDebrisTiles[i], pos);
                         TowerDebrisTiles[i].rotation = Quaternion.Euler(0f, 0f, dt * 360f * (i % 2 == 0 ? 1f : -1f));
                     }
                 }
@@ -714,8 +733,8 @@ namespace NeneshAdventure.Cutscenes
             // 5A & 5B (43.0 - 47.4s): Wide plaza view -> Clear boulder crash -> Crowd leaps shocked!
             if (t < 47.4f)
             {
-                float shake = (impacted && t < 45.8f) ? 0.24f * Mathf.Exp(-(t - 44.70f) * 4.5f) : 0f;
-                SetOrthoCam(new Vector3(-0.15f + Mathf.Sin(t * 82f) * shake, -0.75f + Mathf.Cos(t * 95f) * shake, -10f), 4.10f);
+                float shake = (impacted && t < 45.8f) ? 0.22f * Mathf.Exp(-(t - 44.70f) * 4.5f) : 0f;
+                SetOrthoCam(new Vector3(-0.10f + Mathf.Sin(t * 82f) * shake, -0.45f + Mathf.Cos(t * 95f) * shake, -10f), 4.00f);
 
                 if (!impacted)
                 {
@@ -724,11 +743,11 @@ namespace NeneshAdventure.Cutscenes
                 else
                 {
                     float sT = t - 44.70f;
-                    PoseVillagerShock2D(VillagerEaterA, new Vector3(-3.65f, -2.85f, 0f), true, sT, 0f);
-                    PoseVillagerShock2D(VillagerEaterB, new Vector3(-1.85f, -2.85f, 0f), false, sT, 0.1f);
-                    PoseVillagerShock2D(VillagerCarrier, new Vector3(-0.35f, -2.95f, 0f), true, sT, 0.05f);
-                    PoseVillagerShock2D(VillagerSmith, new Vector3(4.10f, -2.85f, 0f), false, sT, 0.15f);
-                    PoseVillagerShock2D(AlertWomanVillage, new Vector3(1.35f, -2.55f, 0f), false, sT, 0f);
+                    PoseVillagerShock2D(VillagerEaterA, new Vector3(-3.95f, -3.15f, 0f), true, sT, 0f);
+                    PoseVillagerShock2D(VillagerEaterB, new Vector3(-2.25f, -3.15f, 0f), false, sT, 0.1f);
+                    PoseVillagerShock2D(VillagerCarrier, new Vector3(-0.35f, -3.90f, 0f), true, sT, 0.05f);
+                    PoseVillagerShock2D(VillagerSmith, new Vector3(4.20f, -3.10f, 0f), false, sT, 0.15f);
+                    PoseVillagerShock2D(AlertWomanVillage, new Vector3(1.15f, -2.85f, 0f), false, sT, 0f);
                 }
             }
             // 5C (47.4 - 53.0s): Stylized Blonde Villager Woman rushes center & screams alarm!
@@ -738,13 +757,13 @@ namespace NeneshAdventure.Cutscenes
                 float enterU = Ease.OutBack(Mathf.Clamp01(lt / 0.55f));
                 float vib = Mathf.Sin(t * 42f) * 0.02f;
 
-                SetOrthoCam(new Vector3(0.45f + vib, Mathf.Lerp(-1.15f, -1.45f, enterU), -10f), Mathf.Lerp(3.3f, 2.55f, enterU));
+                SetOrthoCam(new Vector3(0.35f + vib, Mathf.Lerp(-1.10f, -1.45f, enterU), -10f), Mathf.Lerp(3.3f, 2.55f, enterU));
 
                 if (AlertWomanVillage != null)
                 {
                     SetActiveSafe(AlertWomanVillage.gameObject, true);
+                    SetXY(AlertWomanVillage.transform, Vector3.Lerp(new Vector3(1.15f, -2.85f, 0f), new Vector3(0.35f, -3.20f, 0f), enterU));
                     AlertWomanVillage.SetSortingOrder(26);
-                    AlertWomanVillage.transform.position = Vector3.Lerp(new Vector3(1.35f, -2.55f, 0f), new Vector3(0.45f, -2.55f, 0f), enterU);
                     AlertWomanVillage.SetFacingRight(true);
                     AlertWomanVillage.PoseWomanScreamAnimated2D(t, ExclaimSprite);
                 }
@@ -752,16 +771,16 @@ namespace NeneshAdventure.Cutscenes
                 if (ScreamWave2D != null)
                 {
                     SetActiveSafe(ScreamWave2D, true);
-                    float pulse = 0.52f + 0.08f * Mathf.Sin(t * 22f);
-                    ScreamWave2D.position = new Vector3(0.45f, -1.45f, 0f);
+                    float pulse = 0.36f + 0.06f * Mathf.Sin(t * 22f);
+                    SetXY(ScreamWave2D, new Vector3(0.35f, -1.72f, 0f));
                     ScreamWave2D.localScale = new Vector3(pulse, pulse, 1f);
                     ScreamWave2D.rotation = Quaternion.Euler(0f, 0f, t * 48f);
                 }
 
-                // Panicked villagers running behind her!
-                RunVillagerAcross2D(VillagerEaterA, lt, 3.8f, -4.8f, -2.65f, false);
-                RunVillagerAcross2D(VillagerEaterB, lt, -4.6f, 4.4f, -2.45f, true);
-                RunVillagerAcross2D(VillagerCarrier, lt, 4.5f, -4.5f, -2.35f, false);
+                // Panicked villagers running cleanly OUTSIDE AlertWoman's sunburst frame & in FRONT of anvil!
+                RunVillagerLinear2D(VillagerEaterA, lt, 5.6f, -3.95f, -7.4f, -2.65f, false, 11);
+                RunVillagerLinear2D(VillagerEaterB, lt, 5.6f, -2.25f, -7.8f, -2.90f, false, 11);
+                RunVillagerLinear2D(VillagerCarrier, lt, 5.6f,  1.25f,  7.5f, -3.95f, true, 24);
                 if (VillagerSmith != null) SetActiveSafe(VillagerSmith.gameObject, false);
             }
         }
@@ -769,19 +788,21 @@ namespace NeneshAdventure.Cutscenes
         void PoseVillagerShock2D(Puppet2DHumanoid rig, Vector3 pos, bool right, float sT, float phase)
         {
             if (rig == null) return;
+            int ord = rig == AlertWomanVillage ? 13 : (rig == VillagerCarrier ? 18 : 14);
             SetActiveSafe(rig.gameObject, true);
-            rig.transform.position = pos;
+            SetXY(rig.transform, pos);
+            rig.SetSortingOrder(ord);
             rig.SetFacingRight(right);
             rig.PoseShockJump2D(sT, phase, ExclaimSprite);
         }
 
-        void RunVillagerAcross2D(Puppet2DHumanoid rig, float lt, float x0, float x1, float y, bool right)
+        void RunVillagerLinear2D(Puppet2DHumanoid rig, float lt, float dur, float x0, float x1, float y, bool right, int sortOrder = 11)
         {
             if (rig == null) return;
             SetActiveSafe(rig.gameObject, true);
-            rig.SetSortingOrder(11);
-            float u = (lt % 4.0f) / 4.0f;
-            rig.transform.position = new Vector3(Mathf.Lerp(x0, x1, u), y, 0f);
+            float u = Mathf.Clamp01(lt / dur);
+            SetXY(rig.transform, new Vector3(Mathf.Lerp(x0, x1, u), y, 0f));
+            rig.SetSortingOrder(sortOrder);
             rig.SetFacingRight(right);
             rig.PoseWalkRun2D(lt * 1.25f, 15.5f, panicArms: true);
         }
@@ -805,77 +826,80 @@ namespace NeneshAdventure.Cutscenes
             SetActiveSafe(NeneshBorder != null ? NeneshBorder.gameObject : null, false);
             SetActiveSafe(RaiderCaptor != null ? RaiderCaptor.gameObject : null, false);
             SetActiveSafe(ForestRootProp2D, false);
+            SetActiveSafe(BrokenBarrelGround2D, true);
             SetActiveSafe(WorldBarrelLid2D, false);
             SetActiveSafe(WorldForestStick2D, false);
             SetBorderCrowdActive(true);
 
-            // Clean wide unobstructed 2D camera sweeping across the invasion!
-            SetOrthoCam(org + new Vector3(Mathf.Lerp(1.2f, -1.0f, Ease.InOutSmooth(lt / 11.0f)), -1.05f, -10f), 4.15f);
+            // Clean wide unobstructed 2D camera showing Village Left + Open Dirt Plaza + Forest Edge Right!
+            SetOrthoCam(org + new Vector3(Mathf.Lerp(1.0f, -0.8f, Ease.InOutSmooth(lt / 11.0f)), -0.75f, -10f), 4.05f);
 
-            // Raider 0 vs Villager 0: Left melee duel!
+            // Raider 0 vs Villager 0: Mid-left plaza duel!
             if (RaidAttackers != null && RaidAttackers.Length > 0 && RaidAttackers[0] != null)
             {
                 float charge = Mathf.Clamp01(lt / 1.8f);
+                SetXY(RaidAttackers[0].transform, org + Vector3.Lerp(new Vector3(3.15f, -2.85f, 0f), new Vector3(-1.90f, -2.85f, 0f), charge));
                 RaidAttackers[0].SetSortingOrder(22);
-                RaidAttackers[0].transform.position = org + Vector3.Lerp(new Vector3(4.5f, -2.45f, 0f), new Vector3(-2.15f, -2.45f, 0f), charge);
                 RaidAttackers[0].SetFacingRight(false);
                 if (charge < 1f) RaidAttackers[0].PoseWalkRun2D(t, 15f);
                 else RaidAttackers[0].PoseSwordClash2D(t, 0f, isRaider: true);
             }
             if (BorderVillagers != null && BorderVillagers.Length > 0 && BorderVillagers[0] != null)
             {
+                if (BorderVillagers[0].HandPropR != null) BorderVillagers[0].HandPropR.gameObject.SetActive(true);
+                SetXY(BorderVillagers[0].transform, org + new Vector3(-3.30f, -2.85f, 0f));
                 BorderVillagers[0].SetSortingOrder(21);
-                BorderVillagers[0].transform.position = org + new Vector3(-3.55f, -2.45f, 0f);
                 BorderVillagers[0].SetFacingRight(true);
                 BorderVillagers[0].PoseSwordClash2D(t, 1.4f, isRaider: false);
             }
 
-            // Raider 1: Stealing barrel & hauling it right toward the forest!
+            // Raider 1: Stealing barrel cleanly along open dirt plaza (-0.4f..2.3f) unobstructed by bushes!
             if (RaidAttackers != null && RaidAttackers.Length > 1 && RaidAttackers[1] != null)
             {
                 float loop = (lt % 5.5f) / 5.5f;
-                float rx = loop < 0.4f ? Mathf.Lerp(5.2f, -0.4f, loop / 0.4f) : Mathf.Lerp(-0.4f, 6.2f, (loop - 0.4f) / 0.6f);
-                RaidAttackers[1].SetSortingOrder(18);
-                RaidAttackers[1].transform.position = org + new Vector3(rx, -2.25f, 0f);
+                float rx = loop < 0.4f ? Mathf.Lerp(2.3f, -0.4f, loop / 0.4f) : Mathf.Lerp(-0.4f, 2.3f, (loop - 0.4f) / 0.6f);
+                SetXY(RaidAttackers[1].transform, org + new Vector3(rx, -2.65f, 0f));
+                RaidAttackers[1].SetSortingOrder(20);
                 RaidAttackers[1].SetFacingRight(loop >= 0.4f);
                 RaidAttackers[1].PoseCarryBarrel2D(t * 1.4f);
                 if (StolenBarrelProp2D != null)
                 {
                     SetActiveSafe(StolenBarrelProp2D, true);
-                    StolenBarrelProp2D.position = loop >= 0.4f
-                        ? RaidAttackers[1].transform.position + new Vector3(0.45f, 0.55f, 0f)
-                        : org + new Vector3(-0.4f, -1.95f, 0f);
+                    SetXY(StolenBarrelProp2D, loop >= 0.4f
+                        ? RaidAttackers[1].transform.position + new Vector3(0.45f, 0.72f, 0f)
+                        : org + new Vector3(-0.4f, -2.65f, 0f));
                 }
             }
 
-            // Raider 2: Hauling stolen Gold Sack!
+            // Raider 2: Hauling stolen Gold Sack across front cobble lane (2.2f..-4.5f) cleanly below duelers!
             if (RaidAttackers != null && RaidAttackers.Length > 2 && RaidAttackers[2] != null)
             {
-                float rx = Mathf.Lerp(5.8f, -4.2f, (lt % 6.0f) / 6.0f);
-                RaidAttackers[2].SetSortingOrder(25);
-                RaidAttackers[2].transform.position = org + new Vector3(rx, -2.75f, 0f);
+                float rx = Mathf.Lerp(2.2f, -4.5f, (lt % 6.0f) / 6.0f);
+                SetXY(RaidAttackers[2].transform, org + new Vector3(rx, -4.05f, 0f));
+                RaidAttackers[2].SetSortingOrder(27);
                 RaidAttackers[2].SetFacingRight(false);
                 RaidAttackers[2].PoseWalkRun2D(t, 14f);
                 if (StolenGoldSackProp2D != null)
                 {
                     SetActiveSafe(StolenGoldSackProp2D, true);
-                    StolenGoldSackProp2D.position = RaidAttackers[2].transform.position + new Vector3(-0.42f, 0.25f, 0f);
+                    SetXY(StolenGoldSackProp2D, RaidAttackers[2].transform.position + new Vector3(-0.22f, 0.85f, 0f));
                 }
             }
 
-            // Villager 1 fleeing left + Raider 3 setting cottage roofs ablaze!
+            // Villager 1 fleeing across upper-mid plaza + Raider 3 emerging openly along mid-right path!
             if (BorderVillagers != null && BorderVillagers.Length > 1 && BorderVillagers[1] != null)
             {
-                float vx = Mathf.Lerp(2.4f, -6.6f, (lt % 5.2f) / 5.2f);
+                float vx = Mathf.Lerp(2.1f, -5.2f, (lt % 5.2f) / 5.2f);
+                SetXY(BorderVillagers[1].transform, org + new Vector3(vx, -2.45f, 0f));
                 BorderVillagers[1].SetSortingOrder(16);
-                BorderVillagers[1].transform.position = org + new Vector3(vx, -2.15f, 0f);
                 BorderVillagers[1].SetFacingRight(false);
                 BorderVillagers[1].PoseWalkRun2D(t, 16f, panicArms: true);
             }
             if (RaidAttackers != null && RaidAttackers.Length > 3 && RaidAttackers[3] != null)
             {
-                RaidAttackers[3].SetSortingOrder(14);
-                RaidAttackers[3].transform.position = org + new Vector3(-4.9f, -1.95f, 0f);
+                float rx = Mathf.Lerp(2.70f, 1.05f, Mathf.Clamp01(lt / 3.5f));
+                SetXY(RaidAttackers[3].transform, org + new Vector3(rx, -3.35f, 0f));
+                RaidAttackers[3].SetSortingOrder(23);
                 RaidAttackers[3].SetFacingRight(false);
                 RaidAttackers[3].PoseSwordClash2D(t * 1.1f, 0.8f, isRaider: true);
             }
@@ -893,23 +917,24 @@ namespace NeneshAdventure.Cutscenes
             SetActiveSafe(SicseForest != null ? SicseForest.gameObject : null, false);
             SetActiveSafe(ChickenForest != null ? ChickenForest.gameObject : null, false);
             SetActiveSafe(ForestRootProp2D, false);
+            SetActiveSafe(BrokenBarrelGround2D, true);
             SetActiveSafe(WorldBarrelLid2D, false);
             SetActiveSafe(WorldForestStick2D, false);
             SetBorderCrowdActive(false);
 
-            // 7A (64.0 - 67.4s): Empty-handed Nenesh searches -> spotted '!'
+            // 7A (64.0 - 67.4s): Empty-handed Nenesh searches -> spotted '!' (clear sky/hill behind head, no fire over face!)
             if (t < 67.4f)
             {
                 bool spotted = t >= 66.1f;
                 float punch = spotted ? Ease.OutBack(Mathf.Clamp01((t - 66.1f) / 0.35f)) : 0f;
-                SetOrthoCam(org + new Vector3(Mathf.Lerp(-2.6f, -2.25f, punch), -1.35f, -10f), Mathf.Lerp(3.35f, 2.85f, punch));
+                SetOrthoCam(org + new Vector3(Mathf.Lerp(-2.0f, -1.65f, punch), -1.75f, -10f), Mathf.Lerp(3.35f, 2.85f, punch));
 
                 if (NeneshBorder != null)
                 {
                     SetActiveSafe(NeneshBorder.gameObject, true);
-                    NeneshBorder.SetSortingOrder(24);
                     NeneshBorder.transform.localScale = Vector3.one;
-                    NeneshBorder.transform.position = org + new Vector3(-2.35f, -2.45f, 0f);
+                    SetXY(NeneshBorder.transform, org + new Vector3(-1.85f, -3.45f, 0f));
+                    NeneshBorder.SetSortingOrder(24);
                     if (NeneshBorder.HandPropL != null) NeneshBorder.HandPropL.gameObject.SetActive(false);
                     if (NeneshBorder.HandPropR != null) NeneshBorder.HandPropR.gameObject.SetActive(false);
                     NeneshBorder.PoseSearchDesperate2D(t, spotted, spotted ? ExclaimSprite : null);
@@ -926,14 +951,15 @@ namespace NeneshAdventure.Cutscenes
                 if (t < 72.2f)
                 {
                     SetActiveSafe(NeneshBorder != null ? NeneshBorder.gameObject : null, false);
-                    SetOrthoCam(org + new Vector3(0.05f, -1.45f, -10f), 3.05f);
+                    SetOrthoCam(org + new Vector3(0.35f, -1.85f, -10f), 3.05f);
 
+                    SetXY(RaiderCaptor.transform, org + new Vector3(1.25f, -3.55f, 0f));
                     RaiderCaptor.SetSortingOrder(23);
-                    RaiderCaptor.transform.position = org + new Vector3(1.10f, -2.45f, 0f);
                     RaiderCaptor.SetFacingRight(false);
                     RaiderCaptor.PoseSackWrestle2D(t, shovingDown: false);
 
-                    StruggleSackRoot.position = org + new Vector3(-0.35f, -2.55f + Mathf.Abs(Mathf.Sin(t * 15f)) * 0.08f, 0f);
+                    SetXY(StruggleSackRoot, org + new Vector3(-0.15f, -3.10f + Mathf.Abs(Mathf.Sin(t * 15f)) * 0.08f, 0f));
+                    StruggleSackRoot.localScale = Vector3.one * 0.88f;
                     StruggleSackRoot.rotation = Quaternion.Euler(0f, 0f, -6f + Mathf.Sin(t * 20f) * 9f);
                     SetActiveSafe(RopeKnot2D, false);
 
@@ -942,40 +968,41 @@ namespace NeneshAdventure.Cutscenes
                         SicseHeadInSackSR.gameObject.SetActive(true);
                         SicseHeadInSackSR.sprite = SicseHeadPanicSprite;
                         SicseHeadInSackSR.flipX = false; // Facing RIGHT at Raider!
-                        SicseHeadInSackSR.transform.localPosition = new Vector3(0.05f + Mathf.Sin(t * 16f) * 0.14f, 0.54f, 0f);
+                        SetXY(SicseHeadInSackSR.transform, new Vector3(0.04f + Mathf.Sin(t * 16f) * 0.12f, 0.48f, 0f), isLocal: true);
                         SicseHeadInSackSR.transform.localRotation = Quaternion.Euler(0f, 0f, -10f + Mathf.Sin(t * 18f) * 14f);
                     }
                     if (StruggleDust2D != null)
                     {
                         SetActiveSafe(StruggleDust2D, true);
-                        float ds = 0.38f + 0.08f * Mathf.Sin(t * 22f);
-                        StruggleDust2D.position = org + new Vector3(0.25f, -1.95f, 0f);
-                        StruggleDust2D.localScale = new Vector3(ds * 1.1f, ds * 0.85f, 1f);
+                        float ds = 0.24f + 0.06f * Mathf.Sin(t * 22f);
+                        SetXY(StruggleDust2D, org + new Vector3(-0.15f, -3.45f, 0f));
+                        StruggleDust2D.localScale = new Vector3(ds * 1.15f, ds * 0.75f, 1f);
                     }
                 }
-                // 7C (72.2 - 73.9s): Sicse turns left, sees Nenesh on left edge, smiles & lowers guard!
+                // 7C (72.2 - 73.9s): Sicse turns left, sees Nenesh in open plaza, smiles & lowers guard!
                 else if (t < 73.9f)
                 {
-                    SetOrthoCam(org + new Vector3(-0.65f, -1.45f, -10f), 3.15f);
+                    SetOrthoCam(org + new Vector3(-0.45f, -1.85f, -10f), 3.15f);
 
                     if (NeneshBorder != null)
                     {
                         SetActiveSafe(NeneshBorder.gameObject, true);
-                        NeneshBorder.SetSortingOrder(24);
                         NeneshBorder.transform.localScale = Vector3.one;
-                        NeneshBorder.transform.position = org + new Vector3(-3.05f, -2.45f, 0f);
+                        SetXY(NeneshBorder.transform, org + new Vector3(-2.65f, -3.50f, 0f));
+                        NeneshBorder.SetSortingOrder(24);
                         if (NeneshBorder.HandPropL != null) NeneshBorder.HandPropL.gameObject.SetActive(false);
                         if (NeneshBorder.HandPropR != null) NeneshBorder.HandPropR.gameObject.SetActive(false);
                         NeneshBorder.PoseShockJump2D(0.26f, 0f, ExclaimSprite);
                         NeneshBorder.SetFacingRight(true);
                     }
 
+                    SetXY(RaiderCaptor.transform, org + new Vector3(1.25f, -3.55f, 0f));
                     RaiderCaptor.SetSortingOrder(23);
-                    RaiderCaptor.transform.position = org + new Vector3(1.15f, -2.45f, 0f);
                     RaiderCaptor.SetFacingRight(false);
                     RaiderCaptor.PoseIdle2D(t * 0.5f);
 
-                    StruggleSackRoot.position = org + new Vector3(-0.35f, -2.55f, 0f);
+                    SetXY(StruggleSackRoot, org + new Vector3(-0.15f, -3.10f, 0f));
+                    StruggleSackRoot.localScale = Vector3.one * 0.88f;
                     StruggleSackRoot.rotation = Quaternion.identity;
                     SetActiveSafe(RopeKnot2D, false);
 
@@ -984,7 +1011,7 @@ namespace NeneshAdventure.Cutscenes
                         SicseHeadInSackSR.gameObject.SetActive(true);
                         SicseHeadInSackSR.sprite = SicseHeadHappySprite;
                         SicseHeadInSackSR.flipX = true; // Faces LEFT toward Nenesh!
-                        SicseHeadInSackSR.transform.localPosition = new Vector3(-0.04f, 0.54f, 0f);
+                        SetXY(SicseHeadInSackSR.transform, new Vector3(-0.04f, 0.48f, 0f), isLocal: true);
                         SicseHeadInSackSR.transform.localRotation = Quaternion.Euler(0f, 0f, 6f);
                     }
                 }
@@ -995,7 +1022,7 @@ namespace NeneshAdventure.Cutscenes
                     float subT = t - 73.9f;
                     bool running = subT >= 1.45f;
                     SetOrthoCam(
-                        org + new Vector3(running ? Mathf.Lerp(0.1f, 2.4f, (subT - 1.45f) / 2.65f) : 0.1f, -1.35f, -10f),
+                        org + new Vector3(running ? Mathf.Lerp(0.3f, 2.4f, (subT - 1.45f) / 2.65f) : 0.3f, -1.80f, -10f),
                         3.25f);
 
                     if (SicseHeadInSackSR != null)
@@ -1007,7 +1034,7 @@ namespace NeneshAdventure.Cutscenes
                             float sink = subT / 0.52f;
                             SicseHeadInSackSR.sprite = SicseHeadPanicSprite;
                             SicseHeadInSackSR.flipX = false;
-                            SicseHeadInSackSR.transform.localPosition = new Vector3(0f, Mathf.Lerp(0.54f, 0.08f, sink), 0f);
+                            SetXY(SicseHeadInSackSR.transform, new Vector3(0f, Mathf.Lerp(0.48f, 0.08f, sink), 0f), isLocal: true);
                         }
                     }
 
@@ -1015,24 +1042,26 @@ namespace NeneshAdventure.Cutscenes
 
                     if (!running)
                     {
+                        SetXY(RaiderCaptor.transform, org + new Vector3(1.10f, -3.55f, 0f));
                         RaiderCaptor.SetSortingOrder(23);
-                        RaiderCaptor.transform.position = org + new Vector3(0.95f, -2.45f, 0f);
                         RaiderCaptor.SetFacingRight(false);
                         RaiderCaptor.PoseSackWrestle2D(t, shovingDown: true, tieProgress: subT / 1.45f);
 
-                        StruggleSackRoot.position = org + new Vector3(-0.25f, -2.55f, 0f);
+                        SetXY(StruggleSackRoot, org + new Vector3(-0.10f, -3.10f, 0f));
+                        StruggleSackRoot.localScale = Vector3.one * 0.86f;
                         StruggleSackRoot.rotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 32f) * 6f);
                     }
                     else
                     {
                         float runU = (subT - 1.45f) / 2.65f;
                         // Sort Raider & Sack BEHIND HideBushFront2D (order 26) as he runs into forest!
+                        SetXY(RaiderCaptor.transform, org + new Vector3(Mathf.Lerp(1.10f, 8.8f, Ease.InOutSmooth(runU)), -3.50f, 0f));
                         RaiderCaptor.SetSortingOrder(23);
-                        RaiderCaptor.transform.position = org + new Vector3(Mathf.Lerp(0.95f, 8.8f, Ease.InOutSmooth(runU)), -2.45f, 0f);
                         RaiderCaptor.SetFacingRight(true);
                         RaiderCaptor.PoseWalkRun2D(t, 16f);
 
-                        StruggleSackRoot.position = RaiderCaptor.transform.position + new Vector3(-0.55f, 0.65f, 0f);
+                        SetXY(StruggleSackRoot, RaiderCaptor.transform.position + new Vector3(-0.42f, 0.92f, 0f));
+                        StruggleSackRoot.localScale = Vector3.one * 0.72f;
                         StruggleSackRoot.rotation = Quaternion.Euler(0f, 0f, -24f + Mathf.Sin(t * 28f) * 8f);
                     }
                 }
@@ -1049,6 +1078,7 @@ namespace NeneshAdventure.Cutscenes
             SetActiveSafe(RaiderCaptor != null ? RaiderCaptor.gameObject : null, false);
             SetActiveSafe(SicseForest != null ? SicseForest.gameObject : null, false);
             SetActiveSafe(ForestRootProp2D, false);
+            SetActiveSafe(BrokenBarrelGround2D, true);
 
             bool hasLid = t >= 79.2f;
             bool hasStick = t >= 80.1f;
@@ -1058,21 +1088,21 @@ namespace NeneshAdventure.Cutscenes
             if (NeneshBorder != null)
             {
                 SetActiveSafe(NeneshBorder.gameObject, true);
-                NeneshBorder.SetSortingOrder(28); // Hero in clean foreground!
                 if (NeneshBorder.HandPropL != null) NeneshBorder.HandPropL.gameObject.SetActive(hasLid);
                 if (NeneshBorder.HandPropR != null) NeneshBorder.HandPropR.gameObject.SetActive(hasStick);
             }
 
-            // 8A (78.0 - 81.2s): Furious Nenesh grabs barrel lid shield & forest stick sword!
+            // 8A (78.0 - 81.2s): Furious Nenesh grabs barrel lid shield & forest stick sword on plaza road!
             if (t < 81.2f)
             {
                 SetBorderCrowdActive(false);
                 SetActiveSafe(ChickenForest != null ? ChickenForest.gameObject : null, false);
 
                 float lt = t - 78.0f;
-                SetOrthoCam(org + new Vector3(-2.35f, -1.45f, -10f), Mathf.Lerp(3.25f, 2.85f, Ease.OutCubic(lt / 2.6f)));
+                SetOrthoCam(org + new Vector3(-2.05f, -1.85f, -10f), Mathf.Lerp(3.25f, 2.85f, Ease.OutCubic(lt / 2.6f)));
                 NeneshBorder.transform.localScale = Vector3.one;
-                NeneshBorder.transform.position = org + new Vector3(-2.35f, -2.45f, 0f);
+                SetXY(NeneshBorder.transform, org + new Vector3(-2.05f, -3.55f, 0f));
+                NeneshBorder.SetSortingOrder(28); // Hero in clean foreground!
                 NeneshBorder.PoseNeneshGrabWeapons2D(t, lt);
             }
             // 8B & 8C (81.2 - 87.0s, FROZEN CLEAN at t = 84.00s):
@@ -1080,43 +1110,44 @@ namespace NeneshAdventure.Cutscenes
             else
             {
                 float runU = Mathf.Clamp01((t - 81.2f) / (FreezeFrameTime - 81.2f));
-                SetOrthoCam(org + new Vector3(0.0f, -0.95f, -10f), 4.05f);
+                SetOrthoCam(org + new Vector3(0.0f, -0.35f, -10f), 4.05f);
 
-                // Foreground Right-Center clearing: Hero Nenesh sprinting into the forest edge (+X) cleanly unobstructed!
-                NeneshBorder.transform.position = org + new Vector3(Mathf.Lerp(-1.8f, 1.55f, Ease.InOutSmooth(runU)), -2.85f, 0f);
-                NeneshBorder.transform.localScale = Vector3.one * 1.12f;
-                // Phase tuned so at t = 84.00s he hits peak dynamic mid-stride sprint pose!
+                // Foreground Right-Center clearing: Hero Nenesh sprinting into forest road (+X) cleanly unobstructed!
+                SetXY(NeneshBorder.transform, org + new Vector3(Mathf.Lerp(-1.8f, 1.25f, Ease.InOutSmooth(runU)), -3.65f, 0f));
+                NeneshBorder.transform.localScale = Vector3.one * 1.06f;
+                NeneshBorder.SetSortingOrder(28);
                 NeneshBorder.PoseNeneshHeroSprint2D(runU * 2.75f + 0.12f);
 
-                // Background Left & Center: Village ablaze, raiders attacking, villagers running along the dirt road!
+                // Background Left & Center: Village ablaze, raiders attacking, villagers running along the cobblestone plaza!
                 SetBorderCrowdActive(true);
                 AnimateBorderFlames(t, 1.0f);
 
                 if (BorderVillagers != null && BorderVillagers.Length > 0 && BorderVillagers[0] != null)
                 {
-                    BorderVillagers[0].SetSortingOrder(15);
-                    BorderVillagers[0].transform.position = org + new Vector3(Mathf.Lerp(-1.2f, -4.4f, runU), -2.95f, 0f);
+                    if (BorderVillagers[0].HandPropR != null) BorderVillagers[0].HandPropR.gameObject.SetActive(false);
+                    SetXY(BorderVillagers[0].transform, org + new Vector3(Mathf.Lerp(-1.5f, -4.55f, runU), -3.55f, 0f));
+                    BorderVillagers[0].SetSortingOrder(17);
                     BorderVillagers[0].SetFacingRight(false);
                     BorderVillagers[0].PoseWalkRun2D(t, 16f, panicArms: true);
                 }
                 if (BorderVillagers != null && BorderVillagers.Length > 1 && BorderVillagers[1] != null)
                 {
+                    SetXY(BorderVillagers[1].transform, org + new Vector3(Mathf.Lerp(-5.3f, -1.60f, runU), -2.85f, 0f));
                     BorderVillagers[1].SetSortingOrder(14);
-                    BorderVillagers[1].transform.position = org + new Vector3(Mathf.Lerp(-5.8f, -1.8f, runU), -2.55f, 0f);
                     BorderVillagers[1].SetFacingRight(true);
                     BorderVillagers[1].PoseWalkRun2D(t + 0.4f, 15.5f, panicArms: true);
                 }
                 if (RaidAttackers != null && RaidAttackers.Length > 0 && RaidAttackers[0] != null)
                 {
-                    RaidAttackers[0].SetSortingOrder(16);
-                    RaidAttackers[0].transform.position = org + new Vector3(-2.65f, -2.75f, 0f);
+                    SetXY(RaidAttackers[0].transform, org + new Vector3(-2.95f, -3.20f, 0f));
+                    RaidAttackers[0].SetSortingOrder(15);
                     RaidAttackers[0].SetFacingRight(false);
                     RaidAttackers[0].PoseSwordClash2D(t, 0.2f, isRaider: true);
                 }
                 if (RaidAttackers != null && RaidAttackers.Length > 1 && RaidAttackers[1] != null)
                 {
+                    SetXY(RaidAttackers[1].transform, org + new Vector3(-5.75f, -3.25f, 0f));
                     RaidAttackers[1].SetSortingOrder(13);
-                    RaidAttackers[1].transform.position = org + new Vector3(-5.15f, -2.55f, 0f);
                     RaidAttackers[1].SetFacingRight(true);
                     RaidAttackers[1].PoseSwordClash2D(t, 0.9f, isRaider: true);
                 }
@@ -1129,9 +1160,9 @@ namespace NeneshAdventure.Cutscenes
                 if (ChickenForest != null)
                 {
                     SetActiveSafe(ChickenForest.gameObject, true);
-                    ChickenForest.SetSortingOrder(22);
                     ChickenForest.transform.localScale = Vector3.one * 1.12f;
-                    ChickenForest.transform.position = org + new Vector3(Mathf.Lerp(-4.8f, -0.60f, runU), Mathf.Lerp(0.85f, 1.55f, runU), 0f);
+                    SetXY(ChickenForest.transform, org + new Vector3(Mathf.Lerp(-4.4f, -0.45f, runU), Mathf.Lerp(1.15f, 1.85f, runU), 0f));
+                    ChickenForest.SetSortingOrder(22);
                     ChickenForest.PoseChickenPanic2D(t, facingRight: true, speed: 24f);
                 }
             }
@@ -1158,7 +1189,7 @@ namespace NeneshAdventure.Cutscenes
                 if (show)
                 {
                     float flk = 1f + 0.11f * Mathf.Sin(t * 18f + i * 1.7f);
-                    float s = (0.30f + (i % 2) * 0.06f) * amount;
+                    float s = (0.16f + (i % 2) * 0.04f) * amount;
                     FirePlumesBorder[i].localScale = new Vector3(s * (i % 2 == 0 ? 1f : -1f), s * flk, 1f);
                 }
             }
@@ -1199,7 +1230,26 @@ namespace NeneshAdventure.Cutscenes
             {
                 MainCamera.orthographic = true;
                 MainCamera.orthographicSize = orthoSize;
+                MainCamera.transparencySortMode = TransparencySortMode.Orthographic;
             }
+        }
+
+        static void SetXY(Transform tr, Vector3 xy, bool isLocal = false)
+        {
+            if (tr == null) return;
+            if (isLocal)
+                tr.localPosition = new Vector3(xy.x, xy.y, tr.localPosition.z);
+            else
+                tr.position = new Vector3(xy.x, xy.y, tr.position.z);
+        }
+
+        static void SetSpriteOrderZ(Transform tr, int sortingOrder, float worldZ)
+        {
+            if (tr == null) return;
+            var sr = tr.GetComponent<SpriteRenderer>();
+            if (sr != null) sr.sortingOrder = sortingOrder;
+            var p = tr.position;
+            tr.position = new Vector3(p.x, p.y, worldZ);
         }
 
         static void SetActiveSafe(GameObject go, bool active)

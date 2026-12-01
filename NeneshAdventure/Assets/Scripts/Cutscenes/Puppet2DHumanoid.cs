@@ -4,10 +4,9 @@ using UnityEngine.Rendering;
 namespace NeneshAdventure.Cutscenes
 {
     /// <summary>
-    /// 100% 2D articulated cutout puppet rig (Cuphead x Hi-Fi Rush style) using SpriteRenderers + SortingGroup.
+    /// 100% 2D articulated cutout puppet rig (Cuphead x Hi-Fi Rush style) using SpriteRenderers.
     /// Every pose is a pure deterministic function of time for frame-accurate narrator/voice synchronization.
     /// </summary>
-    [RequireComponent(typeof(SortingGroup))]
     public class Puppet2DHumanoid : MonoBehaviour
     {
         public Transform BodyRoot;
@@ -44,25 +43,37 @@ namespace NeneshAdventure.Cutscenes
         {
             int b = order * 20;
             var sg = GetComponent<SortingGroup>();
-            if (sg != null) sg.sortingOrder = b;
+            if (sg != null && sg.enabled) sg.enabled = false;
 
-            SetSR(ArmRPivot, b + 1);
-            SetSR(LegLPivot, b + 2);
-            SetSR(LegRPivot, b + 3);
-            SetSR(HairBackPivot, b + 3);
-            if (TorsoSR != null) TorsoSR.sortingOrder = b + 4;
-            if (HeadSR != null) HeadSR.sortingOrder = b + 6;
-            SetSR(ArmLPivot, b + 7);
-            if (HandPropR != null) HandPropR.sortingOrder = b + 8;
-            if (HandPropL != null) HandPropL.sortingOrder = b + 9;
-            if (BadgeSR != null) BadgeSR.sortingOrder = b + 12;
+            // Enforce strict view-space Z depth alongside global sortingOrder so URP 3D always sorts parts faithfully!
+            var tp = transform.position;
+            transform.position = new Vector3(tp.x, tp.y, -order * 0.04f);
+
+            SetSR(ArmRPivot, b + 1, 0.006f);      // Behind Torso (child of Torso)
+            SetSR(LegLPivot, b + 2, -0.004f);
+            SetSR(LegRPivot, b + 3, -0.006f);
+            SetSR(HairBackPivot, b + 3, 0.003f);  // Behind Torso & Head (child of Torso)
+            if (TorsoSR != null) { TorsoSR.sortingOrder = b + 4; SetLocalZ(TorsoSR.transform, -0.008f); }
+            if (HeadSR != null) { HeadSR.sortingOrder = b + 6; SetLocalZ(HeadSR.transform, -0.012f); }
+            SetSR(ArmLPivot, b + 7, -0.014f);
+            if (HandPropR != null) { HandPropR.sortingOrder = b + 8; SetLocalZ(HandPropR.transform, -0.022f); }
+            if (HandPropL != null) { HandPropL.sortingOrder = b + 9; SetLocalZ(HandPropL.transform, -0.004f); }
+            if (BadgeSR != null) { BadgeSR.sortingOrder = b + 12; SetLocalZ(BadgeSR.transform, -0.012f); }
         }
 
-        static void SetSR(Transform tr, int order)
+        static void SetSR(Transform tr, int order, float localZ)
         {
             if (tr == null) return;
             var sr = tr.GetComponent<SpriteRenderer>();
             if (sr != null) sr.sortingOrder = order;
+            SetLocalZ(tr, localZ);
+        }
+
+        static void SetLocalZ(Transform tr, float z)
+        {
+            var lp = tr.localPosition;
+            if (!Mathf.Approximately(lp.z, z))
+                tr.localPosition = new Vector3(lp.x, lp.y, z);
         }
 
         public void SetHead(Sprite sprite)
@@ -176,10 +187,10 @@ namespace NeneshAdventure.Cutscenes
                 BodyRoot.localPosition = new Vector3(0f, b * 0.06f, 0f);
                 BodyRoot.localRotation = Quaternion.Euler(0f, 0f, -4f + s * 3f);
             }
-            if (ArmLPivot != null) ArmLPivot.localRotation = Quaternion.Euler(0f, 0f, 78f);
-            if (ArmRPivot != null) ArmRPivot.localRotation = Quaternion.Euler(0f, 0f, 88f);
-            if (LegLPivot != null) LegLPivot.localRotation = Quaternion.Euler(0f, 0f, s * 28f);
-            if (LegRPivot != null) LegRPivot.localRotation = Quaternion.Euler(0f, 0f, -s * 28f);
+            if (ArmLPivot != null) ArmLPivot.localRotation = Quaternion.Euler(0f, 0f, 38f);
+            if (ArmRPivot != null) ArmRPivot.localRotation = Quaternion.Euler(0f, 0f, 48f);
+            if (LegLPivot != null) LegLPivot.localRotation = Quaternion.Euler(0f, 0f, s * 26f);
+            if (LegRPivot != null) LegRPivot.localRotation = Quaternion.Euler(0f, 0f, -s * 26f);
             SetHead(HeadAltA != null ? HeadAltA : HeadCalm);
         }
 
@@ -239,9 +250,9 @@ namespace NeneshAdventure.Cutscenes
                 BodyRoot.localRotation = Quaternion.Euler(0f, 0f, vib * 2.5f);
             }
             ApplySquash(1f - pulse * 0.05f, 1f + pulse * 0.07f);
-            // Hands raised up near cheeks in classic cartoon alarm scream!
-            if (ArmLPivot != null) ArmLPivot.localRotation = Quaternion.Euler(0f, 0f, -138f + vib * 6f);
-            if (ArmRPivot != null) ArmRPivot.localRotation = Quaternion.Euler(0f, 0f, 138f - vib * 6f);
+            // Hands raised comfortably out & beside cheeks in classic cartoon alarm scream without hiding face/arms!
+            if (ArmLPivot != null) ArmLPivot.localRotation = Quaternion.Euler(0f, 0f, -122f + vib * 6f);
+            if (ArmRPivot != null) ArmRPivot.localRotation = Quaternion.Euler(0f, 0f, 122f - vib * 6f);
             if (HeadPivot != null) HeadPivot.localRotation = Quaternion.Euler(0f, 0f, vib * 3.5f);
             if (HairBackPivot != null) HairBackPivot.localRotation = Quaternion.Euler(0f, 0f, -vib * 4f);
 
@@ -339,11 +350,11 @@ namespace NeneshAdventure.Cutscenes
             }
             else
             {
-                // Heroic battle-ready pop with lid forward & forest stick raised high!
+                // Heroic battle-ready pop with lid forward & forest stick angled forward-up!
                 float pop = Mathf.Clamp01((localT - 2.25f) / 0.35f);
                 ApplySquash(1f + 0.05f * pop, 1f + 0.05f * pop);
-                if (ArmLPivot != null) ArmLPivot.localRotation = Quaternion.Euler(0f, 0f, 78f);
-                if (ArmRPivot != null) ArmRPivot.localRotation = Quaternion.Euler(0f, 0f, 134f * pop);
+                if (ArmLPivot != null) ArmLPivot.localRotation = Quaternion.Euler(0f, 0f, 76f);
+                if (ArmRPivot != null) ArmRPivot.localRotation = Quaternion.Euler(0f, 0f, 92f * pop);
             }
         }
 
@@ -361,9 +372,9 @@ namespace NeneshAdventure.Cutscenes
             ApplySquash(1f - b * 0.04f, 1f + b * 0.06f);
             if (LegLPivot != null) LegLPivot.localRotation = Quaternion.Euler(0f, 0f, s * 34f);
             if (LegRPivot != null) LegRPivot.localRotation = Quaternion.Euler(0f, 0f, -s * 34f);
-            // Barrel lid shield clearly visible in front, stick raised cleanly above/forward!
-            if (ArmLPivot != null) ArmLPivot.localRotation = Quaternion.Euler(0f, 0f, 72f + s * 8f);
-            if (ArmRPivot != null) ArmRPivot.localRotation = Quaternion.Euler(0f, 0f, 128f - s * 10f);
+            // Barrel lid shield clearly visible in front, stick pointed forward-up clear of head!
+            if (ArmLPivot != null) ArmLPivot.localRotation = Quaternion.Euler(0f, 0f, 70f + s * 8f);
+            if (ArmRPivot != null) ArmRPivot.localRotation = Quaternion.Euler(0f, 0f, 74f - s * 8f);
             SetHead(HeadAngry != null ? HeadAngry : HeadCalm);
         }
 

@@ -7,7 +7,6 @@ namespace NeneshAdventure.Cutscenes
     /// 100% 2D articulated animal puppet (Sicse the Goat, Panicked Chicken, Valley Deer, Birds).
     /// Supports bounding gallop, slapstick comedic trip, confused searching, and dual-wing bird flight.
     /// </summary>
-    [RequireComponent(typeof(SortingGroup))]
     public class Puppet2DAnimal : MonoBehaviour
     {
         public Transform BodyRoot;
@@ -41,24 +40,35 @@ namespace NeneshAdventure.Cutscenes
         {
             int b = order * 20;
             var sg = GetComponent<SortingGroup>();
-            if (sg != null) sg.sortingOrder = b;
+            if (sg != null && sg.enabled) sg.enabled = false;
 
-            SetSR(WingRPivot, b + 2);
-            SetSR(LegBLPivot, b + 2);
-            SetSR(LegBRPivot, b + 3);
-            SetSR(LegFRPivot, b + 3);
-            if (BodySR != null) BodySR.sortingOrder = b + 4;
-            SetSR(LegFLPivot, b + 5);
-            if (HeadSR != null) HeadSR.sortingOrder = b + 6;
-            SetSR(WingLPivot, b + 7);
-            if (BadgeSR != null) BadgeSR.sortingOrder = b + 12;
+            var tp = transform.position;
+            transform.position = new Vector3(tp.x, tp.y, -order * 0.04f);
+
+            SetSR(WingRPivot, b + 2, 0.004f);
+            SetSR(LegBLPivot, b + 2, 0.004f);
+            SetSR(LegBRPivot, b + 3, 0.002f);
+            SetSR(LegFRPivot, b + 3, 0.002f);
+            if (BodySR != null) { BodySR.sortingOrder = b + 4; SetLocalZ(BodySR.transform, -0.008f); }
+            SetSR(LegFLPivot, b + 5, -0.006f);
+            if (HeadSR != null) { HeadSR.sortingOrder = b + 6; SetLocalZ(HeadSR.transform, -0.010f); }
+            SetSR(WingLPivot, b + 7, -0.014f);
+            if (BadgeSR != null) { BadgeSR.sortingOrder = b + 12; SetLocalZ(BadgeSR.transform, -0.012f); }
         }
 
-        static void SetSR(Transform tr, int order)
+        static void SetSR(Transform tr, int order, float localZ)
         {
             if (tr == null) return;
             var sr = tr.GetComponent<SpriteRenderer>();
             if (sr != null) sr.sortingOrder = order;
+            SetLocalZ(tr, localZ);
+        }
+
+        static void SetLocalZ(Transform tr, float z)
+        {
+            var lp = tr.localPosition;
+            if (!Mathf.Approximately(lp.z, z))
+                tr.localPosition = new Vector3(lp.x, lp.y, z);
         }
 
         public void SetBadge(Sprite sprite, float scale = 0f)
