@@ -55,7 +55,7 @@ namespace NeneshAdventure.Editor
             RenderSettings.ambientGroundColor = Palette.WoodProp;
 
             // Main Light
-            Light mainLight = Object.FindFirstObjectByType<Light>();
+            Light mainLight = Object.FindAnyObjectByType<Light>();
             if (mainLight != null)
             {
                 mainLight.type = LightType.Directional;
