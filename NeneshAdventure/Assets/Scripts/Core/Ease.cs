@@ -28,6 +28,15 @@ namespace NeneshAdventure.Core
             return x * x * (3f - 2f * x);
         }
 
+        public static float OutBounceSimple(float x)
+        {
+            x = Mathf.Clamp01(x);
+            if (x < 0.72f)
+                return (x / 0.72f) * (x / 0.72f);
+            float b = (x - 0.86f) / 0.14f;
+            return 0.88f + 0.12f * b * b;
+        }
+
         public static IEnumerator Tween(float duration, Action<float> apply, Func<float, float> ease, bool unscaled = true)
         {
             if (duration <= 0f)
