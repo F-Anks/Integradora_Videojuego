@@ -6,7 +6,13 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 0d639d1286e83ac4a8512e9d6a097412
+  - enabled: 1
     path: Assets/Scenes/C1_IntroTupu.unity
     guid: 5ad65f343245ddd4a8423cada874f799
+  - enabled: 1
+    path: Assets/Scenes/L1_Bosque.unity
+    guid: 00000000000000000000000000000000
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
