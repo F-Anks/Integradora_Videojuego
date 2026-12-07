@@ -12,32 +12,41 @@ namespace NeneshAdventure.UI
 {
     /// <summary>
     /// Complete gameplay UI manager for L1_Bosque:
-    /// Permanent HUD (HP bar, Dash readiness, Gold/Wood/Coal/Meat counters, [E] prompt, toast),
-    /// Animated Zone/Boss Banner, Great Wolf Boss HP Bar,
-    /// Pause Screen (ESC + integrated Options/Controls), Inventory Screen (Tab),
+    /// Animated HUD (HP + damage trail, Dash bar, Quick-Heal [Q] badge, icon resource pills, [E] prompt, toast),
+    /// Animated Zone/Boss Banner & Boss Intro Splash Card, Great Wolf Boss HP Bar + fill animation,
+    /// Pause Screen (ESC + integrated Options/Controls), RPG Inventory Screen (Tab -> InventoryUIController),
     /// Defeat Screen (-25% Gold), and Level Victory Screen.
     /// </summary>
     public class GameplayUIManager : MonoBehaviour
     {
         [Header("HUD")]
         public Image PlayerHpFill;
+        public Image PlayerHpTrailFill;
         public TMP_Text PlayerHpText;
         public Image DashFill;
         public TMP_Text DashLabelText;
         public TMP_Text GearText;
+        public TMP_Text HealCountText;
         public TMP_Text GoldText;
-        public TMP_Text QuickResourcesText;
+        public TMP_Text WoodCountText;
+        public TMP_Text CoalCountText;
+        public TMP_Text LeatherCountText;
+        public TMP_Text MeatCountText;
         public GameObject PromptBox;
         public TMP_Text PromptText;
         public TMP_Text ToastText;
 
-        [Header("Banner")]
+        [Header("Banner & Boss Intro Splash")]
         public CanvasGroup BannerGroup;
         public TMP_Text BannerText;
+        public CanvasGroup BossIntroSplashGroup;
+        public TMP_Text BossSplashTitleText;
+        public TMP_Text BossSplashSubText;
 
         [Header("Boss HUD")]
         public GameObject BossHudRoot;
         public Image BossHpFill;
+        public Image BossHpTrailFill;
         public TMP_Text BossNameText;
 
         [Header("Overlay Screens")]
@@ -50,8 +59,7 @@ namespace NeneshAdventure.UI
         public TMP_Text PauseControlsBodyText;
 
         public GameObject InventoryPanel;
-        public TMP_Text InventoryGearText;
-        public TMP_Text InventoryResourcesText;
+        public InventoryUIController InventoryController;
 
         public GameObject DefeatPanel;
         public TMP_Text DefeatDetailText;
@@ -71,6 +79,8 @@ namespace NeneshAdventure.UI
         bool _paused;
         bool _inventoryOpen;
         bool _endScreenOpen;
+        float _playerHpTarget = 1f;
+        float _bossHpTarget = 1f;
         Coroutine _bannerCo;
         Coroutine _toastCo;
 
@@ -90,6 +100,7 @@ namespace NeneshAdventure.UI
                 {
                     _playerHp.OnHealthChanged += UpdatePlayerHp;
                     UpdatePlayerHp(_playerHp.CurrentHealth, _playerHp.MaxHealth);
+                    if (PlayerHpTrailFill != null) PlayerHpTrailFill.fillAmount = _playerHpTarget;
                 }
                 if (_interactor != null) _interactor.OnFocusedChanged += UpdatePrompt;
                 if (_combat != null) _combat.OnPerfectParry += HandleParryToast;
@@ -117,6 +128,7 @@ namespace NeneshAdventure.UI
 
             if (PromptBox != null) PromptBox.SetActive(false);
             if (BossHudRoot != null) BossHudRoot.SetActive(false);
+            if (BossIntroSplashGroup != null) BossIntroSplashGroup.gameObject.SetActive(false);
             if (ToastText != null) ToastText.gameObject.SetActive(false);
 
             RefreshAllTexts();
@@ -141,6 +153,7 @@ namespace NeneshAdventure.UI
         {
             RefreshAllTexts();
             RefreshResources();
+            InventoryController?.RefreshAll();
         }
 
         void RefreshAllTexts()
@@ -153,12 +166,25 @@ namespace NeneshAdventure.UI
             }
             if (GearText != null) GearText.text = LocalizationTable.Get("hud_gear");
             if (BossNameText != null) BossNameText.text = LocalizationTable.Get("boss_name");
+            if (BossSplashTitleText != null) BossSplashTitleText.text = LocalizationTable.Get("boss_name");
+            if (BossSplashSubText != null) BossSplashSubText.text = LocalizationTable.Get("boss_splash_sub");
             if (PauseLangText != null) PauseLangText.text = LocalizationTable.CurrentLanguage.ToString();
             if (PauseControlsBodyText != null) PauseControlsBodyText.text = LocalizationTable.Get("ctrl_list");
         }
 
         void Update()
         {
+            // Smooth damage-trail bars even during combat/slow-motion
+            if (PlayerHpFill != null)
+                PlayerHpFill.fillAmount = Mathf.MoveTowards(PlayerHpFill.fillAmount, _playerHpTarget, Time.unscaledDeltaTime * 3.5f);
+            if (PlayerHpTrailFill != null)
+                PlayerHpTrailFill.fillAmount = Mathf.MoveTowards(PlayerHpTrailFill.fillAmount, _playerHpTarget, Time.unscaledDeltaTime * 0.65f);
+
+            if (BossHpFill != null && BossHudRoot != null && BossHudRoot.activeSelf)
+                BossHpFill.fillAmount = Mathf.MoveTowards(BossHpFill.fillAmount, _bossHpTarget, Time.unscaledDeltaTime * 2.2f);
+            if (BossHpTrailFill != null && BossHudRoot != null && BossHudRoot.activeSelf)
+                BossHpTrailFill.fillAmount = Mathf.MoveTowards(BossHpTrailFill.fillAmount, _bossHpTarget, Time.unscaledDeltaTime * 0.65f);
+
             if (_player != null && DashFill != null)
             {
                 float p = _player.DashCooldownProgress;
@@ -182,8 +208,10 @@ namespace NeneshAdventure.UI
 
         void UpdatePlayerHp(int cur, int max)
         {
-            if (PlayerHpFill != null) PlayerHpFill.fillAmount = max > 0 ? (float)cur / max : 0f;
+            _playerHpTarget = max > 0 ? Mathf.Clamp01((float)cur / max) : 0f;
+            if (PlayerHpFill != null && cur >= max) PlayerHpFill.fillAmount = _playerHpTarget;
             if (PlayerHpText != null) PlayerHpText.text = $"{cur} / {max}";
+            InventoryController?.RefreshAll();
         }
 
         void UpdatePrompt(IInteractable2D target)
@@ -201,35 +229,16 @@ namespace NeneshAdventure.UI
 
         void RefreshResources()
         {
+            if (!GameSessionState.HasInstance) return;
             var s = GameSessionState.Instance;
             int gold = s.GetResource(ResourceType.Gold);
             if (GoldText != null) GoldText.text = $"{LocalizationTable.Get("res_gold")}: {gold}";
-            if (QuickResourcesText != null)
-            {
-                QuickResourcesText.text =
-                    $"{LocalizationTable.Get("res_wood")}: {s.GetResource(ResourceType.Wood)}   " +
-                    $"{LocalizationTable.Get("res_coal")}: {s.GetResource(ResourceType.Coal)}   " +
-                    $"{LocalizationTable.Get("res_leather")}: {s.GetResource(ResourceType.Leather)}   " +
-                    $"{LocalizationTable.Get("res_rawmeat")}: {s.GetResource(ResourceType.RawMeat)}";
-            }
-
-            if (InventoryGearText != null)
-                InventoryGearText.text = LocalizationTable.Get("inv_gear_summary");
-
-            if (InventoryResourcesText != null)
-            {
-                InventoryResourcesText.text =
-                    $"• {LocalizationTable.Get("res_gold")}: {gold}\n" +
-                    $"• {LocalizationTable.Get("res_wood")}: {s.GetResource(ResourceType.Wood)}    " +
-                    $"• {LocalizationTable.Get("res_stone")}: {s.GetResource(ResourceType.Stone)}    " +
-                    $"• {LocalizationTable.Get("res_coal")}: {s.GetResource(ResourceType.Coal)}\n" +
-                    $"• {LocalizationTable.Get("res_rope")}: {s.GetResource(ResourceType.Rope)}    " +
-                    $"• {LocalizationTable.Get("res_flint")}: {s.GetResource(ResourceType.Flint)}    " +
-                    $"• {LocalizationTable.Get("res_leather")}: {s.GetResource(ResourceType.Leather)}\n" +
-                    $"• {LocalizationTable.Get("res_rawmeat")}: {s.GetResource(ResourceType.RawMeat)}    " +
-                    $"• {LocalizationTable.Get("res_cookedmeat")}: {s.GetResource(ResourceType.CookedMeat)}    " +
-                    $"• {LocalizationTable.Get("res_potion")}: {s.GetResource(ResourceType.Potion)}";
-            }
+            if (WoodCountText != null) WoodCountText.text = $"x{s.GetResource(ResourceType.Wood)}";
+            if (CoalCountText != null) CoalCountText.text = $"x{s.GetResource(ResourceType.Coal)}";
+            if (LeatherCountText != null) LeatherCountText.text = $"x{s.GetResource(ResourceType.Leather)}";
+            if (MeatCountText != null) MeatCountText.text = $"x{s.GetResource(ResourceType.RawMeat)}";
+            if (HealCountText != null) HealCountText.text = $"{LocalizationTable.Get("hud_heal_hint")} (x{s.GetTotalHealingItems()})";
+            InventoryController?.RefreshAll();
         }
 
         public void ShowZoneBanner(string text)
@@ -243,20 +252,58 @@ namespace NeneshAdventure.UI
         IEnumerator BannerRoutine()
         {
             BannerGroup.gameObject.SetActive(true);
-            for (float t = 0f; t < 0.35f; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < 0.30f; t += Time.unscaledDeltaTime)
             {
-                BannerGroup.alpha = Mathf.Clamp01(t / 0.35f);
+                float u = Mathf.Clamp01(t / 0.30f);
+                BannerGroup.alpha = u;
+                BannerGroup.transform.localScale = Vector3.one * Mathf.Lerp(0.88f, 1f, Ease.OutBack(u));
                 yield return null;
             }
             BannerGroup.alpha = 1f;
+            BannerGroup.transform.localScale = Vector3.one;
             yield return new WaitForSecondsRealtime(2.1f);
-            for (float t = 0f; t < 0.45f; t += Time.unscaledDeltaTime)
+            for (float t = 0f; t < 0.40f; t += Time.unscaledDeltaTime)
             {
-                BannerGroup.alpha = 1f - Mathf.Clamp01(t / 0.45f);
+                BannerGroup.alpha = 1f - Mathf.Clamp01(t / 0.40f);
                 yield return null;
             }
             BannerGroup.alpha = 0f;
             BannerGroup.gameObject.SetActive(false);
+        }
+
+        public void ShowBossIntroSplash(bool visible)
+        {
+            if (BossIntroSplashGroup == null) return;
+            if (BossSplashTitleText != null) BossSplashTitleText.text = LocalizationTable.Get("boss_name");
+            if (BossSplashSubText != null) BossSplashSubText.text = LocalizationTable.Get("boss_splash_sub");
+            StartCoroutine(BossSplashRoutine(visible));
+        }
+
+        IEnumerator BossSplashRoutine(bool show)
+        {
+            if (show)
+            {
+                BossIntroSplashGroup.gameObject.SetActive(true);
+                for (float t = 0f; t < 0.34f; t += Time.unscaledDeltaTime)
+                {
+                    float u = Mathf.Clamp01(t / 0.34f);
+                    BossIntroSplashGroup.alpha = u;
+                    BossIntroSplashGroup.transform.localScale = Vector3.one * Mathf.Lerp(0.72f, 1f, Ease.OutBack(u));
+                    yield return null;
+                }
+                BossIntroSplashGroup.alpha = 1f;
+                BossIntroSplashGroup.transform.localScale = Vector3.one;
+            }
+            else
+            {
+                for (float t = 0f; t < 0.25f; t += Time.unscaledDeltaTime)
+                {
+                    BossIntroSplashGroup.alpha = 1f - Mathf.Clamp01(t / 0.25f);
+                    yield return null;
+                }
+                BossIntroSplashGroup.alpha = 0f;
+                BossIntroSplashGroup.gameObject.SetActive(false);
+            }
         }
 
         public void ShowToast(string msg)
@@ -270,7 +317,7 @@ namespace NeneshAdventure.UI
         IEnumerator ToastRoutine()
         {
             ToastText.gameObject.SetActive(true);
-            yield return new WaitForSecondsRealtime(2.0f);
+            yield return new WaitForSecondsRealtime(2.2f);
             ToastText.gameObject.SetActive(false);
         }
 
@@ -278,12 +325,14 @@ namespace NeneshAdventure.UI
         {
             if (BossHudRoot != null) BossHudRoot.SetActive(visible);
             if (BossNameText != null) BossNameText.text = LocalizationTable.Get("boss_name");
+            if (visible && BossHpFill != null) BossHpFill.fillAmount = 0f;
+            if (visible && BossHpTrailFill != null) BossHpTrailFill.fillAmount = 0f;
             UpdateBossHud(cur, max);
         }
 
         public void UpdateBossHud(int cur, int max)
         {
-            if (BossHpFill != null) BossHpFill.fillAmount = max > 0 ? (float)cur / max : 0f;
+            _bossHpTarget = max > 0 ? Mathf.Clamp01((float)cur / max) : 0f;
         }
 
         public void TogglePause(bool pause)
@@ -293,17 +342,21 @@ namespace NeneshAdventure.UI
             if (PauseOptionsSubPanel != null && !_paused) PauseOptionsSubPanel.SetActive(false);
             Time.timeScale = _paused ? 0f : 1f;
             if (_input != null) _input.GameplayBlocked = _paused || _inventoryOpen || _endScreenOpen;
-            if (Application.isPlaying) GameAudioManager.Instance.PlaySfx(SfxKind.UiClick, 0.02f);
+            if (Application.isPlaying) GameAudioManager.Instance.PlaySfx(_paused ? SfxKind.UiOpenPanel : SfxKind.UiClick, 0.02f);
         }
 
         public void ToggleInventory(bool open)
         {
             _inventoryOpen = open;
-            if (_inventoryOpen) RefreshResources();
             if (InventoryPanel != null) InventoryPanel.SetActive(_inventoryOpen);
+            if (_inventoryOpen)
+            {
+                RefreshResources();
+                InventoryController?.RefreshAll();
+            }
             Time.timeScale = _inventoryOpen ? 0f : 1f;
             if (_input != null) _input.GameplayBlocked = _paused || _inventoryOpen || _endScreenOpen;
-            if (Application.isPlaying) GameAudioManager.Instance.PlaySfx(SfxKind.UiClick, 0.02f);
+            if (Application.isPlaying) GameAudioManager.Instance.PlaySfx(_inventoryOpen ? SfxKind.UiOpenPanel : SfxKind.UiClick, 0.02f);
         }
 
         public void TogglePauseOptions(bool show)
@@ -371,7 +424,6 @@ namespace NeneshAdventure.UI
             if (VictoryPanel != null) VictoryPanel.SetActive(false);
         }
 
-        // UI Button callbacks
         public void OnResumeClicked() => TogglePause(false);
         public void OnOpenPauseOptionsClicked() => TogglePauseOptions(PauseOptionsSubPanel == null || !PauseOptionsSubPanel.activeSelf);
         public void OnCloseInventoryClicked() => ToggleInventory(false);

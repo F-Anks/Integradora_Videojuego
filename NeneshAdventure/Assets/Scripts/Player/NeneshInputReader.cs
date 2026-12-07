@@ -29,6 +29,7 @@ namespace NeneshAdventure.Player
         public bool BlockHeld { get; private set; }
         public bool DashPressed { get; private set; }
         public bool InteractPressed { get; private set; }
+        public bool QuickHealPressed { get; private set; }
         public bool InventoryPressed { get; private set; }
         public bool PausePressed { get; private set; }
 
@@ -80,6 +81,7 @@ namespace NeneshAdventure.Player
                 BlockHeld = false;
                 DashPressed = false;
                 InteractPressed = false;
+                QuickHealPressed = false;
                 return;
             }
 
@@ -98,6 +100,7 @@ namespace NeneshAdventure.Player
             BlockHeld = (_block != null && _block.IsPressed()) || (kb != null && kb.cKey.isPressed);
             DashPressed = (_dash != null && _dash.WasPressedThisFrame()) || (kb != null && (kb.leftShiftKey.wasPressedThisFrame || kb.rightShiftKey.wasPressedThisFrame));
             InteractPressed = (_interact != null && _interact.WasPressedThisFrame()) || (kb != null && kb.eKey.wasPressedThisFrame);
+            QuickHealPressed = kb != null && kb.qKey.wasPressedThisFrame;
         }
     }
 }

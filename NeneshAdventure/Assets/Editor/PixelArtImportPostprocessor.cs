@@ -26,12 +26,12 @@ namespace NeneshAdventure.Editor
             var s = new TextureImporterSettings();
             importer.ReadTextureSettings(s);
 
-            if (p.Contains("/Nenesh/") || p.Contains("/Raider/") || p.Contains("/Skeleton/"))
+            if (p.Contains("/Nenesh/") || p.Contains("/Raider/") || p.Contains("/Archer/") || p.Contains("/Skeleton/") || p.Contains("/NPCs/"))
             {
                 s.spritePixelsPerUnit = 28f;
                 s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
             }
-            else if (p.Contains("/WildWolf/") || p.Contains("/GreatWolf/") || p.Contains("/Fauna/"))
+            else if (p.Contains("/WildWolf/") || p.Contains("/WildBoar/") || p.Contains("/GreatWolf/") || p.Contains("/Fauna/"))
             {
                 s.spritePixelsPerUnit = 24f;
                 s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
@@ -39,9 +39,22 @@ namespace NeneshAdventure.Editor
             else if (p.Contains("/Environment/"))
             {
                 s.spritePixelsPerUnit = 32f;
-                s.spriteAlignment = p.Contains("Prop_") ? (int)SpriteAlignment.BottomCenter : (int)SpriteAlignment.Center;
-                if (p.Contains("Tile_"))
+                bool isBottomProp = p.Contains("Prop_") || p.Contains("HeroTree");
+                s.spriteAlignment = isBottomProp ? (int)SpriteAlignment.BottomCenter : (int)SpriteAlignment.Center;
+                if (p.Contains("Tile_") || p.Contains("Bg_") || p.Contains("Fg_"))
                     s.spriteMeshType = SpriteMeshType.FullRect;
+            }
+            else if (p.Contains("/UI/"))
+            {
+                s.spritePixelsPerUnit = 32f;
+                s.spriteAlignment = (int)SpriteAlignment.Center;
+                s.spriteMeshType = SpriteMeshType.FullRect;
+                if (p.Contains("UI_BarFrame"))
+                    s.spriteBorder = new Vector4(6f, 6f, 6f, 6f);
+                else if (p.Contains("UI_BarFill"))
+                    s.spriteBorder = Vector4.zero;
+                else
+                    s.spriteBorder = new Vector4(8f, 8f, 8f, 8f);
             }
             else
             {

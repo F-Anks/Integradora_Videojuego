@@ -6,19 +6,23 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 using NeneshAdventure.Core;
+using NeneshAdventure.UI;
 
 namespace NeneshAdventure.Editor
 {
     /// <summary>
-    /// Shared uGUI + TMP builder utilities for MainMenu, HUD, Pause, Inventory, Defeat, and Victory screens.
+    /// Shared uGUI + TMP builder utilities using custom 9-slice pixel-art frames,
+    /// guaranteed valid Sprites on Filled bars (never null), and interactive UiButtonJuice.
     /// </summary>
     public static class UiStyleFactory
     {
-        public static readonly Color PanelDark = new Color(0.07f, 0.10f, 0.16f, 0.94f);
-        public static readonly Color PanelCard = new Color(0.12f, 0.16f, 0.24f, 0.96f);
+        public static readonly Color PanelDark = new Color(0.08f, 0.11f, 0.17f, 0.94f);
+        public static readonly Color PanelCard = new Color(0.13f, 0.17f, 0.25f, 0.96f);
         public static readonly Color BtnDefault = new Color(0.16f, 0.23f, 0.31f, 1f);
         public static readonly Color BtnPrimary = new Color(0.16f, 0.44f, 0.34f, 1f);
         public static readonly Color BtnDanger = new Color(0.56f, 0.18f, 0.18f, 1f);
+
+        static Sprite _fallbackWhiteSprite;
 
         public static void EnsureTmpEssentials()
         {
@@ -39,6 +43,22 @@ namespace NeneshAdventure.Editor
             {
                 Debug.LogWarning("[UiStyleFactory] Could not locate TMP Essential Resources.unitypackage.");
             }
+        }
+
+        public static Sprite GetSafeBarFillSprite(SpriteCatalog cat = null)
+        {
+            if (cat == null) cat = SpriteCatalog.Load();
+            if (cat != null && cat.UiBarFillWhite != null) return cat.UiBarFillWhite;
+            if (_fallbackWhiteSprite == null)
+            {
+                var tex = new Texture2D(4, 4, TextureFormat.ARGB32, false);
+                var cols = new Color[16];
+                for (int i = 0; i < cols.Length; i++) cols[i] = Color.white;
+                tex.SetPixels(cols);
+                tex.Apply();
+                _fallbackWhiteSprite = Sprite.Create(tex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 4f);
+            }
+            return _fallbackWhiteSprite;
         }
 
         public static Canvas CreateCanvas(string name, int sortOrder = 10)
@@ -74,19 +94,34 @@ namespace NeneshAdventure.Editor
             return go;
         }
 
-        public static GameObject CreatePanel(Transform parent, string name, Vector2 size, Vector2 pos, Color bg)
+        public static GameObject CreatePanel(Transform parent, string name, Vector2 size, Vector2 pos, Color bg, bool isCard = false)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Outline));
+            var cat = SpriteCatalog.Load();
+            Sprite frameSp = cat != null ? (isCard ? cat.UiCardFrame : cat.UiPanelFrame) : null;
+
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
             go.transform.SetParent(parent, false);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = size;
             rt.anchoredPosition = pos;
-            go.GetComponent<Image>().color = bg;
-            var ol = go.GetComponent<Outline>();
-            ol.effectColor = Palette.BrassGold;
-            ol.effectDistance = new Vector2(3f, -3f);
+
+            var img = go.GetComponent<Image>();
+            if (frameSp != null)
+            {
+                img.sprite = frameSp;
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = 1.75f;
+                img.color = Color.white;
+            }
+            else
+            {
+                img.color = bg;
+                var ol = go.AddComponent<Outline>();
+                ol.effectColor = Palette.BrassGold;
+                ol.effectDistance = new Vector2(3f, -3f);
+            }
             return go;
         }
 
@@ -108,13 +143,23 @@ namespace NeneshAdventure.Editor
             tmp.alignment = align;
             tmp.fontStyle = bold ? FontStyles.Bold : FontStyles.Normal;
             tmp.textWrappingMode = TextWrappingModes.Normal;
+            tmp.raycastTarget = false;
             return tmp;
         }
 
         public static (Button btn, TMP_Text label) CreateButton(Transform parent, string name, string text,
             Vector2 pos, Vector2 size, Color bgColor, float fontSize = 25f)
         {
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button), typeof(Outline));
+            var cat = SpriteCatalog.Load();
+            Sprite btnSp = null;
+            if (cat != null)
+            {
+                if (bgColor == BtnPrimary) btnSp = cat.UiButtonPrimary;
+                else if (bgColor == BtnDanger) btnSp = cat.UiButtonDanger;
+                else btnSp = cat.UiButtonDefault;
+            }
+
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button), typeof(UiButtonJuice));
             go.transform.SetParent(parent, false);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0.5f);
@@ -122,48 +167,101 @@ namespace NeneshAdventure.Editor
             rt.anchoredPosition = pos;
             rt.sizeDelta = size;
 
-            go.GetComponent<Image>().color = bgColor;
-            var ol = go.GetComponent<Outline>();
-            ol.effectColor = Palette.BrassGold;
-            ol.effectDistance = new Vector2(2f, -2f);
+            var img = go.GetComponent<Image>();
+            if (btnSp != null)
+            {
+                img.sprite = btnSp;
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = 2.2f;
+                img.color = Color.white;
+            }
+            else
+            {
+                img.color = bgColor;
+                var ol = go.AddComponent<Outline>();
+                ol.effectColor = Palette.BrassGold;
+                ol.effectDistance = new Vector2(2f, -2f);
+            }
 
             var btn = go.GetComponent<Button>();
             var cb = btn.colors;
             cb.normalColor = Color.white;
             cb.highlightedColor = new Color(1.18f, 1.15f, 1.0f, 1f);
-            cb.pressedColor = new Color(0.82f, 0.82f, 0.82f, 1f);
+            cb.pressedColor = new Color(0.80f, 0.80f, 0.80f, 1f);
+            cb.disabledColor = new Color(0.50f, 0.50f, 0.55f, 0.65f);
             btn.colors = cb;
 
-            var lbl = CreateText(go.transform, "Label", text, fontSize, Palette.UiCream, Vector2.zero, size - new Vector2(18f, 6f), TextAlignmentOptions.Center, true);
+            var lbl = CreateText(go.transform, "Label", text, fontSize, Palette.UiCream, Vector2.zero, size - new Vector2(20f, 8f), TextAlignmentOptions.Center, true);
             return (btn, lbl);
         }
 
-        public static Image CreateBar(Transform parent, string name, Vector2 pos, Vector2 size, Color bgColor, Color fillColor)
+        public static Image CreateBar(Transform parent, string name, Vector2 pos, Vector2 size, Color bgColor, Color fillColor, out Image trailFill)
         {
-            var bgGo = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Outline));
+            var cat = SpriteCatalog.Load();
+            Sprite frameSp = cat != null ? cat.UiBarFrame : null;
+            Sprite fillSp = GetSafeBarFillSprite(cat);
+
+            var bgGo = new GameObject(name, typeof(RectTransform), typeof(Image));
             bgGo.transform.SetParent(parent, false);
             var rt = bgGo.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = pos;
             rt.sizeDelta = size;
-            bgGo.GetComponent<Image>().color = bgColor;
-            var ol = bgGo.GetComponent<Outline>();
-            ol.effectColor = Palette.ShadowInk;
-            ol.effectDistance = new Vector2(2f, -2f);
+
+            var bgImg = bgGo.GetComponent<Image>();
+            if (frameSp != null)
+            {
+                bgImg.sprite = frameSp;
+                bgImg.type = Image.Type.Sliced;
+                bgImg.pixelsPerUnitMultiplier = 2.8f;
+                bgImg.color = Color.white;
+            }
+            else
+            {
+                bgImg.color = bgColor;
+                var ol = bgGo.AddComponent<Outline>();
+                ol.effectColor = Palette.ShadowInk;
+                ol.effectDistance = new Vector2(2f, -2f);
+            }
+
+            // Secondary damage-trail fill bar behind primary fill
+            var trailGo = new GameObject("TrailFill", typeof(RectTransform), typeof(Image));
+            trailGo.transform.SetParent(bgGo.transform, false);
+            var tRt = trailGo.GetComponent<RectTransform>();
+            tRt.anchorMin = Vector2.zero;
+            tRt.anchorMax = Vector2.one;
+            tRt.offsetMin = new Vector2(5f, 5f);
+            tRt.offsetMax = new Vector2(-5f, -5f);
+            trailFill = trailGo.GetComponent<Image>();
+            trailFill.sprite = fillSp;
+            trailFill.color = new Color(1f, 0.85f, 0.36f, 0.85f);
+            trailFill.type = Image.Type.Filled;
+            trailFill.fillMethod = Image.FillMethod.Horizontal;
+            trailFill.fillAmount = 1f;
+            trailFill.raycastTarget = false;
 
             var fillGo = new GameObject("Fill", typeof(RectTransform), typeof(Image));
             fillGo.transform.SetParent(bgGo.transform, false);
             var fRt = fillGo.GetComponent<RectTransform>();
             fRt.anchorMin = Vector2.zero;
             fRt.anchorMax = Vector2.one;
-            fRt.offsetMin = new Vector2(3f, 3f);
-            fRt.offsetMax = new Vector2(-3f, -3f);
+            fRt.offsetMin = new Vector2(5f, 5f);
+            fRt.offsetMax = new Vector2(-5f, -5f);
             var img = fillGo.GetComponent<Image>();
+            img.sprite = fillSp;
             img.color = fillColor;
             img.type = Image.Type.Filled;
             img.fillMethod = Image.FillMethod.Horizontal;
             img.fillAmount = 1f;
+            img.raycastTarget = false;
+            return img;
+        }
+
+        public static Image CreateBar(Transform parent, string name, Vector2 pos, Vector2 size, Color bgColor, Color fillColor)
+        {
+            var img = CreateBar(parent, name, pos, size, bgColor, fillColor, out var trail);
+            if (trail != null) trail.gameObject.SetActive(false);
             return img;
         }
 
@@ -180,8 +278,8 @@ namespace NeneshAdventure.Editor
             var bg = new GameObject("Bg", typeof(RectTransform), typeof(Image));
             bg.transform.SetParent(go.transform, false);
             var bRt = bg.GetComponent<RectTransform>();
-            bRt.anchorMin = new Vector2(0f, 0.32f);
-            bRt.anchorMax = new Vector2(1f, 0.68f);
+            bRt.anchorMin = new Vector2(0f, 0.30f);
+            bRt.anchorMax = new Vector2(1f, 0.70f);
             bRt.offsetMin = Vector2.zero;
             bRt.offsetMax = Vector2.zero;
             bg.GetComponent<Image>().color = new Color(0.05f, 0.06f, 0.10f, 1f);
@@ -189,8 +287,8 @@ namespace NeneshAdventure.Editor
             var fillArea = new GameObject("FillArea", typeof(RectTransform));
             fillArea.transform.SetParent(go.transform, false);
             var faRt = fillArea.GetComponent<RectTransform>();
-            faRt.anchorMin = new Vector2(0f, 0.32f);
-            faRt.anchorMax = new Vector2(1f, 0.68f);
+            faRt.anchorMin = new Vector2(0f, 0.30f);
+            faRt.anchorMax = new Vector2(1f, 0.70f);
             faRt.offsetMin = Vector2.zero;
             faRt.offsetMax = Vector2.zero;
 
@@ -213,7 +311,7 @@ namespace NeneshAdventure.Editor
 
             var handle = new GameObject("Handle", typeof(RectTransform), typeof(Image));
             handle.transform.SetParent(handleArea.transform, false);
-            handle.GetComponent<RectTransform>().sizeDelta = new Vector2(22f, 32f);
+            handle.GetComponent<RectTransform>().sizeDelta = new Vector2(22f, 34f);
             handle.GetComponent<Image>().color = Palette.UiCream;
 
             var sl = go.GetComponent<Slider>();

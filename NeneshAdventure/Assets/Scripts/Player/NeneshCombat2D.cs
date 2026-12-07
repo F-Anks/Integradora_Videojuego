@@ -4,26 +4,28 @@ using UnityEngine;
 using NeneshAdventure.Animation;
 using NeneshAdventure.Combat;
 using NeneshAdventure.Core;
+using NeneshAdventure.UI;
 using NeneshAdventure.World;
 
 namespace NeneshAdventure.Player
 {
     /// <summary>
-    /// Handles Nenesh's Stick melee attack (X), Barrel-Lid Block (hold C),
-    /// and Timed Parry (tap C right before impact -> 0 damage, golden spark, stuns attacker).
+    /// Handles Nenesh's 2-hit Stick combo attack (X), Barrel-Lid Block (hold C),
+    /// and Timed Parry (tap C right before impact -> 0 damage, golden spark, floating ¡PARRY!, stuns attacker).
     /// </summary>
     [RequireComponent(typeof(HealthComponent))]
     [RequireComponent(typeof(NeneshController2D))]
     public class NeneshCombat2D : MonoBehaviour
     {
         public int AttackDamage = 25;
+        public int ComboSecondDamage = 32;
         public float AttackDuration = 0.22f;
-        public float AttackCooldown = 0.30f;
+        public float AttackCooldown = 0.26f;
         public Vector2 AttackOffset = new Vector2(1.15f, 0.9f);
-        public Vector2 AttackBoxSize = new Vector2(1.55f, 1.25f);
+        public Vector2 AttackBoxSize = new Vector2(1.6f, 1.3f);
 
-        public float ParryWindowSeconds = 0.22f;
-        public float ParryCooldownSeconds = 0.42f;
+        public float ParryWindowSeconds = 0.24f;
+        public float ParryCooldownSeconds = 0.40f;
 
         public event Action OnPerfectParry;
 
@@ -36,14 +38,18 @@ namespace NeneshAdventure.Player
 
         float _attackTimer;
         float _attackCooldownTimer;
+        float _comboWindowTimer;
         float _parryWindowTimer;
         float _parryCooldownTimer;
         float _parryFlashTimer;
         bool _isBlocking;
+        int _comboStep = 1;
+        int _activeDamage = 25;
 
         public bool IsAttacking => _attackTimer > 0f;
         public bool IsBlocking => _isBlocking;
         public bool IsParryFlashActive => _parryFlashTimer > 0f;
+        public int ComboStep => _comboStep;
 
         void Awake()
         {
@@ -81,6 +87,7 @@ namespace NeneshAdventure.Player
             if (_health.IsDead) return;
 
             if (_attackCooldownTimer > 0f) _attackCooldownTimer -= Time.deltaTime;
+            if (_comboWindowTimer > 0f) _comboWindowTimer -= Time.deltaTime;
             if (_parryWindowTimer > 0f) _parryWindowTimer -= Time.deltaTime;
             if (_parryCooldownTimer > 0f) _parryCooldownTimer -= Time.deltaTime;
             if (_parryFlashTimer > 0f) _parryFlashTimer -= Time.deltaTime;
@@ -88,6 +95,17 @@ namespace NeneshAdventure.Player
             if (_attackTimer > 0f)
             {
                 _attackTimer -= Time.deltaTime;
+                if (_slashSr != null && _slashSr.enabled)
+                {
+                    var cat = SpriteCatalog.Load();
+                    var frames = _comboStep == 2 ? cat?.VfxSlashGold : cat?.VfxSlash;
+                    if (frames != null && frames.Length > 0)
+                    {
+                        float p = 1f - Mathf.Clamp01(_attackTimer / AttackDuration);
+                        int idx = Mathf.Min(frames.Length - 1, Mathf.FloorToInt(p * frames.Length));
+                        _slashSr.sprite = frames[idx];
+                    }
+                }
                 if (_attackTimer <= 0f)
                 {
                     _meleeHitbox.Deactivate();
@@ -118,22 +136,26 @@ namespace NeneshAdventure.Player
 
         void TriggerAttack()
         {
+            _comboStep = (_comboWindowTimer > 0f && _comboStep == 1) ? 2 : 1;
+            _activeDamage = _comboStep == 2 ? ComboSecondDamage : AttackDamage;
             _attackTimer = AttackDuration;
             _attackCooldownTimer = AttackCooldown;
+            _comboWindowTimer = AttackDuration + 0.32f;
 
             int enemyLayer = LayerMask.NameToLayer("Enemy");
             LayerMask mask = enemyLayer >= 0 ? (1 << enemyLayer) : ~0;
-            _meleeHitbox.Activate(gameObject, AttackDamage, new Vector2(5.5f, 2.8f), false, mask);
+            _meleeHitbox.Activate(gameObject, _activeDamage, new Vector2(_comboStep == 2 ? 7.2f : 5.5f, 3.0f), false, mask);
 
             var cat = SpriteCatalog.Load();
-            if (_slashSr != null && cat != null && cat.VfxSlash != null && cat.VfxSlash.Length > 0)
+            var slashFrames = _comboStep == 2 ? cat?.VfxSlashGold : cat?.VfxSlash;
+            if (_slashSr != null && slashFrames != null && slashFrames.Length > 0)
             {
-                _slashSr.sprite = cat.VfxSlash[0];
+                _slashSr.sprite = slashFrames[0];
                 _slashSr.enabled = true;
             }
 
-            _anim.Play("Attack", true);
-            GameAudioManager.Instance.PlaySfx(SfxKind.AttackSwing);
+            _anim.Play(_comboStep == 2 ? "Attack2" : "Attack", true);
+            GameAudioManager.Instance.PlaySfx(_comboStep == 2 ? SfxKind.ComboHit : SfxKind.AttackSwing);
         }
 
         void HandleHit(DamageResult res, Collider2D other)
@@ -142,8 +164,16 @@ namespace NeneshAdventure.Player
             {
                 GameAudioManager.Instance.PlaySfx(SfxKind.HitEnemy);
                 var cam = FindAnyObjectByType<CameraFollow2D>();
-                cam?.TriggerShake(0.12f, 0.08f);
-                StartCoroutine(HitstopRoutine(0.035f));
+                cam?.TriggerShake(_comboStep == 2 ? 0.16f : 0.11f, 0.09f);
+                if (other != null)
+                {
+                    Vector3 hitPos = other.bounds.center + Vector3.up * 0.55f;
+                    Color popCol = _comboStep == 2 ? Palette.BrassGold : Palette.UiCream;
+                    string label = _comboStep == 2 ? $"-{_activeDamage}!" : $"-{_activeDamage}";
+                    FloatingText2D.Spawn(hitPos, label, popCol, _comboStep == 2 ? 6.0f : 5.2f);
+                    WorldVfxPool2D.Instance?.EmitBurst(other.bounds.center, popCol, 9, 4.2f, 0.15f);
+                }
+                StartCoroutine(HitstopRoutine(_comboStep == 2 ? 0.045f : 0.03f));
             }
         }
 
@@ -158,8 +188,10 @@ namespace NeneshAdventure.Player
                 _anim.TriggerFlash(Palette.ComicYellow, 0.24f);
                 SpawnParrySpark();
                 GameAudioManager.Instance.PlaySfx(SfxKind.Parry);
+                FloatingText2D.Spawn(transform.position + Vector3.up * 2.1f, LocalizationTable.Get("hud_parry_short"), Palette.ComicYellow, 6.2f);
+                WorldVfxPool2D.Instance?.EmitBurst(transform.position + new Vector3(_ctrl.Facing * 0.7f, 1.0f, 0f), Palette.ComicYellow, 16, 5.5f, 0.17f);
                 var cam = FindAnyObjectByType<CameraFollow2D>();
-                cam?.TriggerShake(0.22f, 0.14f);
+                cam?.TriggerShake(0.24f, 0.15f);
                 StartCoroutine(HitstopRoutine(0.06f));
                 OnPerfectParry?.Invoke();
                 return DamageResult.Parried;
@@ -169,6 +201,7 @@ namespace NeneshAdventure.Player
             {
                 GameAudioManager.Instance.PlaySfx(SfxKind.Block);
                 _anim.TriggerFlash(Palette.UiCream, 0.12f);
+                WorldVfxPool2D.Instance?.EmitBurst(transform.position + new Vector3(_ctrl.Facing * 0.65f, 0.9f, 0f), Palette.UiCream, 6, 3.0f, 0.12f);
                 return DamageResult.Blocked;
             }
 

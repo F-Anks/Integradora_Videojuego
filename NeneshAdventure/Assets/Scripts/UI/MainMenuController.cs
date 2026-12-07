@@ -1,6 +1,8 @@
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using NeneshAdventure.Core;
 
@@ -15,8 +17,9 @@ namespace NeneshAdventure.UI
 
     /// <summary>
     /// Full Game Shell Controller for MainMenu.unity:
-    /// Title Screen, Level Select (6-biome World Map), Options + Controls Screen (Audio + ES/EN/JA/DE),
-    /// and Credits Screen.
+    /// Auto-launches mandatory C1 Intro Cutscene on first boot of session (skip-able),
+    /// animates floating Logo Emblem & Title Banner, pops panel cards with Ease.OutBack,
+    /// and drives Title, 6-Biome Level Select, Options + Controls, and Credits.
     /// </summary>
     public class MainMenuController : MonoBehaviour
     {
@@ -25,6 +28,11 @@ namespace NeneshAdventure.UI
         public GameObject LevelSelectPanel;
         public GameObject OptionsPanel;
         public GameObject CreditsPanel;
+
+        [Header("Animated Title Visuals")]
+        public RectTransform LogoEmblemRect;
+        public RectTransform GameTitleRect;
+        public RectTransform PlayButtonRect;
 
         [Header("Options Controls")]
         public Slider MasterSlider;
@@ -35,11 +43,33 @@ namespace NeneshAdventure.UI
         [Header("Localized Bindings")]
         public List<LocalizedTextBinding> TextBindings = new List<LocalizedTextBinding>();
 
+        bool _redirectingToIntro;
+        Vector2 _logoBasePos;
+        Vector2 _titleBasePos;
+
+        void Awake()
+        {
+            if (Application.isPlaying && !Application.isBatchMode &&
+                !GameSessionState.BootIntroPlayedThisSession &&
+                !GameSessionState.DebugBypassBootIntro)
+            {
+                _redirectingToIntro = true;
+                GameSessionState.BootIntroPlayedThisSession = true;
+                C1RuntimeBridge.TargetSceneAfterC1 = "MainMenu";
+                SceneManager.LoadScene("C1_IntroTupu");
+            }
+        }
+
         void Start()
         {
+            if (_redirectingToIntro) return;
+
             Time.timeScale = 1f;
             var s = GameSessionState.Instance;
             GameAudioManager.Instance.PlayMusic("menu");
+
+            if (LogoEmblemRect != null) _logoBasePos = LogoEmblemRect.anchoredPosition;
+            if (GameTitleRect != null) _titleBasePos = GameTitleRect.anchoredPosition;
 
             if (MasterSlider != null)
             {
@@ -60,6 +90,21 @@ namespace NeneshAdventure.UI
             LocalizationTable.OnLanguageChanged += HandleLanguageChanged;
             RefreshLocalizedTexts();
             ShowTitle();
+        }
+
+        void Update()
+        {
+            if (_redirectingToIntro) return;
+            float t = Time.unscaledTime;
+            if (LogoEmblemRect != null)
+                LogoEmblemRect.anchoredPosition = _logoBasePos + new Vector2(0f, Mathf.Sin(t * 2.1f) * 6.5f);
+            if (GameTitleRect != null)
+                GameTitleRect.anchoredPosition = _titleBasePos + new Vector2(0f, Mathf.Sin(t * 2.1f - 0.5f) * 3.0f);
+            if (PlayButtonRect != null && TitlePanel != null && TitlePanel.activeSelf)
+            {
+                float s = 1f + 0.025f * Mathf.Sin(t * 3.4f);
+                PlayButtonRect.localScale = new Vector3(s, s, 1f);
+            }
         }
 
         void OnDestroy()
@@ -90,6 +135,20 @@ namespace NeneshAdventure.UI
             if (LevelSelectPanel != null) LevelSelectPanel.SetActive(target == LevelSelectPanel);
             if (OptionsPanel != null) OptionsPanel.SetActive(target == OptionsPanel);
             if (CreditsPanel != null) CreditsPanel.SetActive(target == CreditsPanel);
+
+            if (target != null && target != TitlePanel && target.transform.childCount > 0)
+                StartCoroutine(PopCardRoutine(target.transform.GetChild(0)));
+        }
+
+        static IEnumerator PopCardRoutine(Transform card)
+        {
+            for (float t = 0f; t < 0.24f; t += Time.unscaledDeltaTime)
+            {
+                float u = Mathf.Clamp01(t / 0.24f);
+                card.localScale = Vector3.one * Mathf.Lerp(0.86f, 1f, Ease.OutBack(u));
+                yield return null;
+            }
+            card.localScale = Vector3.one;
         }
 
         public void ShowTitle()       { ClickSfx(); SetActivePanel(TitlePanel); }
@@ -108,6 +167,7 @@ namespace NeneshAdventure.UI
         {
             ClickSfx();
             GameAudioManager.Instance.StopMusic();
+            C1RuntimeBridge.TargetSceneAfterC1 = "MainMenu";
             LoadingScreenOverlay.Instance.LoadSceneWithScreen("C1_IntroTupu", "loading_title");
         }
 

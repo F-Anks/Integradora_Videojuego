@@ -6,7 +6,7 @@ using NeneshAdventure.Player;
 namespace NeneshAdventure.World
 {
     /// <summary>
-    /// Harvestable Coal/Gold Ore Vein (Basic Pickaxe) or Wood Log. Press E to gather.
+    /// Harvestable Coal/Gold Ore Vein (Basic Pickaxe) or Wood Log. Press E to gather with particle chips.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class ResourceNode2D : MonoBehaviour, IInteractable2D
@@ -37,12 +37,14 @@ namespace NeneshAdventure.World
             if (_hitsLeft <= 0) return;
             _hitsLeft--;
             GameAudioManager.Instance.PlaySfx(SfxKind.MineHit);
-            SmokeDeathEffect.Spawn(transform.position + Vector3.up * 0.5f, 0.65f);
+            Color chipColor = IsWood ? new Color(0.65f, 0.42f, 0.22f, 1f) : (YieldType == ResourceType.Gold ? Palette.BrassGold : new Color(0.55f, 0.62f, 0.72f, 1f));
+            WorldVfxPool2D.Instance?.EmitBurst(transform.position + Vector3.up * 0.5f, chipColor, 10, 4.0f, 0.14f);
+            SmokeDeathEffect.Spawn(transform.position + Vector3.up * 0.45f, 0.6f);
 
             if (_hitsLeft <= 0)
             {
-                Pickup2D.Spawn(transform.position + Vector3.up * 0.7f, YieldType, YieldAmount);
-                if (_sr != null) _sr.color = new Color(0.4f, 0.4f, 0.4f, 0.35f);
+                Pickup2D.Spawn(transform.position + Vector3.up * 0.75f, YieldType, YieldAmount);
+                if (_sr != null) _sr.color = new Color(0.42f, 0.42f, 0.46f, 0.35f);
             }
             else if (_sr != null)
             {

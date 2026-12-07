@@ -1,10 +1,11 @@
 using UnityEngine;
 using NeneshAdventure.Core;
+using NeneshAdventure.UI;
 
 namespace NeneshAdventure.World
 {
     /// <summary>
-    /// Collectible Gold or Resource drop that bobs and magnetically pulls toward Nenesh.
+    /// Collectible Gold or Resource drop that bobs, emits a sparkle burst, shows +N text, and pulls magnetically toward Nenesh.
     /// </summary>
     public class Pickup2D : MonoBehaviour
     {
@@ -32,7 +33,7 @@ namespace NeneshAdventure.World
             return p;
         }
 
-        static Sprite ResolveSprite(ResourceType t)
+        public static Sprite ResolveSprite(ResourceType t)
         {
             var cat = SpriteCatalog.Load();
             if (cat == null) return null;
@@ -43,6 +44,7 @@ namespace NeneshAdventure.World
                 ResourceType.Coal => cat.IconCoal,
                 ResourceType.Stone => cat.IconStone,
                 ResourceType.Rope => cat.IconRope,
+                ResourceType.Flint => cat.IconFlint,
                 ResourceType.Leather => cat.IconLeather,
                 ResourceType.RawMeat => cat.IconRawMeat,
                 ResourceType.CookedMeat => cat.IconCookedMeat,
@@ -66,12 +68,29 @@ namespace NeneshAdventure.World
 
             Vector3 target = _player.position + Vector3.up * 0.65f;
             float dist = Vector2.Distance(transform.position, target);
-            if (dist < 2.4f)
-                _basePos = Vector3.MoveTowards(_basePos, target, Time.deltaTime * 11f);
+            if (dist < 2.6f)
+                _basePos = Vector3.MoveTowards(_basePos, target, Time.deltaTime * 11.5f);
             if (dist < 0.78f)
             {
                 GameSessionState.Instance.AddResource(Type, Amount);
                 GameAudioManager.Instance.PlaySfx(SfxKind.Pickup);
+                Color col = Type == ResourceType.Gold ? Palette.BrassGold : Palette.UiCream;
+                WorldVfxPool2D.Instance?.EmitBurst(transform.position, col, 8, 3.2f, 0.13f);
+                string resName = Type switch
+                {
+                    ResourceType.Gold => LocalizationTable.Get("res_gold"),
+                    ResourceType.Wood => LocalizationTable.Get("res_wood"),
+                    ResourceType.Coal => LocalizationTable.Get("res_coal"),
+                    ResourceType.Stone => LocalizationTable.Get("res_stone"),
+                    ResourceType.Rope => LocalizationTable.Get("res_rope"),
+                    ResourceType.Flint => LocalizationTable.Get("res_flint"),
+                    ResourceType.Leather => LocalizationTable.Get("res_leather"),
+                    ResourceType.RawMeat => LocalizationTable.Get("res_rawmeat"),
+                    ResourceType.CookedMeat => LocalizationTable.Get("res_cookedmeat"),
+                    ResourceType.Potion => LocalizationTable.Get("res_potion"),
+                    _ => ""
+                };
+                FloatingText2D.Spawn(transform.position + Vector3.up * 0.55f, $"+{Amount} {resName}", col, 4.6f);
                 Destroy(gameObject);
             }
         }

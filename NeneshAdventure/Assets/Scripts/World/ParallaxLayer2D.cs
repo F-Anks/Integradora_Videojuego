@@ -4,11 +4,12 @@ namespace NeneshAdventure.World
 {
     /// <summary>
     /// 2D horizontal/vertical parallax layer preserving fixed URP-safe Z depth.
+    /// Supports both distant background (FactorX > 0) and foreground silhouettes (FactorX < 0).
     /// </summary>
     public class ParallaxLayer2D : MonoBehaviour
     {
-        [Range(0f, 1f)] public float FactorX = 0.4f;
-        [Range(0f, 1f)] public float FactorY = 0.08f;
+        [Range(-0.35f, 1f)] public float FactorX = 0.4f;
+        [Range(0f, 0.4f)] public float FactorY = 0.05f;
 
         Transform _cam;
         Vector3 _origin;

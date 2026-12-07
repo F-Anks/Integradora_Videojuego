@@ -40,9 +40,10 @@ namespace NeneshAdventure.Enemies
         {
             var cat = SpriteCatalog.Load();
             if (cat == null) return;
-            Anim.RegisterClip("Idle", cat.SkeletonIdle, 4f, true);
-            Anim.RegisterClip("Walk", cat.SkeletonWalk, 7f, true);
-            Anim.RegisterClip("Attack", cat.SkeletonAttack, 10f, false);
+            Anim.RegisterClip("Idle", cat.SkeletonIdle, 6f, true);
+            Anim.RegisterClip("Walk", cat.SkeletonWalk, 9f, true);
+            Anim.RegisterClip("Telegraph", cat.SkeletonTelegraph, 8f, false);
+            Anim.RegisterClip("Attack", cat.SkeletonAttack, 12f, false);
             Anim.Play("Idle", true);
         }
 
@@ -82,7 +83,7 @@ namespace NeneshAdventure.Enemies
                         _timer = 0.45f;
                         Rb.linearVelocity = new Vector2(0f, Rb.linearVelocity.y);
                         if (ExclaimSr != null) ExclaimSr.enabled = true;
-                        Anim.Play("Idle");
+                        Anim.Play("Telegraph", true);
                     }
                     else
                     {

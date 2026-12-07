@@ -4,10 +4,10 @@ using NeneshAdventure.Core;
 
 namespace NeneshAdventure.World
 {
-    public enum FaunaKind { Deer, Bird }
+    public enum FaunaKind { Deer, Rabbit, Bird }
 
     /// <summary>
-    /// Ambient 8-bit Forest Fauna (Deer & Birds). Deer startle gently when Nenesh approaches.
+    /// Ambient 8-bit Forest Fauna (Deer, Rabbit, Birds). Deer trot and Rabbits hop excitedly when Nenesh approaches.
     /// </summary>
     [RequireComponent(typeof(SpriteFrameAnimator2D))]
     public class AmbientFauna2D : MonoBehaviour
@@ -28,7 +28,22 @@ namespace NeneshAdventure.World
             var cat = SpriteCatalog.Load();
             if (cat != null)
             {
-                _anim.RegisterClip("Main", Kind == FaunaKind.Deer ? cat.DeerIdle : cat.BirdFly, Kind == FaunaKind.Deer ? 3.5f : 7f, true);
+                if (Kind == FaunaKind.Deer)
+                {
+                    _anim.RegisterClip("Idle", cat.DeerIdle, 4.5f, true);
+                    _anim.RegisterClip("Move", cat.DeerRun, 10f, true);
+                }
+                else if (Kind == FaunaKind.Rabbit)
+                {
+                    _anim.RegisterClip("Idle", cat.RabbitIdle, 4.5f, true);
+                    _anim.RegisterClip("Move", cat.RabbitHop, 9f, true);
+                }
+                else
+                {
+                    _anim.RegisterClip("Idle", cat.BirdFly, 8f, true);
+                    _anim.RegisterClip("Move", cat.BirdFly, 9f, true);
+                }
+                _anim.Play("Idle", true);
             }
             Sorting2DHelper.ApplyHierarchyOrder(transform, Sorting2DHelper.BandFauna);
         }
@@ -41,12 +56,20 @@ namespace NeneshAdventure.World
                 if (pGo != null) _player = pGo.transform;
             }
 
-            float speedMul = 1f;
+            bool startled = Kind != FaunaKind.Bird && _player != null && Vector2.Distance(transform.position, _player.position) < 4.8f;
+            float speedMul = startled ? 2.4f : 1.0f;
             float hopY = 0f;
-            if (Kind == FaunaKind.Deer && _player != null && Vector2.Distance(transform.position, _player.position) < 4.5f)
+
+            if (startled)
             {
-                speedMul = 2.4f;
-                hopY = Mathf.Abs(Mathf.Sin(Time.time * 9f)) * 0.35f;
+                _anim.Play("Move");
+                hopY = Kind == FaunaKind.Rabbit
+                    ? Mathf.Abs(Mathf.Sin(Time.time * 11f)) * 0.45f
+                    : Mathf.Abs(Mathf.Sin(Time.time * 9f)) * 0.25f;
+            }
+            else
+            {
+                _anim.Play("Idle");
             }
 
             _phase += Time.deltaTime * Speed * speedMul;

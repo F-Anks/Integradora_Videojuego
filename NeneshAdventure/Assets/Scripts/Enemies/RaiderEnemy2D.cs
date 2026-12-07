@@ -40,11 +40,11 @@ namespace NeneshAdventure.Enemies
         {
             var cat = SpriteCatalog.Load();
             if (cat == null) return;
-            Anim.RegisterClip("Idle", cat.RaiderIdle, 4f, true);
-            Anim.RegisterClip("Walk", cat.RaiderWalk, 8f, true);
-            Anim.RegisterClip("Telegraph", cat.RaiderTelegraph, 6f, false);
-            Anim.RegisterClip("Attack", cat.RaiderAttack, 12f, false);
-            Anim.RegisterClip("Stagger", cat.RaiderStagger, 6f, false);
+            Anim.RegisterClip("Idle", cat.RaiderIdle, 6f, true);
+            Anim.RegisterClip("Walk", cat.RaiderWalk, 10f, true);
+            Anim.RegisterClip("Telegraph", cat.RaiderTelegraph, 8f, false);
+            Anim.RegisterClip("Attack", cat.RaiderAttack, 13f, false);
+            Anim.RegisterClip("Stagger", cat.RaiderStagger, 7f, false);
             Anim.Play("Idle", true);
         }
 

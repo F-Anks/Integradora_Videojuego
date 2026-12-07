@@ -246,12 +246,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NeneshAdventure.Player.NeneshCombat2D
   AttackDamage: 25
+  ComboSecondDamage: 32
   AttackDuration: 0.22
-  AttackCooldown: 0.3
+  AttackCooldown: 0.26
   AttackOffset: {x: 1.15, y: 0.9}
-  AttackBoxSize: {x: 1.55, y: 1.25}
-  ParryWindowSeconds: 0.22
-  ParryCooldownSeconds: 0.42
+  AttackBoxSize: {x: 1.6, y: 1.3}
+  ParryWindowSeconds: 0.24
+  ParryCooldownSeconds: 0.4
 --- !u!114 &5199355139364943802
 MonoBehaviour:
   m_ObjectHideFlags: 0

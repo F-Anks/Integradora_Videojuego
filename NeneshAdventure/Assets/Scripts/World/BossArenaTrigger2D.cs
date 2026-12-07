@@ -1,13 +1,16 @@
+using System.Collections;
 using UnityEngine;
 using NeneshAdventure.Core;
 using NeneshAdventure.Enemies;
+using NeneshAdventure.Player;
 using NeneshAdventure.UI;
 
 namespace NeneshAdventure.World
 {
     /// <summary>
-    /// Seals the Great Wolf Boss Arena upon entry, shows Boss HUD & Banner,
-    /// and unlocks the exit gate toward Village 1 once the Great Wolf is defeated.
+    /// Seals the Great Wolf Boss Arena with a full cinematic entrance sequence:
+    /// gate slam, camera pan to the cliff perch, Great Wolf leap-slam onto the arena floor,
+    /// multi-wave roar + Splash Title Card + Boss HP bar fill, and animated gate lift on victory.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class BossArenaTrigger2D : MonoBehaviour
@@ -15,17 +18,29 @@ namespace NeneshAdventure.World
         public GreatWolfBoss2D Boss;
         public GameObject LeftGate;
         public GameObject RightGate;
-        public Vector2 ArenaCameraCenter = new Vector2(176f, 3.8f);
-        public float ArenaOrthoSize = 7.4f;
+        public Vector3 ArenaLandingPos = new Vector3(184f, 0f, 0f);
+        public Vector2 ArenaCameraCenter = new Vector2(176f, 4.65f);
+        public float ArenaOrthoSize = 7.0f;
 
         bool _triggered;
+        Coroutine _introCo;
+        Vector3 _leftGateClosedPos;
+        Vector3 _rightGateClosedPos;
 
         void Awake()
         {
             var col = GetComponent<Collider2D>();
             col.isTrigger = true;
-            if (LeftGate != null) LeftGate.SetActive(false);
-            if (RightGate != null) RightGate.SetActive(true);
+            if (LeftGate != null)
+            {
+                _leftGateClosedPos = LeftGate.transform.position;
+                LeftGate.SetActive(false);
+            }
+            if (RightGate != null)
+            {
+                _rightGateClosedPos = RightGate.transform.position;
+                RightGate.SetActive(true);
+            }
         }
 
         void Start()
@@ -52,17 +67,58 @@ namespace NeneshAdventure.World
             if (Boss == null || Boss.CurrentHp <= 0) return;
 
             _triggered = true;
-            if (LeftGate != null) LeftGate.SetActive(true);
-            if (RightGate != null) RightGate.SetActive(true);
+            _introCo = StartCoroutine(ArenaIntroSequence(other.GetComponent<NeneshController2D>(), other.GetComponent<NeneshInputReader>()));
+        }
+
+        IEnumerator ArenaIntroSequence(NeneshController2D player, NeneshInputReader input)
+        {
+            if (input != null) input.GameplayBlocked = true;
+            player?.StopHorizontalForCutscene();
 
             var cam = FindAnyObjectByType<CameraFollow2D>();
-            cam?.LockToArena(ArenaCameraCenter, ArenaOrthoSize);
-
             var ui = FindAnyObjectByType<GameplayUIManager>();
-            ui?.ShowBossHud(true, Boss.CurrentHp, Boss.MaxHp);
-            ui?.ShowZoneBanner(LocalizationTable.Get("banner_boss"));
 
+            // 1. Slam Left Gate down into place
+            if (LeftGate != null)
+            {
+                LeftGate.SetActive(true);
+                Vector3 topPos = _leftGateClosedPos + Vector3.up * 5.2f;
+                LeftGate.transform.position = topPos;
+                for (float t = 0f; t < 0.28f; t += Time.deltaTime)
+                {
+                    float u = Mathf.Clamp01(t / 0.28f);
+                    LeftGate.transform.position = Vector3.Lerp(topPos, _leftGateClosedPos, u * u);
+                    yield return null;
+                }
+                LeftGate.transform.position = _leftGateClosedPos;
+                GameAudioManager.Instance.PlaySfx(SfxKind.GateSlam);
+                WorldVfxPool2D.Instance?.SpawnDustPuff(_leftGateClosedPos, 3);
+                cam?.TriggerShake(0.22f, 0.20f);
+            }
+            if (RightGate != null)
+            {
+                RightGate.transform.position = _rightGateClosedPos;
+                RightGate.SetActive(true);
+            }
+
+            // 2. Pan camera toward Great Wolf's cliff perch
+            cam?.FocusCinematicPoint(new Vector2(184.5f, 4.8f), 5.3f);
+            yield return new WaitForSeconds(0.55f);
+
+            // 3. Great Wolf leaps from cliff, slams onto arena, and lets out a 3-ring roar
+            ui?.ShowBossIntroSplash(true);
+            GameAudioManager.Instance.PlayMusic("boss");
+            yield return StartCoroutine(Boss.PlayIntroJumpToArena(ArenaLandingPos));
+
+            // 4. Show & animate Boss HP bar filling
+            ui?.ShowBossHud(true, Boss.CurrentHp, Boss.MaxHp);
+            ui?.ShowBossIntroSplash(false);
+
+            // 5. Frame entire arena and release player controls
+            cam?.LockToArena(ArenaCameraCenter, ArenaOrthoSize);
+            if (input != null) input.GameplayBlocked = false;
             Boss.StartEncounter();
+            _introCo = null;
         }
 
         void HandleBossHpChanged(int cur, int max)
@@ -73,29 +129,61 @@ namespace NeneshAdventure.World
 
         void HandleBossDefeated()
         {
+            StartCoroutine(VictoryGateSequence());
+        }
+
+        IEnumerator VictoryGateSequence()
+        {
             if (LeftGate != null) LeftGate.SetActive(false);
-            if (RightGate != null) RightGate.SetActive(false);
 
             var cam = FindAnyObjectByType<CameraFollow2D>();
-            cam?.UnlockArena();
-
             var ui = FindAnyObjectByType<GameplayUIManager>();
             ui?.ShowBossHud(false, 0, 1);
+            ui?.ShowBossIntroSplash(false);
 
-            GameSessionState.Instance.MarkLevel1Completed();
+            if (RightGate != null && RightGate.activeSelf)
+            {
+                Vector3 start = RightGate.transform.position;
+                Vector3 end = start + Vector3.up * 5.2f;
+                GameAudioManager.Instance.PlaySfx(SfxKind.GateSlam);
+                for (float t = 0f; t < 0.65f; t += Time.deltaTime)
+                {
+                    RightGate.transform.position = Vector3.Lerp(start, end, Mathf.Clamp01(t / 0.65f));
+                    yield return null;
+                }
+                RightGate.SetActive(false);
+            }
+
+            cam?.UnlockArena();
+            if (GameSessionState.HasInstance)
+                GameSessionState.Instance.MarkLevel1Completed();
         }
 
         public void ResetForRespawn()
         {
+            if (_introCo != null)
+            {
+                StopCoroutine(_introCo);
+                _introCo = null;
+            }
             _triggered = false;
-            if (LeftGate != null) LeftGate.SetActive(false);
-            if (RightGate != null) RightGate.SetActive(true);
+            if (LeftGate != null)
+            {
+                LeftGate.transform.position = _leftGateClosedPos;
+                LeftGate.SetActive(false);
+            }
+            if (RightGate != null)
+            {
+                RightGate.transform.position = _rightGateClosedPos;
+                RightGate.SetActive(true);
+            }
 
             var cam = FindAnyObjectByType<CameraFollow2D>();
             cam?.UnlockArena();
 
             var ui = FindAnyObjectByType<GameplayUIManager>();
             ui?.ShowBossHud(false, 0, 1);
+            ui?.ShowBossIntroSplash(false);
 
             if (Boss != null) Boss.RespawnAtOrigin();
         }

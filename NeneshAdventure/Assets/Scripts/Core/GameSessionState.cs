@@ -30,6 +30,8 @@ namespace NeneshAdventure.Core
     {
         static GameSessionState _instance;
         static bool _quitting;
+        public static bool BootIntroPlayedThisSession { get; set; }
+        public static bool DebugBypassBootIntro { get; set; }
         public static bool HasInstance => !_quitting && _instance != null;
         public static GameSessionState Instance
         {
@@ -79,6 +81,8 @@ namespace NeneshAdventure.Core
         static void Bootstrap()
         {
             _quitting = false;
+            BootIntroPlayedThisSession = false;
+            DebugBypassBootIntro = false;
             _ = Instance;
         }
 
@@ -125,6 +129,40 @@ namespace NeneshAdventure.Core
             if (amount == 0) return;
             _resources[type] = Mathf.Max(0, GetResource(type) + amount);
             OnInventoryChanged?.Invoke();
+        }
+
+        public int GetTotalHealingItems()
+        {
+            return GetResource(ResourceType.CookedMeat) + GetResource(ResourceType.Potion) + GetResource(ResourceType.RawMeat);
+        }
+
+        public bool TryConsumeItem(ResourceType type, out int healAmount)
+        {
+            healAmount = type switch
+            {
+                ResourceType.CookedMeat => 35,
+                ResourceType.Potion => 60,
+                ResourceType.RawMeat => 12,
+                _ => 0
+            };
+            if (healAmount <= 0 || GetResource(type) <= 0 || CurrentHealth >= MaxHealth)
+                return false;
+
+            _resources[type] = GetResource(type) - 1;
+            CurrentHealth = Mathf.Min(MaxHealth, CurrentHealth + healAmount);
+            OnInventoryChanged?.Invoke();
+            return true;
+        }
+
+        public bool TryCookMeat()
+        {
+            if (GetResource(ResourceType.RawMeat) <= 0 || GetResource(ResourceType.Coal) <= 0)
+                return false;
+            _resources[ResourceType.RawMeat] = GetResource(ResourceType.RawMeat) - 1;
+            _resources[ResourceType.Coal] = GetResource(ResourceType.Coal) - 1;
+            _resources[ResourceType.CookedMeat] = GetResource(ResourceType.CookedMeat) + 1;
+            OnInventoryChanged?.Invoke();
+            return true;
         }
 
         public void SetCheckpoint(string id, Vector3 worldPos)

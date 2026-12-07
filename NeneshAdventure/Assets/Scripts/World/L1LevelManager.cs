@@ -8,15 +8,16 @@ using NeneshAdventure.UI;
 namespace NeneshAdventure.World
 {
     /// <summary>
-    /// Coordinates L1_Bosque lifecycle: initial run reset, elapsed timer, death/respawn at checkpoint
-    /// with 25% Gold penalty, enemy/boss restoration, and Victory transition.
+    /// Coordinates L1_Bosque lifecycle: initial run reset, tight camera framing/snap, elapsed timer,
+    /// death/respawn at checkpoint with 25% Gold penalty, enemy/boss restoration, and Victory transition.
     /// </summary>
     public class L1LevelManager : MonoBehaviour
     {
         public Vector3 DefaultSpawnPosition = new Vector3(4f, 1.5f, 0f);
-        public Vector4 MainForestCamBounds = new Vector4(8f, 204f, 1.5f, 12f);
+        public Vector4 MainForestCamBounds = new Vector4(7.5f, 202f, 3.55f, 11.5f);
 
         NeneshController2D _player;
+        NeneshInputReader _input;
         HealthComponent _playerHp;
         GameplayUIManager _ui;
         EnemyBase2D[] _enemies;
@@ -37,6 +38,7 @@ namespace NeneshAdventure.World
 
             if (_player != null)
             {
+                _input = _player.GetComponent<NeneshInputReader>();
                 _playerHp = _player.GetComponent<HealthComponent>();
                 if (_playerHp != null)
                 {
@@ -45,12 +47,20 @@ namespace NeneshAdventure.World
                 }
             }
 
+            var cam = FindAnyObjectByType<CameraFollow2D>();
+            if (cam != null)
+            {
+                cam.SetBounds(MainForestCamBounds.x, MainForestCamBounds.y, MainForestCamBounds.z, MainForestCamBounds.w);
+                cam.SnapToTarget();
+            }
+
+            WorldVfxPool2D.Instance?.SetCaveAtmosphere(false);
             _ui?.ShowZoneBanner(LocalizationTable.Get("banner_level1"));
         }
 
         void Update()
         {
-            if (!_levelEnded && Time.timeScale > 0f)
+            if (!_levelEnded && Time.timeScale > 0f && GameSessionState.HasInstance)
                 GameSessionState.Instance.LevelElapsedSeconds += Time.deltaTime;
         }
 
@@ -83,12 +93,14 @@ namespace NeneshAdventure.World
                 _player.TeleportTo(spawn);
                 _playerHp?.InitializeHealth(session.MaxHealth);
             }
+            if (_input != null) _input.GameplayBlocked = false;
 
             var cam = FindAnyObjectByType<CameraFollow2D>();
             if (cam != null)
             {
                 cam.UnlockArena();
                 cam.SetBounds(MainForestCamBounds.x, MainForestCamBounds.y, MainForestCamBounds.z, MainForestCamBounds.w);
+                cam.SnapToTarget();
             }
 
             if (_enemies != null)
@@ -103,6 +115,7 @@ namespace NeneshAdventure.World
             if (_arena != null && !session.BossDefeated)
                 _arena.ResetForRespawn();
 
+            WorldVfxPool2D.Instance?.SetCaveAtmosphere(false);
             GameAudioManager.Instance.PlayMusic("forest");
             _ui?.HideAllOverlays();
         }

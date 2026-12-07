@@ -3,8 +3,8 @@ using UnityEngine;
 namespace NeneshAdventure.Core
 {
     /// <summary>
-    /// ScriptableObject catalog holding all 8-bit sprites, animations, environment props, VFX, icons, and biome cards.
-    /// Loaded from Resources/SpriteCatalog.asset.
+    /// ScriptableObject catalog holding all 8-bit sprites, animations, environment props,
+    /// VFX, custom UI 9-slice frames, icons, and biome cards. Loaded from Resources/SpriteCatalog.asset.
     /// </summary>
     [CreateAssetMenu(menuName = "NeneshAdventure/Sprite Catalog", fileName = "SpriteCatalog")]
     public class SpriteCatalog : ScriptableObject
@@ -23,11 +23,14 @@ namespace NeneshAdventure.Core
         public Sprite[] NeneshJump;
         public Sprite[] NeneshDoubleJump;
         public Sprite[] NeneshFall;
+        public Sprite[] NeneshLand;
         public Sprite[] NeneshAttack;
+        public Sprite[] NeneshAttack2;
         public Sprite[] NeneshBlock;
         public Sprite[] NeneshParry;
         public Sprite[] NeneshDash;
         public Sprite[] NeneshHurt;
+        public Sprite[] NeneshHeal;
 
         [Header("Raider / Bandido")]
         public Sprite[] RaiderIdle;
@@ -36,15 +39,29 @@ namespace NeneshAdventure.Core
         public Sprite[] RaiderAttack;
         public Sprite[] RaiderStagger;
 
+        [Header("Archer / Arquero")]
+        public Sprite[] ArcherIdle;
+        public Sprite[] ArcherWalk;
+        public Sprite[] ArcherAim;
+        public Sprite[] ArcherShoot;
+        public Sprite[] ArcherStagger;
+
         [Header("Wild Wolf")]
         public Sprite[] WildWolfIdle;
         public Sprite[] WildWolfRun;
         public Sprite[] WildWolfTelegraph;
         public Sprite[] WildWolfLunge;
 
+        [Header("Wild Boar / Jabali")]
+        public Sprite[] BoarIdle;
+        public Sprite[] BoarWalk;
+        public Sprite[] BoarTelegraph;
+        public Sprite[] BoarCharge;
+
         [Header("Skeleton (Cave)")]
         public Sprite[] SkeletonIdle;
         public Sprite[] SkeletonWalk;
+        public Sprite[] SkeletonTelegraph;
         public Sprite[] SkeletonAttack;
 
         [Header("Great Wolf Boss")]
@@ -54,21 +71,51 @@ namespace NeneshAdventure.Core
         public Sprite[] GreatWolfLeap;
         public Sprite[] GreatWolfSlam;
         public Sprite[] GreatWolfHowl;
+        public Sprite[] GreatWolfStagger;
 
-        [Header("Fauna")]
+        [Header("Fauna & Friendly NPCs")]
         public Sprite[] DeerIdle;
+        public Sprite[] DeerRun;
+        public Sprite[] RabbitIdle;
+        public Sprite[] RabbitHop;
         public Sprite[] BirdFly;
         public Sprite[] SicseIdle;
+        public Sprite[] SicseHop;
+        public Sprite[] NpcBlacksmith;
+        public Sprite[] NpcChef;
 
         [Header("Environment & Tiles")]
         public Sprite BgForestSky;
+        public Sprite BgMountainRidgeFar;
         public Sprite BgForestTreesFar;
         public Sprite BgForestTreesMid;
         public Sprite BgCastleSilhouette;
+        public Sprite BgCanopyLightShafts;
+        public Sprite FgSilhouetteBush;
+
         public Sprite TileForestGround;
+        public Sprite TileSubSoilDeep;
         public Sprite TileForestPlatform;
         public Sprite TileCaveStone;
+        public Sprite TileCaveBgBrick;
+
         public Sprite[] PropCampfire;
+        public Sprite[] PropWallTorch;
+        public Sprite[] PropLanternPost;
+        public Sprite PropHeroTreeOak;
+        public Sprite PropHeroTreePine;
+        public Sprite PropBushBerry;
+        public Sprite PropFernCluster;
+        public Sprite PropMushrooms;
+        public Sprite PropMossyRock;
+        public Sprite PropRuinedPillar;
+        public Sprite PropWoodenFence;
+        public Sprite PropSignpost;
+        public Sprite PropArenaTotem;
+        public Sprite PropStalactite;
+        public Sprite PropWoodenSupport;
+        public Sprite PropCrystalCluster;
+
         public Sprite PropOreCoal;
         public Sprite PropOreGold;
         public Sprite PropWoodLog;
@@ -76,14 +123,31 @@ namespace NeneshAdventure.Core
         public Sprite PropBossGate;
         public Sprite PropExitSign;
 
-        [Header("VFX")]
+        [Header("VFX & Projectiles")]
         public Sprite[] VfxSmoke;
         public Sprite[] VfxSlash;
+        public Sprite[] VfxSlashGold;
+        public Sprite[] VfxDustPuff;
         public Sprite VfxExclaim;
         public Sprite VfxParrySpark;
         public Sprite VfxShockwave;
         public Sprite VfxWindClaw;
         public Sprite VfxWindClawParry;
+        public Sprite VfxSoftGlow;
+        public Sprite VfxRoarRing;
+        public Sprite ProjArrow;
+
+        [Header("Custom 9-Slice UI")]
+        public Sprite UiPanelFrame;
+        public Sprite UiCardFrame;
+        public Sprite UiSlotFrame;
+        public Sprite UiSlotSelected;
+        public Sprite UiButtonPrimary;
+        public Sprite UiButtonDefault;
+        public Sprite UiButtonDanger;
+        public Sprite UiBossBannerFrame;
+        public Sprite UiBarFrame;
+        public Sprite UiBarFillWhite;
 
         [Header("Icons & UI")]
         public Sprite UiTitleLogo;
@@ -98,10 +162,13 @@ namespace NeneshAdventure.Core
         public Sprite IconCoal;
         public Sprite IconStone;
         public Sprite IconRope;
+        public Sprite IconFlint;
         public Sprite IconLeather;
         public Sprite IconRawMeat;
         public Sprite IconCookedMeat;
         public Sprite IconPotion;
+        public Sprite IconArmorTunic;
+        public Sprite IconBoots;
         public Sprite IconLock;
         public Sprite IconSword;
         public Sprite IconAxe;

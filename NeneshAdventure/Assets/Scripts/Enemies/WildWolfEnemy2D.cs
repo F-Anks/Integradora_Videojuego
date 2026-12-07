@@ -41,10 +41,10 @@ namespace NeneshAdventure.Enemies
         {
             var cat = SpriteCatalog.Load();
             if (cat == null) return;
-            Anim.RegisterClip("Idle", cat.WildWolfIdle, 5f, true);
-            Anim.RegisterClip("Run", cat.WildWolfRun, 11f, true);
-            Anim.RegisterClip("Telegraph", cat.WildWolfTelegraph, 6f, false);
-            Anim.RegisterClip("Lunge", cat.WildWolfLunge, 8f, false);
+            Anim.RegisterClip("Idle", cat.WildWolfIdle, 6f, true);
+            Anim.RegisterClip("Run", cat.WildWolfRun, 13f, true);
+            Anim.RegisterClip("Telegraph", cat.WildWolfTelegraph, 8f, false);
+            Anim.RegisterClip("Lunge", cat.WildWolfLunge, 10f, false);
             Anim.Play("Idle", true);
         }
 
