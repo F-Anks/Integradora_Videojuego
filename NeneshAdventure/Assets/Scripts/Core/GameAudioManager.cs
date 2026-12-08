@@ -32,7 +32,13 @@ namespace NeneshAdventure.Core
         UiOpenPanel,
         UiClick,
         Victory,
-        Defeat
+        Defeat,
+        FrogCroak,
+        FrogKingRoar,
+        MudSplash,
+        TongueWhip,
+        ForgeUpgrade,
+        CoinBuy
     }
 
     /// <summary>
@@ -66,8 +72,10 @@ namespace NeneshAdventure.Core
         readonly Dictionary<SfxKind, AudioClip> _sfxClips = new Dictionary<SfxKind, AudioClip>();
         AudioClip _menuLoop;
         AudioClip _forestLoop;
+        AudioClip _swampLoop;
         AudioClip _caveLoop;
         AudioClip _bossLoop;
+        AudioClip _bossFrogLoop;
         string _currentMusicTag = string.Empty;
 
         void Awake()
@@ -125,8 +133,10 @@ namespace NeneshAdventure.Core
             {
                 "menu" => _menuLoop,
                 "forest" => _forestLoop,
+                "swamp" => _swampLoop,
                 "cave" => _caveLoop,
                 "boss" => _bossLoop,
+                "boss_frog" => _bossFrogLoop,
                 _ => null
             };
             if (target == null)
@@ -175,6 +185,12 @@ namespace NeneshAdventure.Core
             _sfxClips[SfxKind.UiClick] = MakeSweep("Sfx_Click", 0.06f, 520f, 740f, 0.18f, true);
             _sfxClips[SfxKind.Victory] = SynthesizedSfx.CreateMilestoneSting(1.1f);
             _sfxClips[SfxKind.Defeat] = MakeSweep("Sfx_Defeat", 0.75f, 280f, 95f, 0.32f, false);
+            _sfxClips[SfxKind.FrogCroak] = MakeSweep("Sfx_FrogCroak", 0.22f, 118f, 168f, 0.30f, true);
+            _sfxClips[SfxKind.FrogKingRoar] = MakeBossRoar("Sfx_FrogKingRoar", 1.1f);
+            _sfxClips[SfxKind.MudSplash] = MakeNoiseWhoosh("Sfx_MudSplash", 0.16f, 0.18f);
+            _sfxClips[SfxKind.TongueWhip] = MakeSweep("Sfx_Tongue", 0.14f, 680f, 220f, 0.28f, true);
+            _sfxClips[SfxKind.ForgeUpgrade] = MakeArpeggio("Sfx_Forge", 0.44f, new[] { 587.33f, 880f, 1174.66f }, 0.30f);
+            _sfxClips[SfxKind.CoinBuy] = MakeChord("Sfx_CoinBuy", 0.22f, new[] { 987.77f, 1318.51f }, 0.26f);
 
             // Rich 16-second polyphonic loops
             _menuLoop = MakePolyphonicLoop(
@@ -203,6 +219,20 @@ namespace NeneshAdventure.Core
                 new[] { 146.83f, 220f, 233.08f, 293.66f, 220f, 261.63f, 207.65f, 146.83f, 146.83f, 293.66f, 349.23f, 329.63f, 293.66f, 261.63f, 233.08f, 220f,
                         174.61f, 261.63f, 293.66f, 349.23f, 329.63f, 293.66f, 261.63f, 220f, 196f, 233.08f, 261.63f, 293.66f, 233.08f, 220f, 174.61f, 146.83f },
                 new[] { 73.42f, 73.42f, 87.31f, 87.31f, 98f, 87.31f, 82.41f, 73.42f }
+            );
+
+            _swampLoop = MakePolyphonicLoop(
+                "Music_Swamp_Poly", 16.0f, 0.18f, true, true,
+                new[] { 246.94f, 0f, 293.66f, 329.63f, 293.66f, 261.63f, 246.94f, 220f, 246.94f, 0f, 329.63f, 369.99f, 392f, 369.99f, 329.63f, 293.66f,
+                        220f, 246.94f, 293.66f, 329.63f, 293.66f, 0f, 261.63f, 246.94f, 196f, 220f, 246.94f, 293.66f, 261.63f, 246.94f, 220f, 185f },
+                new[] { 123.47f, 123.47f, 146.83f, 146.83f, 164.81f, 146.83f, 130.81f, 110f }
+            );
+
+            _bossFrogLoop = MakePolyphonicLoop(
+                "Music_BossFrog_Poly", 12.8f, 0.22f, true, false,
+                new[] { 164.81f, 246.94f, 293.66f, 329.63f, 293.66f, 261.63f, 246.94f, 196f, 164.81f, 329.63f, 392f, 369.99f, 329.63f, 293.66f, 246.94f, 220f,
+                        196f, 293.66f, 369.99f, 392f, 369.99f, 329.63f, 293.66f, 246.94f, 220f, 261.63f, 293.66f, 329.63f, 261.63f, 246.94f, 196f, 164.81f },
+                new[] { 82.41f, 82.41f, 98f, 98f, 110f, 98f, 92.5f, 82.41f }
             );
         }
 

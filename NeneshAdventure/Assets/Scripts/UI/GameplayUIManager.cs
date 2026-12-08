@@ -27,7 +27,12 @@ namespace NeneshAdventure.UI
         public TMP_Text DashLabelText;
         public Image GuardFill;
         public TMP_Text GuardLabelText;
+        public Image GearWeaponIcon;
+        public Image GearShieldIcon;
         public TMP_Text GearText;
+        public GameObject SwampSinkRoot;
+        public Image SwampSinkFill;
+        public TMP_Text SwampSinkLabel;
         public TMP_Text HealCountText;
         public TMP_Text GoldText;
         public TMP_Text WoodCountText;
@@ -70,10 +75,14 @@ namespace NeneshAdventure.UI
         public InventoryUIController InventoryController;
 
         public GameObject DefeatPanel;
+        public TMP_Text DefeatTitleText;
         public TMP_Text DefeatDetailText;
 
         public GameObject VictoryPanel;
+        public TMP_Text VictoryTitleText;
         public TMP_Text VictoryDetailText;
+        public GameObject NextLevelButtonObj;
+        public TMP_Text ReplayButtonLabel;
 
         public List<LocalizedTextBinding> StaticBindings = new List<LocalizedTextBinding>();
 
@@ -82,6 +91,7 @@ namespace NeneshAdventure.UI
         HealthComponent _playerHp;
         NeneshInteractor2D _interactor;
         NeneshCombat2D _combat;
+        SwampSinkStatus2D _swampSink;
         L1LevelManager _levelMgr;
 
         bool _paused;
@@ -106,6 +116,7 @@ namespace NeneshAdventure.UI
                 _playerHp = _player.GetComponent<HealthComponent>();
                 _interactor = _player.GetComponent<NeneshInteractor2D>();
                 _combat = _player.GetComponent<NeneshCombat2D>();
+                _swampSink = _player.GetComponent<SwampSinkStatus2D>();
 
                 if (_playerHp != null)
                 {
@@ -119,6 +130,7 @@ namespace NeneshAdventure.UI
 
             var s = GameSessionState.Instance;
             s.OnInventoryChanged += RefreshResources;
+            s.OnEquipmentChanged += RefreshGearHud;
             LocalizationTable.OnLanguageChanged += HandleLanguageChanged;
             ControlBindingsManager.OnBindingsChanged += HandleBindingsChanged;
 
@@ -139,12 +151,14 @@ namespace NeneshAdventure.UI
             }
 
             if (PromptBox != null) PromptBox.SetActive(false);
+            if (SwampSinkRoot != null) SwampSinkRoot.SetActive(false);
             if (NpcDialoguePanel != null) NpcDialoguePanel.SetActive(false);
             if (BossHudRoot != null) BossHudRoot.SetActive(false);
             if (BossIntroSplashGroup != null) BossIntroSplashGroup.gameObject.SetActive(false);
             if (ToastText != null) ToastText.gameObject.SetActive(false);
 
             RefreshAllTexts();
+            RefreshGearHud();
             RefreshResources();
             HideAllOverlays();
         }
@@ -157,7 +171,11 @@ namespace NeneshAdventure.UI
             if (GameSessionState.HasInstance)
             {
                 var s = GameSessionState.Instance;
-                if (s != null) s.OnInventoryChanged -= RefreshResources;
+                if (s != null)
+                {
+                    s.OnInventoryChanged -= RefreshResources;
+                    s.OnEquipmentChanged -= RefreshGearHud;
+                }
             }
             LocalizationTable.OnLanguageChanged -= HandleLanguageChanged;
             ControlBindingsManager.OnBindingsChanged -= HandleBindingsChanged;
@@ -166,6 +184,7 @@ namespace NeneshAdventure.UI
         void HandleLanguageChanged(GameLanguage _)
         {
             RefreshAllTexts();
+            RefreshGearHud();
             RefreshResources();
             InventoryController?.RefreshAll();
             if (_currentPromptTarget != null) UpdatePrompt(_currentPromptTarget);
@@ -186,13 +205,41 @@ namespace NeneshAdventure.UI
                 if (b.Target != null && !string.IsNullOrEmpty(b.Key))
                     b.Target.text = LocalizationTable.Get(b.Key);
             }
-            if (GearText != null) GearText.text = LocalizationTable.Get("hud_gear");
+            string bossKey = _levelMgr != null && !string.IsNullOrEmpty(_levelMgr.BossNameKey) ? _levelMgr.BossNameKey : "boss_name";
+            string subKey = _levelMgr != null && !string.IsNullOrEmpty(_levelMgr.BossSplashSubKey) ? _levelMgr.BossSplashSubKey : "boss_splash_sub";
+            string defeatKey = _levelMgr != null && !string.IsNullOrEmpty(_levelMgr.DefeatTitleKey) ? _levelMgr.DefeatTitleKey : "defeat_title";
+            string victoryKey = _levelMgr != null && !string.IsNullOrEmpty(_levelMgr.VictoryTitleKey) ? _levelMgr.VictoryTitleKey : "victory_title";
+            string replayKey = _levelMgr != null && !string.IsNullOrEmpty(_levelMgr.VictoryReplayKey) ? _levelMgr.VictoryReplayKey : "victory_replay";
+
             if (GuardLabelText != null) GuardLabelText.text = LocalizationTable.Get("hud_guard_lbl");
-            if (BossNameText != null) BossNameText.text = LocalizationTable.Get("boss_name");
-            if (BossSplashTitleText != null) BossSplashTitleText.text = LocalizationTable.Get("boss_name");
-            if (BossSplashSubText != null) BossSplashSubText.text = LocalizationTable.Get("boss_splash_sub");
+            if (BossNameText != null) BossNameText.text = LocalizationTable.Get(bossKey);
+            if (BossSplashTitleText != null) BossSplashTitleText.text = LocalizationTable.Get(bossKey);
+            if (BossSplashSubText != null) BossSplashSubText.text = LocalizationTable.Get(subKey);
+            if (DefeatTitleText != null) DefeatTitleText.text = LocalizationTable.Get(defeatKey);
+            if (VictoryTitleText != null) VictoryTitleText.text = LocalizationTable.Get(victoryKey);
+            if (ReplayButtonLabel != null) ReplayButtonLabel.text = LocalizationTable.Get(replayKey);
+            if (SwampSinkLabel != null) SwampSinkLabel.text = LocalizationTable.Get("hud_swamp_sink");
             if (PauseLangText != null) PauseLangText.text = LocalizationTable.CurrentLanguage.ToString();
+            RefreshGearHud();
             RefreshDynamicKeycapTexts();
+        }
+
+        void RefreshGearHud()
+        {
+            if (!GameSessionState.HasInstance) return;
+            var s = GameSessionState.Instance;
+            var cat = SpriteCatalog.Load();
+            string wName = s.EquippedWeapon != WeaponType.Stick
+                ? LocalizationTable.Get("hud_gear_iron")
+                : (LocalizationTable.CurrentLanguage == GameLanguage.ES ? "Palo" : "Stick");
+            string shName = s.EquippedShield != ShieldType.BarrelLid
+                ? LocalizationTable.Get("hud_gear_buckler")
+                : (LocalizationTable.CurrentLanguage == GameLanguage.ES ? "Tapa de barril" : "Barrel Lid");
+            if (GearText != null) GearText.text = $"{wName} + {shName}";
+            if (GearWeaponIcon != null && cat != null)
+                GearWeaponIcon.sprite = s.EquippedWeapon != WeaponType.Stick && cat.IconIronSword != null ? cat.IconIronSword : cat.IconStick;
+            if (GearShieldIcon != null && cat != null)
+                GearShieldIcon.sprite = s.EquippedShield != ShieldType.BarrelLid && cat.IconReinforcedBuckler != null ? cat.IconReinforcedBuckler : cat.IconBarrelLid;
         }
 
         void RefreshDynamicKeycapTexts()
@@ -232,6 +279,18 @@ namespace NeneshAdventure.UI
             {
                 GuardFill.fillAmount = Mathf.MoveTowards(GuardFill.fillAmount, _combat.GuardRatio, Time.unscaledDeltaTime * 6f);
                 GuardFill.color = _combat.IsGuardBroken ? Palette.AccentComic : new Color(0.42f, 0.86f, 0.98f, 1f);
+            }
+
+            if (SwampSinkRoot != null)
+            {
+                float sink = _swampSink != null ? _swampSink.SinkRatio : 0f;
+                bool showSink = sink > 0.03f && !_endScreenOpen;
+                if (SwampSinkRoot.activeSelf != showSink) SwampSinkRoot.SetActive(showSink);
+                if (showSink && SwampSinkFill != null)
+                {
+                    SwampSinkFill.fillAmount = sink;
+                    SwampSinkFill.color = sink >= 0.70f ? Palette.AccentComic : new Color(0.56f, 0.86f, 0.28f, 1f);
+                }
             }
 
             if (NpcDialoguePanel != null && NpcDialoguePanel.activeSelf)
@@ -287,9 +346,24 @@ namespace NeneshAdventure.UI
             }
             var cat = SpriteCatalog.Load();
             if (NpcPortraitImage != null && cat != null)
-                NpcPortraitImage.sprite = kind == NpcKind.Chef ? cat.PortraitChef : cat.PortraitBlacksmith;
+            {
+                NpcPortraitImage.sprite = kind switch
+                {
+                    NpcKind.Chef => cat.PortraitChef,
+                    NpcKind.Merchant => cat.PortraitMerchant,
+                    _ => cat.PortraitBlacksmith
+                };
+            }
             if (NpcNameText != null)
-                NpcNameText.text = LocalizationTable.Get(kind == NpcKind.Chef ? "npc_chef_name" : "npc_smith_name");
+            {
+                string nameKey = kind switch
+                {
+                    NpcKind.Chef => "npc_chef_name",
+                    NpcKind.Merchant => "npc_merchant_name",
+                    _ => "npc_smith_name"
+                };
+                NpcNameText.text = LocalizationTable.Get(nameKey);
+            }
             if (NpcBodyText != null)
                 NpcBodyText.text = ControlBindingsManager.FormatPrompt(LocalizationTable.Get(bodyKey));
 
@@ -349,8 +423,10 @@ namespace NeneshAdventure.UI
         public void ShowBossIntroSplash(bool visible)
         {
             if (BossIntroSplashGroup == null) return;
-            if (BossSplashTitleText != null) BossSplashTitleText.text = LocalizationTable.Get("boss_name");
-            if (BossSplashSubText != null) BossSplashSubText.text = LocalizationTable.Get("boss_splash_sub");
+            string bossKey = _levelMgr != null && !string.IsNullOrEmpty(_levelMgr.BossNameKey) ? _levelMgr.BossNameKey : "boss_name";
+            string subKey = _levelMgr != null && !string.IsNullOrEmpty(_levelMgr.BossSplashSubKey) ? _levelMgr.BossSplashSubKey : "boss_splash_sub";
+            if (BossSplashTitleText != null) BossSplashTitleText.text = LocalizationTable.Get(bossKey);
+            if (BossSplashSubText != null) BossSplashSubText.text = LocalizationTable.Get(subKey);
             StartCoroutine(BossSplashRoutine(visible));
         }
 
@@ -399,7 +475,8 @@ namespace NeneshAdventure.UI
         public void ShowBossHud(bool visible, int cur, int max)
         {
             if (BossHudRoot != null) BossHudRoot.SetActive(visible);
-            if (BossNameText != null) BossNameText.text = LocalizationTable.Get("boss_name");
+            string bossKey = _levelMgr != null && !string.IsNullOrEmpty(_levelMgr.BossNameKey) ? _levelMgr.BossNameKey : "boss_name";
+            if (BossNameText != null) BossNameText.text = LocalizationTable.Get(bossKey);
             if (visible && BossHpFill != null) BossHpFill.fillAmount = 0f;
             if (visible && BossHpTrailFill != null) BossHpTrailFill.fillAmount = 0f;
             UpdateBossHud(cur, max);
@@ -455,6 +532,8 @@ namespace NeneshAdventure.UI
             if (PausePanel != null) PausePanel.SetActive(false);
             if (InventoryPanel != null) InventoryPanel.SetActive(false);
             if (DefeatPanel != null) DefeatPanel.SetActive(true);
+            string defeatKey = _levelMgr != null && !string.IsNullOrEmpty(_levelMgr.DefeatTitleKey) ? _levelMgr.DefeatTitleKey : "defeat_title";
+            if (DefeatTitleText != null) DefeatTitleText.text = LocalizationTable.Get(defeatKey);
             if (DefeatDetailText != null)
             {
                 int remaining = GameSessionState.Instance.GetResource(ResourceType.Gold);
@@ -470,6 +549,13 @@ namespace NeneshAdventure.UI
             if (PausePanel != null) PausePanel.SetActive(false);
             if (InventoryPanel != null) InventoryPanel.SetActive(false);
             if (VictoryPanel != null) VictoryPanel.SetActive(true);
+            string victoryKey = _levelMgr != null && !string.IsNullOrEmpty(_levelMgr.VictoryTitleKey) ? _levelMgr.VictoryTitleKey : "victory_title";
+            string statsKey = _levelMgr != null && !string.IsNullOrEmpty(_levelMgr.VictoryStatsKey) ? _levelMgr.VictoryStatsKey : "victory_stats";
+            string replayKey = _levelMgr != null && !string.IsNullOrEmpty(_levelMgr.VictoryReplayKey) ? _levelMgr.VictoryReplayKey : "victory_replay";
+            if (VictoryTitleText != null) VictoryTitleText.text = LocalizationTable.Get(victoryKey);
+            if (ReplayButtonLabel != null) ReplayButtonLabel.text = LocalizationTable.Get(replayKey);
+            if (NextLevelButtonObj != null)
+                NextLevelButtonObj.SetActive(_levelMgr != null && !string.IsNullOrEmpty(_levelMgr.NextSceneName));
             if (VictoryDetailText != null)
             {
                 var s = GameSessionState.Instance;
@@ -477,7 +563,7 @@ namespace NeneshAdventure.UI
                 int secs = Mathf.FloorToInt(s.LevelElapsedSeconds % 60f);
                 string timeStr = $"{mins:00}:{secs:00}";
                 VictoryDetailText.text = string.Format(
-                    LocalizationTable.Get("victory_stats"),
+                    LocalizationTable.Get(statsKey),
                     timeStr,
                     s.EnemiesDefeatedInLevel,
                     s.GetResource(ResourceType.Gold)
@@ -504,6 +590,7 @@ namespace NeneshAdventure.UI
         public void OnCloseInventoryClicked() => ToggleInventory(false);
         public void OnRespawnCheckpointClicked() { HideAllOverlays(); _levelMgr?.RespawnAtCheckpoint(); }
         public void OnRestartLevelClicked() { HideAllOverlays(); _levelMgr?.RestartLevel(); }
+        public void OnNextLevelClicked() { HideAllOverlays(); _levelMgr?.ProceedToNextLevel(); }
         public void OnMainMenuClicked()
         {
             Time.timeScale = 1f;

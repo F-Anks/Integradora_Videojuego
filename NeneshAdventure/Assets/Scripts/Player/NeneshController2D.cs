@@ -48,6 +48,7 @@ namespace NeneshAdventure.Player
         NeneshCombat2D _combat;
 
         bool _isGrounded;
+        bool _onOneWayPlatform;
         bool _wasGrounded = true;
         bool _hasDoubleJump;
         float _coyoteTimer;
@@ -62,10 +63,15 @@ namespace NeneshAdventure.Player
         float _healTimer;
         int _facing = 1;
 
+        public float ExternalSpeedMultiplier = 1f;
         public bool IsGrounded => _isGrounded;
+        public bool IsOnOneWayPlatform => _onOneWayPlatform;
         public bool IsDashing => _dashTimer > 0f;
         public int Facing => _facing;
         public float DashCooldownProgress => DashCooldown > 0f ? 1f - Mathf.Clamp01(_dashCooldownTimer / DashCooldown) : 1f;
+
+        int _groundOnlyMask;
+        int _oneWayOnlyMask;
 
         void Awake()
         {
@@ -82,6 +88,8 @@ namespace NeneshAdventure.Player
 
             int groundLayer = LayerMask.NameToLayer("Ground");
             int oneWayLayer = LayerMask.NameToLayer("OneWayPlatform");
+            _groundOnlyMask = groundLayer >= 0 ? (1 << groundLayer) : ~0;
+            _oneWayOnlyMask = oneWayLayer >= 0 ? (1 << oneWayLayer) : 0;
             int mask = 0;
             if (groundLayer >= 0) mask |= (1 << groundLayer);
             if (oneWayLayer >= 0) mask |= (1 << oneWayLayer);
@@ -260,7 +268,7 @@ namespace NeneshAdventure.Player
 
             float moveX = _input != null ? _input.MoveX : 0f;
             float blockMul = (_combat != null && _combat.IsBlockingVisual) ? 0.35f : 1f;
-            float targetVx = moveX * MoveSpeed * blockMul;
+            float targetVx = moveX * MoveSpeed * blockMul * Mathf.Clamp(ExternalSpeedMultiplier, 0.35f, 1.5f);
             float accel = _isGrounded ? GroundAccel : AirAccel;
             float vx = Mathf.MoveTowards(_rb.linearVelocity.x, targetVx, accel * Time.fixedDeltaTime);
             _rb.linearVelocity = new Vector2(vx, _rb.linearVelocity.y);
@@ -270,6 +278,7 @@ namespace NeneshAdventure.Player
         {
             Vector2 center = (Vector2)transform.position + GroundCheckOffset;
             _isGrounded = Physics2D.OverlapBox(center, GroundCheckSize, 0f, GroundMask) != null;
+            _onOneWayPlatform = _isGrounded && _oneWayOnlyMask != 0 && Physics2D.OverlapBox(center, GroundCheckSize, 0f, _oneWayOnlyMask) != null;
         }
 
         void PerformJump(float verticalVel, bool isDoubleJump)

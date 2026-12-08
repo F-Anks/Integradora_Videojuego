@@ -14,5 +14,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/L1_Bosque.unity
     guid: c04a407d3ce8d314fbc1767e4084e00e
+  - enabled: 1
+    path: Assets/Scenes/L2_Pantano.unity
+    guid: b07c190ba41bfc541a6d189cdfc60854
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

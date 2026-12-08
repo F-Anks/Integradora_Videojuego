@@ -14,13 +14,10 @@ namespace NeneshAdventure.Enemies
     /// and 3 Cuphead-inspired combat patterns:
     /// 1) LungeCharge · 2) LeapSlam (twin shockwaves) · 3) HowlBarrage (reflectable golden claw).
     /// </summary>
-    public class GreatWolfBoss2D : EnemyBase2D
+    public class GreatWolfBoss2D : BossBase2D
     {
         public float ArenaMinX = 160f;
         public float ArenaMaxX = 192f;
-
-        public event Action<int, int> OnBossHealthChanged;
-        public event Action OnBossDefeated;
 
         Hitbox2D _bodyHitbox;
         bool _active;
@@ -28,9 +25,9 @@ namespace NeneshAdventure.Enemies
         int _patternIndex;
         Coroutine _aiLoop;
 
-        public int CurrentHp => Health != null ? Health.CurrentHealth : 0;
-        public int MaxHp => Health != null ? Health.MaxHealth : 360;
-        public bool IsEncounterActive => _active;
+        public override int CurrentHp => Health != null ? Health.CurrentHealth : 0;
+        public override int MaxHp => Health != null ? Health.MaxHealth : 360;
+        public override bool IsEncounterActive => _active;
 
         protected override void Awake()
         {
@@ -52,7 +49,7 @@ namespace NeneshAdventure.Enemies
             box.isTrigger = true;
             _bodyHitbox = hbGo.AddComponent<Hitbox2D>();
 
-            Health.OnHealthChanged += (cur, max) => OnBossHealthChanged?.Invoke(cur, max);
+            Health.OnHealthChanged += RaiseBossHealthChanged;
             Rb.gravityScale = 0f;
             Rb.linearVelocity = Vector2.zero;
             Facing = -1;
@@ -74,7 +71,7 @@ namespace NeneshAdventure.Enemies
             Anim.Play("Idle", true);
         }
 
-        public IEnumerator PlayIntroJumpToArena(Vector3 landingPos)
+        public override IEnumerator PlayIntroJumpToArena(Vector3 landingPos)
         {
             Facing = -1;
             Anim.SetFacingRight(false);
@@ -123,14 +120,14 @@ namespace NeneshAdventure.Enemies
             Anim.Play("Idle", true);
         }
 
-        public void StartEncounter()
+        public override void StartEncounter()
         {
             if (_active || Health.IsDead) return;
             _active = true;
             _inPhase2 = false;
             _patternIndex = 0;
             Health.ExternalInvulnerable = false;
-            OnBossHealthChanged?.Invoke(Health.CurrentHealth, Health.MaxHealth);
+            RaiseBossHealthChanged(Health.CurrentHealth, Health.MaxHealth);
             if (_aiLoop != null) StopCoroutine(_aiLoop);
             _aiLoop = StartCoroutine(BossLoop());
         }
@@ -149,7 +146,7 @@ namespace NeneshAdventure.Enemies
             Facing = -1;
             Anim.SetFacingRight(false);
             Anim.Play("Idle", true);
-            OnBossHealthChanged?.Invoke(Health.CurrentHealth, Health.MaxHealth);
+            RaiseBossHealthChanged(Health.CurrentHealth, Health.MaxHealth);
         }
 
         public override void OnParried(GameObject parrier)
@@ -176,7 +173,7 @@ namespace NeneshAdventure.Enemies
             cam?.TriggerShake(0.42f, 0.40f);
 
             GameAudioManager.Instance.PlayMusic("forest");
-            OnBossDefeated?.Invoke();
+            RaiseBossDefeated();
             base.HandleDied();
         }
 

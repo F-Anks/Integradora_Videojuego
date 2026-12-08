@@ -43,6 +43,14 @@ namespace NeneshAdventure.Combat
             OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
         }
 
+        public void SetMaxAndCurrentHealth(int maxHp, int currentHp)
+        {
+            MaxHealth = Mathf.Max(1, maxHp);
+            CurrentHealth = Mathf.Clamp(currentHp, 0, MaxHealth);
+            _invulnTimer = 0f;
+            OnHealthChanged?.Invoke(CurrentHealth, MaxHealth);
+        }
+
         public void Heal(int amount)
         {
             if (IsDead || amount <= 0) return;

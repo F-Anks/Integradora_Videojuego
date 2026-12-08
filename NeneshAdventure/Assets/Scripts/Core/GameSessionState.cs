@@ -67,6 +67,7 @@ namespace NeneshAdventure.Core
         public float LevelElapsedSeconds { get; set; }
         public bool BossDefeated { get; set; }
         public bool Level1Completed { get; set; }
+        public bool Level2Completed { get; set; }
 
         public float MasterVolume { get; private set; } = 0.85f;
         public float MusicVolume { get; private set; } = 0.65f;
@@ -75,6 +76,7 @@ namespace NeneshAdventure.Core
         readonly Dictionary<ResourceType, int> _resources = new Dictionary<ResourceType, int>();
 
         public event Action OnInventoryChanged;
+        public event Action OnEquipmentChanged;
         public event Action OnAudioSettingsChanged;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -106,6 +108,7 @@ namespace NeneshAdventure.Core
             MusicVolume = PlayerPrefs.GetFloat("nenesh_vol_music", 0.65f);
             SfxVolume = PlayerPrefs.GetFloat("nenesh_vol_sfx", 0.85f);
             Level1Completed = PlayerPrefs.GetInt("nenesh_lvl1_done", 0) == 1;
+            Level2Completed = PlayerPrefs.GetInt("nenesh_lvl2_done", 0) == 1;
 
             InitResources();
         }
@@ -165,16 +168,128 @@ namespace NeneshAdventure.Core
             return true;
         }
 
+        public int GetBaseAttackDamage() => EquippedWeapon switch
+        {
+            WeaponType.IronShortSword => 35,
+            WeaponType.Falchion => 42,
+            WeaponType.SteelLongsword => 50,
+            _ => 25
+        };
+
+        public int GetComboAttackDamage() => EquippedWeapon switch
+        {
+            WeaponType.IronShortSword => 45,
+            WeaponType.Falchion => 54,
+            WeaponType.SteelLongsword => 65,
+            _ => 32
+        };
+
+        public int GetEffectiveMaxHealth() => EquippedArmor switch
+        {
+            ArmorType.Gambeson => 125,
+            ArmorType.FullLeather => 145,
+            ArmorType.Chainmail => 170,
+            _ => 100
+        };
+
+        public float GetEffectiveMaxGuardStamina() => EquippedShield switch
+        {
+            ShieldType.ReinforcedBuckler => 135f,
+            ShieldType.HeraldicShield => 170f,
+            _ => 100f
+        };
+
+        public bool TryForgeNextUpgrade(out string dialogueKey, out string shortPopupKey)
+        {
+            shortPopupKey = "forge_done_short";
+            if (EquippedWeapon == WeaponType.Stick)
+            {
+                if (GetResource(ResourceType.Gold) >= 30 && GetResource(ResourceType.Wood) >= 3 && GetResource(ResourceType.Stone) >= 2)
+                {
+                    _resources[ResourceType.Gold] -= 30;
+                    _resources[ResourceType.Wood] -= 3;
+                    _resources[ResourceType.Stone] -= 2;
+                    EquippedWeapon = WeaponType.IronShortSword;
+                    dialogueKey = "npc_smith_forged_sword";
+                    OnInventoryChanged?.Invoke();
+                    OnEquipmentChanged?.Invoke();
+                    return true;
+                }
+                dialogueKey = "npc_smith_need_sword";
+                return false;
+            }
+
+            if (EquippedShield == ShieldType.BarrelLid)
+            {
+                if (GetResource(ResourceType.Gold) >= 25 && GetResource(ResourceType.Wood) >= 3)
+                {
+                    _resources[ResourceType.Gold] -= 25;
+                    _resources[ResourceType.Wood] -= 3;
+                    EquippedShield = ShieldType.ReinforcedBuckler;
+                    dialogueKey = "npc_smith_forged_shield";
+                    OnInventoryChanged?.Invoke();
+                    OnEquipmentChanged?.Invoke();
+                    return true;
+                }
+                dialogueKey = "npc_smith_need_shield";
+                return false;
+            }
+
+            if (EquippedArmor == ArmorType.VillagerTunic)
+            {
+                if (GetResource(ResourceType.Gold) >= 35 && GetResource(ResourceType.Leather) >= 3)
+                {
+                    _resources[ResourceType.Gold] -= 35;
+                    _resources[ResourceType.Leather] -= 3;
+                    EquippedArmor = ArmorType.Gambeson;
+                    MaxHealth = GetEffectiveMaxHealth();
+                    CurrentHealth = Mathf.Min(MaxHealth, CurrentHealth + 25);
+                    dialogueKey = "npc_smith_forged_armor";
+                    OnInventoryChanged?.Invoke();
+                    OnEquipmentChanged?.Invoke();
+                    return true;
+                }
+                dialogueKey = "npc_smith_need_armor";
+                return false;
+            }
+
+            dialogueKey = "npc_smith_all_forged";
+            return false;
+        }
+
+        public bool TryBuyPotion()
+        {
+            if (GetResource(ResourceType.Gold) < 20) return false;
+            _resources[ResourceType.Gold] -= 20;
+            _resources[ResourceType.Potion] = GetResource(ResourceType.Potion) + 1;
+            OnInventoryChanged?.Invoke();
+            return true;
+        }
+
+        public int TryStealGold(int maxAmount)
+        {
+            int cur = GetResource(ResourceType.Gold);
+            int stolen = Mathf.Min(cur, Mathf.Max(0, maxAmount));
+            if (stolen > 0)
+            {
+                _resources[ResourceType.Gold] = cur - stolen;
+                OnInventoryChanged?.Invoke();
+            }
+            return stolen;
+        }
+
         public void SetCheckpoint(string id, Vector3 worldPos)
         {
             ActiveCheckpointId = id;
             ActiveCheckpointPosition = worldPos;
             HasCheckpoint = true;
+            MaxHealth = GetEffectiveMaxHealth();
             CurrentHealth = MaxHealth;
         }
 
         public void ResetForNewLevelRun(Vector3 defaultSpawnPos)
         {
+            MaxHealth = GetEffectiveMaxHealth();
             CurrentHealth = MaxHealth;
             ActiveCheckpointId = "Start";
             ActiveCheckpointPosition = defaultSpawnPos;
@@ -183,6 +298,32 @@ namespace NeneshAdventure.Core
             LevelElapsedSeconds = 0f;
             BossDefeated = false;
             OnInventoryChanged?.Invoke();
+            OnEquipmentChanged?.Invoke();
+        }
+
+        public void ResetForLevel2Direct()
+        {
+            InitResources();
+            foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
+                _resources[t] = 0;
+            // Level 1 clear starter pack so Aldea 1 Blacksmith & Merchant work immediately from Level Select
+            _resources[ResourceType.Gold] = 45;
+            _resources[ResourceType.Wood] = 4;
+            _resources[ResourceType.Stone] = 3;
+            _resources[ResourceType.Coal] = 2;
+            _resources[ResourceType.Leather] = 3;
+            _resources[ResourceType.RawMeat] = 1;
+            EquippedWeapon = WeaponType.Stick;
+            EquippedShield = ShieldType.BarrelLid;
+            EquippedArmor = ArmorType.VillagerTunic;
+            MaxHealth = GetEffectiveMaxHealth();
+            CurrentHealth = MaxHealth;
+            HasCheckpoint = false;
+            EnemiesDefeatedInLevel = 0;
+            LevelElapsedSeconds = 0f;
+            BossDefeated = false;
+            OnInventoryChanged?.Invoke();
+            OnEquipmentChanged?.Invoke();
         }
 
         public void ResetFullCampaign()
@@ -193,12 +334,14 @@ namespace NeneshAdventure.Core
             EquippedWeapon = WeaponType.Stick;
             EquippedShield = ShieldType.BarrelLid;
             EquippedArmor = ArmorType.VillagerTunic;
+            MaxHealth = GetEffectiveMaxHealth();
             CurrentHealth = MaxHealth;
             HasCheckpoint = false;
             EnemiesDefeatedInLevel = 0;
             LevelElapsedSeconds = 0f;
             BossDefeated = false;
             OnInventoryChanged?.Invoke();
+            OnEquipmentChanged?.Invoke();
         }
 
         /// <summary>
@@ -220,6 +363,20 @@ namespace NeneshAdventure.Core
             Level1Completed = true;
             PlayerPrefs.SetInt("nenesh_lvl1_done", 1);
             PlayerPrefs.Save();
+        }
+
+        public void MarkLevel2Completed()
+        {
+            BossDefeated = true;
+            Level2Completed = true;
+            PlayerPrefs.SetInt("nenesh_lvl2_done", 1);
+            PlayerPrefs.Save();
+        }
+
+        public void MarkLevelCompleted(int levelNumber)
+        {
+            if (levelNumber == 2) MarkLevel2Completed();
+            else MarkLevel1Completed();
         }
 
         public void SetVolumes(float master, float music, float sfx)

@@ -125,11 +125,44 @@ namespace NeneshAdventure.UI
             var s = GameSessionState.Instance;
             var cat = SpriteCatalog.Load();
 
-            // 1. Left column stats & HP bar
+            // 1. Left column stats, HP bar & dynamic Gear cards
             if (HpFillImage != null)
                 HpFillImage.fillAmount = s.MaxHealth > 0 ? Mathf.Clamp01((float)s.CurrentHealth / s.MaxHealth) : 1f;
             if (StatsText != null)
-                StatsText.text = string.Format(LocalizationTable.Get("inv_stats_fmt"), s.CurrentHealth, s.MaxHealth, s.GetResource(ResourceType.Gold));
+                StatsText.text = string.Format(
+                    LocalizationTable.Get("inv_stats_fmt_dyn"),
+                    s.CurrentHealth, s.MaxHealth,
+                    s.GetBaseAttackDamage(), s.GetComboAttackDamage(),
+                    s.GetResource(ResourceType.Gold)
+                );
+
+            string[] gearTextKeys =
+            {
+                s.EquippedWeapon != WeaponType.Stick ? "inv_eq_weapon_iron" : "inv_eq_weapon",
+                s.EquippedShield != ShieldType.BarrelLid ? "inv_eq_shield_buckler" : "inv_eq_shield",
+                s.EquippedArmor != ArmorType.VillagerTunic ? "inv_eq_armor_gambeson" : "inv_eq_armor",
+                "inv_eq_tool"
+            };
+            Sprite[] gearIcons =
+            {
+                s.EquippedWeapon != WeaponType.Stick && cat?.IconIronSword != null ? cat.IconIronSword : cat?.IconStick,
+                s.EquippedShield != ShieldType.BarrelLid && cat?.IconReinforcedBuckler != null ? cat.IconReinforcedBuckler : cat?.IconBarrelLid,
+                s.EquippedArmor != ArmorType.VillagerTunic && cat?.IconGambeson != null ? cat.IconGambeson : cat?.IconArmorTunic,
+                cat?.IconPickaxe
+            };
+            for (int g = 0; g < GearButtons.Length; g++)
+            {
+                var gb = GearButtons[g];
+                if (gb == null) continue;
+                var lbl = gb.GetComponentInChildren<TMP_Text>();
+                if (lbl != null) lbl.text = LocalizationTable.Get(gearTextKeys[g]);
+                var icTr = gb.transform.Find("Icon");
+                if (icTr != null && gearIcons[g] != null)
+                {
+                    var img = icTr.GetComponent<Image>();
+                    if (img != null) img.sprite = gearIcons[g];
+                }
+            }
 
             // 2. Center column 4x3 slots
             for (int i = 0; i < BagSlots.Length; i++)
@@ -194,14 +227,27 @@ namespace NeneshAdventure.UI
 
         void PopulateGearInspector(SpriteCatalog cat, int gearIdx)
         {
+            var s = GameSessionState.Instance;
             Sprite sp = null;
             string titleKey = "inv_eq_weapon";
             switch (gearIdx)
             {
-                case 0: sp = cat?.IconStick; titleKey = "inv_eq_weapon"; break;
-                case 1: sp = cat?.IconBarrelLid; titleKey = "inv_eq_shield"; break;
-                case 2: sp = cat?.IconArmorTunic; titleKey = "inv_eq_armor"; break;
-                case 3: sp = cat?.IconPickaxe; titleKey = "inv_eq_tool"; break;
+                case 0:
+                    sp = s.EquippedWeapon != WeaponType.Stick && cat?.IconIronSword != null ? cat.IconIronSword : cat?.IconStick;
+                    titleKey = s.EquippedWeapon != WeaponType.Stick ? "inv_eq_weapon_iron" : "inv_eq_weapon";
+                    break;
+                case 1:
+                    sp = s.EquippedShield != ShieldType.BarrelLid && cat?.IconReinforcedBuckler != null ? cat.IconReinforcedBuckler : cat?.IconBarrelLid;
+                    titleKey = s.EquippedShield != ShieldType.BarrelLid ? "inv_eq_shield_buckler" : "inv_eq_shield";
+                    break;
+                case 2:
+                    sp = s.EquippedArmor != ArmorType.VillagerTunic && cat?.IconGambeson != null ? cat.IconGambeson : cat?.IconArmorTunic;
+                    titleKey = s.EquippedArmor != ArmorType.VillagerTunic ? "inv_eq_armor_gambeson" : "inv_eq_armor";
+                    break;
+                case 3:
+                    sp = cat?.IconPickaxe;
+                    titleKey = "inv_eq_tool";
+                    break;
             }
             if (DetailIconImage != null)
             {

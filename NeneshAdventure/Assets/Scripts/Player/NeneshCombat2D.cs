@@ -73,6 +73,44 @@ namespace NeneshAdventure.Player
             _health.InterceptDamage = InterceptIncomingDamage;
         }
 
+        void Start()
+        {
+            ApplySessionEquipmentStats();
+            if (GameSessionState.HasInstance)
+                GameSessionState.Instance.OnEquipmentChanged += ApplySessionEquipmentStats;
+        }
+
+        void OnDestroy()
+        {
+            if (GameSessionState.HasInstance)
+            {
+                var s = GameSessionState.Instance;
+                if (s != null) s.OnEquipmentChanged -= ApplySessionEquipmentStats;
+            }
+        }
+
+        public void ApplySessionEquipmentStats()
+        {
+            if (!GameSessionState.HasInstance) return;
+            var s = GameSessionState.Instance;
+            AttackDamage = s.GetBaseAttackDamage();
+            ComboSecondDamage = s.GetComboAttackDamage();
+
+            float prevMaxGuard = MaxGuardStamina;
+            MaxGuardStamina = s.GetEffectiveMaxGuardStamina();
+            if (MaxGuardStamina > prevMaxGuard)
+                GuardStamina = Mathf.Min(MaxGuardStamina, GuardStamina + (MaxGuardStamina - prevMaxGuard));
+            else
+                GuardStamina = Mathf.Min(MaxGuardStamina, GuardStamina);
+
+            int targetMaxHp = s.GetEffectiveMaxHealth();
+            if (_health != null && _health.MaxHealth != targetMaxHp)
+            {
+                int bonus = Mathf.Max(0, targetMaxHp - _health.MaxHealth);
+                _health.SetMaxAndCurrentHealth(targetMaxHp, Mathf.Min(targetMaxHp, _health.CurrentHealth + bonus));
+            }
+        }
+
         void BuildMeleeHitbox()
         {
             var go = new GameObject("PlayerMeleeHitbox");

@@ -8,11 +8,31 @@ using NeneshAdventure.UI;
 namespace NeneshAdventure.World
 {
     /// <summary>
-    /// Coordinates L1_Bosque lifecycle: initial run reset, tight camera framing/snap, elapsed timer,
-    /// death/respawn at checkpoint with 25% Gold penalty, enemy/boss restoration, and Victory transition.
+    /// Coordinates campaign level lifecycle: initial run reset, tight camera framing/snap, elapsed timer,
+    /// death/respawn at checkpoint with 25% Gold penalty, enemy/boss restoration, Victory transition,
+    /// and seamless continuation to the next level (L1_Bosque -> L2_Pantano).
     /// </summary>
     public class L1LevelManager : MonoBehaviour
     {
+        [Header("Level Identity & Campaign Connection")]
+        public int LevelNumber = 1;
+        public string CurrentSceneName = "L1_Bosque";
+        public string CurrentTitleKey = "biome_1_name";
+        public string NextSceneName = "L2_Pantano";
+        public string NextSceneTitleKey = "biome_2_name";
+        public string AmbientMusicTag = "forest";
+        public bool UseSwampAtmosphere;
+
+        [Header("Localization Keys")]
+        public string ZoneBannerKey = "banner_level1";
+        public string BossNameKey = "boss_name";
+        public string BossSplashSubKey = "boss_splash_sub";
+        public string DefeatTitleKey = "defeat_title";
+        public string VictoryTitleKey = "victory_title";
+        public string VictoryStatsKey = "victory_stats";
+        public string VictoryReplayKey = "victory_replay";
+
+        [Header("Spawn & Camera")]
         public Vector3 DefaultSpawnPosition = new Vector3(3.5f, 1.2f, 0f);
         public Vector4 MainForestCamBounds = new Vector4(7.5f, 204f, 3.45f, 12.5f);
 
@@ -29,7 +49,7 @@ namespace NeneshAdventure.World
             Time.timeScale = 1f;
             var session = GameSessionState.Instance;
             session.ResetForNewLevelRun(DefaultSpawnPosition);
-            GameAudioManager.Instance.PlayMusic("forest");
+            GameAudioManager.Instance.PlayMusic(AmbientMusicTag);
 
             _player = FindAnyObjectByType<NeneshController2D>();
             _ui = FindAnyObjectByType<GameplayUIManager>();
@@ -42,9 +62,10 @@ namespace NeneshAdventure.World
                 _playerHp = _player.GetComponent<HealthComponent>();
                 if (_playerHp != null)
                 {
-                    _playerHp.InitializeHealth(session.MaxHealth);
+                    _playerHp.InitializeHealth(session.GetEffectiveMaxHealth());
                     _playerHp.OnDied += HandlePlayerDied;
                 }
+                _player.GetComponent<NeneshCombat2D>()?.ApplySessionEquipmentStats();
             }
 
             var cam = FindAnyObjectByType<CameraFollow2D>();
@@ -54,8 +75,8 @@ namespace NeneshAdventure.World
                 cam.SnapToTarget();
             }
 
-            WorldVfxPool2D.Instance?.SetCaveAtmosphere(false);
-            _ui?.ShowZoneBanner(LocalizationTable.Get("banner_level1"));
+            WorldVfxPool2D.Instance?.SetBiomeAtmosphere(UseSwampAtmosphere ? BiomeVfxMode.Swamp : BiomeVfxMode.Forest);
+            _ui?.ShowZoneBanner(LocalizationTable.Get(ZoneBannerKey));
         }
 
         void Update()
@@ -92,7 +113,8 @@ namespace NeneshAdventure.World
             if (_player != null)
             {
                 _player.TeleportTo(spawn);
-                _playerHp?.InitializeHealth(session.MaxHealth);
+                _player.GetComponent<SwampSinkStatus2D>()?.ResetSinkState();
+                _playerHp?.InitializeHealth(session.GetEffectiveMaxHealth());
             }
             if (_input != null) _input.GameplayBlocked = false;
 
@@ -108,7 +130,7 @@ namespace NeneshAdventure.World
             {
                 foreach (var e in _enemies)
                 {
-                    if (e != null && !(e is GreatWolfBoss2D))
+                    if (e != null && !(e is BossBase2D))
                         e.RespawnAtOrigin();
                 }
             }
@@ -116,22 +138,33 @@ namespace NeneshAdventure.World
             if (_arena != null && !session.BossDefeated)
                 _arena.ResetForRespawn();
 
-            WorldVfxPool2D.Instance?.SetCaveAtmosphere(false);
-            GameAudioManager.Instance.PlayMusic("forest");
+            WorldVfxPool2D.Instance?.SetBiomeAtmosphere(UseSwampAtmosphere ? BiomeVfxMode.Swamp : BiomeVfxMode.Forest);
+            GameAudioManager.Instance.PlayMusic(AmbientMusicTag);
             _ui?.HideAllOverlays();
         }
 
         public void RestartLevel()
         {
             GameSessionState.Instance.ResetForNewLevelRun(DefaultSpawnPosition);
-            LoadingScreenOverlay.Instance.LoadSceneWithScreen("L1_Bosque", "biome_1_name");
+            LoadingScreenOverlay.Instance.LoadSceneWithScreen(CurrentSceneName, CurrentTitleKey);
+        }
+
+        public void ProceedToNextLevel()
+        {
+            if (string.IsNullOrEmpty(NextSceneName))
+            {
+                LoadingScreenOverlay.Instance.LoadSceneWithScreen("MainMenu", "game_title");
+                return;
+            }
+            GameSessionState.Instance.ResetForNewLevelRun(new Vector3(3.5f, 1.2f, 0f));
+            LoadingScreenOverlay.Instance.LoadSceneWithScreen(NextSceneName, string.IsNullOrEmpty(NextSceneTitleKey) ? "loading_title" : NextSceneTitleKey);
         }
 
         public void TriggerVictory()
         {
             if (_levelEnded) return;
             _levelEnded = true;
-            GameSessionState.Instance.MarkLevel1Completed();
+            GameSessionState.Instance.MarkLevelCompleted(LevelNumber);
             GameAudioManager.Instance.PlaySfx(SfxKind.Victory);
             _ui?.ShowVictoryScreen();
         }

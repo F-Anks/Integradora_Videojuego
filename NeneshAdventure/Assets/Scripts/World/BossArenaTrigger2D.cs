@@ -15,12 +15,16 @@ namespace NeneshAdventure.World
     [RequireComponent(typeof(Collider2D))]
     public class BossArenaTrigger2D : MonoBehaviour
     {
-        public GreatWolfBoss2D Boss;
+        public BossBase2D Boss;
         public GameObject LeftGate;
         public GameObject RightGate;
         public Vector3 ArenaLandingPos = new Vector3(184f, 0f, 0f);
         public Vector2 ArenaCameraCenter = new Vector2(176f, 4.65f);
         public float ArenaOrthoSize = 7.0f;
+        public float ArenaFloorY = 0f;
+        public string BossMusicTag = "boss";
+        public string PostBossMusicTag = "forest";
+        public int LevelNumber = 1;
 
         bool _triggered;
         Coroutine _introCo;
@@ -106,9 +110,9 @@ namespace NeneshAdventure.World
             cam?.FocusCinematicPoint(new Vector2(cliffX, 4.6f), 5.3f);
             yield return new WaitForSeconds(0.55f);
 
-            // 3. Great Wolf leaps from cliff, slams onto arena, and lets out a 3-ring roar
+            // 3. Boss leaps from perch, slams onto arena, and plays Splash Title Card
             ui?.ShowBossIntroSplash(true);
-            GameAudioManager.Instance.PlayMusic("boss");
+            GameAudioManager.Instance.PlayMusic(BossMusicTag);
             yield return StartCoroutine(Boss.PlayIntroJumpToArena(ArenaLandingPos));
 
             // 4. Show & animate Boss HP bar filling
@@ -118,7 +122,7 @@ namespace NeneshAdventure.World
             // 5. Clamped Arena Camera bounds (player NEVER disappears off-screen at left/right gates!)
             float lx = LeftGate != null ? LeftGate.transform.position.x : 162f;
             float rx = RightGate != null ? RightGate.transform.position.x : 196f;
-            cam?.LockToArenaBounds(lx, rx, 0f, Mathf.Min(ArenaOrthoSize, 6.3f));
+            cam?.LockToArenaBounds(lx, rx, ArenaFloorY, Mathf.Min(ArenaOrthoSize, 6.3f));
             if (input != null) input.GameplayBlocked = false;
             Boss.StartEncounter();
             _introCo = null;
@@ -159,8 +163,9 @@ namespace NeneshAdventure.World
             }
 
             cam?.UnlockArena();
+            GameAudioManager.Instance.PlayMusic(PostBossMusicTag);
             if (GameSessionState.HasInstance)
-                GameSessionState.Instance.MarkLevel1Completed();
+                GameSessionState.Instance.MarkLevelCompleted(LevelNumber);
         }
 
         public void ResetForRespawn()

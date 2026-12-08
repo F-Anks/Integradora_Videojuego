@@ -277,15 +277,17 @@ namespace NeneshAdventure.Core
             _cg.blocksRaycasts = true;
 
             _titleText.text = LocalizationTable.Get(titleKey);
-            string[] tips = { "tip_1", "tip_2", "tip_3", "tip_4" };
+            bool isSwamp = sceneName == "L2_Pantano";
+            string[] tips = isSwamp ? new[] { "tip_5", "tip_5", "tip_1", "tip_2", "tip_3" } : new[] { "tip_1", "tip_2", "tip_3", "tip_4" };
             _tipText.text = ControlBindingsManager.FormatPrompt(LocalizationTable.Get(tips[Random.Range(0, tips.Length)]));
             _progressFill.fillAmount = 0f;
             _pctText.text = "0%";
             if (_runnerRt != null) _runnerRt.anchoredPosition = new Vector2(-BarWidth * 0.45f, -38f);
 
             var cat = SpriteCatalog.Load();
-            if (_biomePreviewImg != null && cat != null && cat.BiomeCards != null && cat.BiomeCards.Length > 0)
-                _biomePreviewImg.sprite = cat.BiomeCards[0];
+            int cardIdx = isSwamp ? 1 : 0;
+            if (_biomePreviewImg != null && cat != null && cat.BiomeCards != null && cat.BiomeCards.Length > cardIdx && cat.BiomeCards[cardIdx] != null)
+                _biomePreviewImg.sprite = cat.BiomeCards[cardIdx];
             Sprite[] runFrames = cat != null ? cat.NeneshRun : null;
             float animT = 0f;
 

@@ -37,9 +37,14 @@ namespace NeneshAdventure.Editor
                 s.spritePixelsPerUnit = 28f;
                 s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
             }
-            else if (p.Contains("/WildWolf/") || p.Contains("/WildBoar/") || p.Contains("/GreatWolf/") || p.Contains("/Fauna/"))
+            else if (p.Contains("/WildWolf/") || p.Contains("/WildBoar/") || p.Contains("/GreatWolf/") || p.Contains("/FrogKing/") || p.Contains("/Fauna/"))
             {
                 s.spritePixelsPerUnit = 24f;
+                s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
+            }
+            else if (p.Contains("/SwampFrog/"))
+            {
+                s.spritePixelsPerUnit = 26f;
                 s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
             }
             else if (p.Contains("/Environment/"))

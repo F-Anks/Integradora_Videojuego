@@ -66,6 +66,13 @@ namespace NeneshAdventure.Editor
 
             var mgrGo = new GameObject("L1LevelManager");
             var lvlMgr = mgrGo.AddComponent<L1LevelManager>();
+            lvlMgr.LevelNumber = 1;
+            lvlMgr.CurrentSceneName = "L1_Bosque";
+            lvlMgr.CurrentTitleKey = "biome_1_name";
+            lvlMgr.NextSceneName = "L2_Pantano";
+            lvlMgr.NextSceneTitleKey = "biome_2_name";
+            lvlMgr.AmbientMusicTag = "forest";
+            lvlMgr.UseSwampAtmosphere = false;
             lvlMgr.DefaultSpawnPosition = new Vector3(3.5f, 1.2f, 0f);
             lvlMgr.MainForestCamBounds = new Vector4(7.5f, 204f, 3.45f, 12.5f);
 
@@ -946,7 +953,7 @@ namespace NeneshAdventure.Editor
             return sr;
         }
 
-        static void BuildGameplayUi(SpriteCatalog cat)
+        public static void BuildGameplayUi(SpriteCatalog cat)
         {
             UiStyleFactory.EnsureEventSystem();
             var canvas = UiStyleFactory.CreateCanvas("GameplayHUD_Canvas", 20);
@@ -986,11 +993,18 @@ namespace NeneshAdventure.Editor
             ui.GuardLabelText = UiStyleFactory.CreateText(topLeft.transform, "GuardLbl", "ESCUDO", 15, new Color(0.65f, 0.92f, 1f, 1f), new Vector2(168f, -18f), new Vector2(142f, 22f), TextAlignmentOptions.Left, true);
 
             if (cat != null && cat.IconStick != null)
-                AddUiIcon(topLeft.transform, "StickBadge", cat.IconStick, new Vector2(-240f, -58f), new Vector2(28f, 28f));
+                ui.GearWeaponIcon = AddUiIcon(topLeft.transform, "StickBadge", cat.IconStick, new Vector2(-240f, -58f), new Vector2(28f, 28f));
             if (cat != null && cat.IconBarrelLid != null)
-                AddUiIcon(topLeft.transform, "LidBadge", cat.IconBarrelLid, new Vector2(-208f, -58f), new Vector2(28f, 28f));
+                ui.GearShieldIcon = AddUiIcon(topLeft.transform, "LidBadge", cat.IconBarrelLid, new Vector2(-208f, -58f), new Vector2(28f, 28f));
             ui.GearText = UiStyleFactory.CreateText(topLeft.transform, "GearTxt", "Palo + Tapa de barril", 16, Palette.BrassGold, new Vector2(-46f, -58f), new Vector2(280f, 24f), TextAlignmentOptions.Left, true);
             ui.HealCountText = UiStyleFactory.CreateText(topLeft.transform, "HealHint", "[Q] Curar (x0)", 16, new Color(0.55f, 0.95f, 0.62f, 1f), new Vector2(166f, -58f), new Vector2(180f, 24f), TextAlignmentOptions.Right, true);
+
+            // Level 2 Swamp Mud Sink Warning Meter (auto-hidden unless sinking in mud)
+            var sinkPanel = UiStyleFactory.CreatePanel(canvas.transform, "SwampSinkRoot", new Vector2(360f, 44f), new Vector2(-750f, 290f), UiStyleFactory.PanelDark);
+            ui.SwampSinkRoot = sinkPanel;
+            ui.SwampSinkLabel = UiStyleFactory.CreateText(sinkPanel.transform, "SinkLbl", "¡LODO! MUÉVETE", 15, new Color(0.72f, 0.98f, 0.45f, 1f), new Vector2(-90f, 0f), new Vector2(158f, 26f), TextAlignmentOptions.Left, true);
+            ui.SwampSinkFill = UiStyleFactory.CreateBar(sinkPanel.transform, "SinkBar", new Vector2(72f, 0f), new Vector2(178f, 18f), new Color(0.10f, 0.14f, 0.08f, 1f), new Color(0.56f, 0.86f, 0.28f, 1f));
+            sinkPanel.SetActive(false);
 
             // Top-Right Resource Pill Card
             var topRight = UiStyleFactory.CreatePanel(canvas.transform, "ResourcesCard", new Vector2(560f, 138f), new Vector2(650f, 434f), UiStyleFactory.PanelDark);
@@ -1263,6 +1277,7 @@ namespace NeneshAdventure.Editor
 
             var card = UiStyleFactory.CreatePanel(dim.transform, "DefeatCard", new Vector2(780f, 460f), Vector2.zero, UiStyleFactory.PanelDark);
             var (_, hdr) = UiStyleFactory.CreateHeaderRibbon(card.transform, "DefeatRibbon", "HAS CAÍDO EN EL BOSQUE", new Vector2(0f, 152f), new Vector2(640f, 58f), 30f, Palette.UiCream);
+            ui.DefeatTitleText = hdr;
             ui.StaticBindings.Add(new LocalizedTextBinding { Target = hdr, Key = "defeat_title" });
 
             ui.DefeatDetailText = UiStyleFactory.CreateText(card.transform, "DefeatDetail", "", 25, Palette.UiCream, new Vector2(0f, 42f), new Vector2(680f, 70f));
@@ -1283,17 +1298,24 @@ namespace NeneshAdventure.Editor
             var dim = UiStyleFactory.CreateFullStretchPanel(root, "VictoryPanel", new Color(0.03f, 0.10f, 0.07f, 0.86f));
             ui.VictoryPanel = dim;
 
-            var card = UiStyleFactory.CreatePanel(dim.transform, "VictoryCard", new Vector2(860f, 500f), Vector2.zero, UiStyleFactory.PanelDark);
-            var (_, hdr) = UiStyleFactory.CreateHeaderRibbon(card.transform, "VictoryRibbon", "¡VICTORIA! EL BOSQUE ES SEGURO", new Vector2(0f, 174f), new Vector2(740f, 60f), 28f);
+            var card = UiStyleFactory.CreatePanel(dim.transform, "VictoryCard", new Vector2(880f, 560f), Vector2.zero, UiStyleFactory.PanelDark);
+            var (_, hdr) = UiStyleFactory.CreateHeaderRibbon(card.transform, "VictoryRibbon", "¡VICTORIA! EL BOSQUE ES SEGURO", new Vector2(0f, 204f), new Vector2(760f, 60f), 28f);
+            ui.VictoryTitleText = hdr;
             ui.StaticBindings.Add(new LocalizedTextBinding { Target = hdr, Key = "victory_title" });
 
-            ui.VictoryDetailText = UiStyleFactory.CreateText(card.transform, "VictoryDetail", "", 24, Palette.UiCream, new Vector2(0f, 52f), new Vector2(760f, 110f));
+            ui.VictoryDetailText = UiStyleFactory.CreateText(card.transform, "VictoryDetail", "", 23, Palette.UiCream, new Vector2(0f, 82f), new Vector2(780f, 110f));
 
-            var (bRep, lRep) = UiStyleFactory.CreateButton(card.transform, "BtnReplay", "REJUGAR NIVEL 1", new Vector2(0f, -72f), new Vector2(400f, 58f), UiStyleFactory.BtnPrimary, 23f);
+            var (bNext, lNext) = UiStyleFactory.CreateButton(card.transform, "BtnNextLevel", "CONTINUAR A NIVEL 2: EL PANTANO >>", new Vector2(0f, -26f), new Vector2(540f, 60f), UiStyleFactory.BtnPrimary, 22f);
+            UnityEventTools.AddPersistentListener(bNext.onClick, ui.OnNextLevelClicked);
+            ui.NextLevelButtonObj = bNext.gameObject;
+            ui.StaticBindings.Add(new LocalizedTextBinding { Target = lNext, Key = "victory_next_l2" });
+
+            var (bRep, lRep) = UiStyleFactory.CreateButton(card.transform, "BtnReplay", "REJUGAR NIVEL 1", new Vector2(0f, -106f), new Vector2(400f, 54f), UiStyleFactory.BtnDefault, 22f);
             UnityEventTools.AddPersistentListener(bRep.onClick, ui.OnRestartLevelClicked);
+            ui.ReplayButtonLabel = lRep;
             ui.StaticBindings.Add(new LocalizedTextBinding { Target = lRep, Key = "victory_replay" });
 
-            var (bMenu, lMenu) = UiStyleFactory.CreateButton(card.transform, "BtnVictoryMenu", "MENÚ PRINCIPAL", new Vector2(0f, -152f), new Vector2(400f, 54f), UiStyleFactory.BtnDefault, 22f);
+            var (bMenu, lMenu) = UiStyleFactory.CreateButton(card.transform, "BtnVictoryMenu", "MENÚ PRINCIPAL", new Vector2(0f, -180f), new Vector2(400f, 52f), UiStyleFactory.BtnDanger, 21f);
             UnityEventTools.AddPersistentListener(bMenu.onClick, ui.OnMainMenuClicked);
             ui.StaticBindings.Add(new LocalizedTextBinding { Target = lMenu, Key = "pause_menu" });
 

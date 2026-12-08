@@ -73,19 +73,36 @@ namespace NeneshAdventure.Core
         public Sprite[] GreatWolfHowl;
         public Sprite[] GreatWolfStagger;
 
+        [Header("Level 2 Swamp Enemies & Frog King Boss")]
+        public Sprite[] SwampFrogIdle;
+        public Sprite[] SwampFrogHop;
+        public Sprite[] SwampFrogTelegraph;
+        public Sprite[] SwampFrogTongue;
+        public Sprite[] SwampFrogStagger;
+        public Sprite[] FrogKingIdle;
+        public Sprite[] FrogKingTelegraph;
+        public Sprite[] FrogKingTongue;
+        public Sprite[] FrogKingLeap;
+        public Sprite[] FrogKingSlam;
+        public Sprite[] FrogKingSpit;
+        public Sprite[] FrogKingStagger;
+
         [Header("Fauna & Friendly NPCs")]
         public Sprite[] DeerIdle;
         public Sprite[] DeerRun;
         public Sprite[] RabbitIdle;
         public Sprite[] RabbitHop;
         public Sprite[] BirdFly;
+        public Sprite[] FishSwim;
         public Sprite[] SicseIdle;
         public Sprite[] SicseHop;
         public Sprite[] NpcBlacksmith;
         public Sprite[] NpcChef;
+        public Sprite[] NpcMerchant;
         public Sprite PortraitNenesh;
         public Sprite PortraitBlacksmith;
         public Sprite PortraitChef;
+        public Sprite PortraitMerchant;
 
         [Header("Environment & Tiles")]
         public Sprite BgForestSky;
@@ -98,11 +115,26 @@ namespace NeneshAdventure.Core
         public Sprite BgCanopyLightShafts;
         public Sprite FgSilhouetteBush;
 
+        public Sprite BgSwampSky;
+        public Sprite BgSwampMistCloud;
+        public Sprite BgSwampTreesFar;
+        public Sprite BgSwampTreesMid;
+        public Sprite BgSwampLightShafts;
+        public Sprite FgSwampReeds;
+
         public Sprite TileForestGround;
         public Sprite TileSubSoilDeep;
         public Sprite TileForestPlatform;
         public Sprite TileCaveStone;
         public Sprite TileCaveBgBrick;
+
+        public Sprite TileSwampMudGround;
+        public Sprite TileSwampSubMud;
+        public Sprite TileSwampBoardwalk;
+        public Sprite TileSwampStoneGround;
+        public Sprite TileSwampCaveRock;
+        public Sprite TileSwampCaveWall;
+        public Sprite TileLilyPadPlatform;
 
         public Sprite[] PropCampfire;
         public Sprite[] PropWallTorch;
@@ -124,6 +156,16 @@ namespace NeneshAdventure.Core
         public Sprite PropWoodenSupport;
         public Sprite PropCrystalCluster;
 
+        public Sprite PropSwampCypress;
+        public Sprite PropSwampWillow;
+        public Sprite PropCattails;
+        public Sprite PropSwampShrooms;
+        public Sprite PropSwampArch;
+        public Sprite PropSwampCliffSupport;
+        public Sprite[] PropBogBubble;
+        public Sprite PropSwampSignpost;
+        public Sprite PropSwampTotem;
+
         public Sprite PropOreCoal;
         public Sprite PropOreGold;
         public Sprite PropWoodLog;
@@ -143,6 +185,10 @@ namespace NeneshAdventure.Core
         public Sprite VfxWindClawParry;
         public Sprite VfxSoftGlow;
         public Sprite VfxRoarRing;
+        public Sprite VfxFrogTongue;
+        public Sprite VfxAcidOrb;
+        public Sprite VfxAcidOrbParry;
+        public Sprite VfxMudWave;
         public Sprite ProjArrow;
 
         [Header("Custom 9-Slice UI")]
@@ -182,6 +228,9 @@ namespace NeneshAdventure.Core
         public Sprite IconBoots;
         public Sprite IconLock;
         public Sprite IconSword;
+        public Sprite IconIronSword;
+        public Sprite IconReinforcedBuckler;
+        public Sprite IconGambeson;
         public Sprite IconAxe;
         public Sprite IconBackpack;
 

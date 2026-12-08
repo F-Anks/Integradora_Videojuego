@@ -6,11 +6,12 @@ using NeneshAdventure.UI;
 
 namespace NeneshAdventure.World
 {
-    public enum NpcKind { Blacksmith, Chef }
+    public enum NpcKind { Blacksmith, Chef, Merchant }
 
     /// <summary>
-    /// Friendly Camp NPCs (Herrero & Cocinero) placed near safe campfires:
-    /// Blacksmith gives combat/parry advice; Chef cooks 1 RawMeat + 1 Coal -> 1 CookedMeat on [E] or gives recipe tip.
+    /// Friendly Camp & Safe Village NPCs (Herrero, Cocinero, Mercader):
+    /// Blacksmith gives combat tips OR forges upgrades when EnableVillageForge is true;
+    /// Chef roasts 1 RawMeat + 1 Coal -> 1 CookedMeat; Merchant sells Potions for 20 Gold.
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     [RequireComponent(typeof(SpriteRenderer))]
@@ -18,12 +19,18 @@ namespace NeneshAdventure.World
     public class CampNpc2D : MonoBehaviour, IInteractable2D
     {
         public NpcKind Kind = NpcKind.Blacksmith;
+        public bool EnableVillageForge;
 
         SpriteFrameAnimator2D _anim;
         Transform _player;
         int _tipIdx;
 
-        public string PromptKey => Kind == NpcKind.Chef ? "prompt_npc_chef" : "prompt_npc_smith";
+        public string PromptKey => Kind switch
+        {
+            NpcKind.Chef => "prompt_npc_chef",
+            NpcKind.Merchant => "prompt_npc_merchant",
+            _ => EnableVillageForge ? "prompt_npc_smith_forge" : "prompt_npc_smith"
+        };
         public bool CanInteract => true;
         public Transform Transform => transform;
 
@@ -36,7 +43,12 @@ namespace NeneshAdventure.World
             var cat = SpriteCatalog.Load();
             if (cat != null)
             {
-                var frames = Kind == NpcKind.Chef ? cat.NpcChef : cat.NpcBlacksmith;
+                Sprite[] frames = Kind switch
+                {
+                    NpcKind.Chef => cat.NpcChef,
+                    NpcKind.Merchant => cat.NpcMerchant,
+                    _ => cat.NpcBlacksmith
+                };
                 _anim.RegisterClip("Idle", frames, 5f, true);
                 _anim.Play("Idle", true);
             }
@@ -70,6 +82,36 @@ namespace NeneshAdventure.World
                 {
                     GameAudioManager.Instance.PlaySfx(SfxKind.UiClick);
                     ui?.ShowNpcDialogue(Kind, "npc_chef_tip", transform);
+                }
+            }
+            else if (Kind == NpcKind.Merchant)
+            {
+                if (GameSessionState.Instance.TryBuyPotion())
+                {
+                    GameAudioManager.Instance.PlaySfx(SfxKind.CoinBuy);
+                    WorldVfxPool2D.Instance?.EmitBurst(transform.position + Vector3.up * 1.1f, Palette.BrassGold, 12, 3.2f, 0.14f);
+                    FloatingText2D.Spawn(transform.position + Vector3.up * 2.1f, LocalizationTable.Get("buy_done_short"), Palette.BrassGold, 5.4f);
+                    ui?.ShowNpcDialogue(Kind, "npc_merchant_bought", transform);
+                }
+                else
+                {
+                    GameAudioManager.Instance.PlaySfx(SfxKind.UiClick);
+                    ui?.ShowNpcDialogue(Kind, "npc_merchant_tip", transform);
+                }
+            }
+            else if (EnableVillageForge)
+            {
+                if (GameSessionState.Instance.TryForgeNextUpgrade(out string dlgKey, out string shortKey))
+                {
+                    GameAudioManager.Instance.PlaySfx(SfxKind.ForgeUpgrade);
+                    WorldVfxPool2D.Instance?.EmitBurst(transform.position + Vector3.up * 1.15f, Palette.ComicYellow, 16, 4.4f, 0.16f);
+                    FloatingText2D.Spawn(transform.position + Vector3.up * 2.2f, LocalizationTable.Get(shortKey), Palette.ComicYellow, 5.8f);
+                    ui?.ShowNpcDialogue(Kind, dlgKey, transform);
+                }
+                else
+                {
+                    GameAudioManager.Instance.PlaySfx(SfxKind.UiClick);
+                    ui?.ShowNpcDialogue(Kind, dlgKey, transform);
                 }
             }
             else

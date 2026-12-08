@@ -16,8 +16,12 @@ namespace NeneshAdventure.World
         public Vector3 DestinationPosition;
         public bool EntersCave = true;
         public Vector4 DestinationCamBounds = new Vector4(242f, 276f, 3.55f, 8.2f);
+        public string ReturnMusicTag = "forest";
+        public string CaveBannerKey = "banner_cave";
+        public string ReturnBannerKey = "banner_level1";
+        public bool ReturnToSwampAtmosphere;
 
-        public string PromptKey => EntersCave ? "prompt_cave_enter" : "prompt_cave_exit";
+        public string PromptKey => EntersCave ? "prompt_cave_enter" : (ReturnToSwampAtmosphere ? "prompt_swamp_cave_exit" : "prompt_cave_exit");
         public bool CanInteract => true;
         public Transform Transform => transform;
 
@@ -32,6 +36,7 @@ namespace NeneshAdventure.World
         {
             var ctrl = player.GetComponent<NeneshController2D>();
             if (ctrl != null) ctrl.TeleportTo(DestinationPosition);
+            player.GetComponent<SwampSinkStatus2D>()?.ResetSinkState();
 
             var cam = FindAnyObjectByType<CameraFollow2D>();
             if (cam != null)
@@ -41,11 +46,15 @@ namespace NeneshAdventure.World
                 cam.SnapToTarget();
             }
 
-            WorldVfxPool2D.Instance?.SetCaveAtmosphere(EntersCave);
-            GameAudioManager.Instance.PlayMusic(EntersCave ? "cave" : "forest");
+            if (EntersCave)
+                WorldVfxPool2D.Instance?.SetBiomeAtmosphere(BiomeVfxMode.Cave);
+            else
+                WorldVfxPool2D.Instance?.SetBiomeAtmosphere(ReturnToSwampAtmosphere ? BiomeVfxMode.Swamp : BiomeVfxMode.Forest);
+
+            GameAudioManager.Instance.PlayMusic(EntersCave ? "cave" : ReturnMusicTag);
 
             var ui = FindAnyObjectByType<GameplayUIManager>();
-            ui?.ShowZoneBanner(LocalizationTable.Get(EntersCave ? "banner_cave" : "banner_level1"));
+            ui?.ShowZoneBanner(LocalizationTable.Get(EntersCave ? CaveBannerKey : ReturnBannerKey));
 
             GameAudioManager.Instance.PlaySfx(SfxKind.UiClick);
         }

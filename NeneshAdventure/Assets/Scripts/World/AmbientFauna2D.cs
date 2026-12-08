@@ -4,7 +4,7 @@ using NeneshAdventure.Core;
 
 namespace NeneshAdventure.World
 {
-    public enum FaunaKind { Deer, Rabbit, Bird }
+    public enum FaunaKind { Deer, Rabbit, Bird, Fish }
 
     /// <summary>
     /// Ambient 8-bit Forest Fauna (Deer, Rabbit, Birds). Deer trot and Rabbits hop excitedly when Nenesh approaches.
@@ -38,6 +38,11 @@ namespace NeneshAdventure.World
                     _anim.RegisterClip("Idle", cat.RabbitIdle, 4.5f, true);
                     _anim.RegisterClip("Move", cat.RabbitHop, 9f, true);
                 }
+                else if (Kind == FaunaKind.Fish)
+                {
+                    _anim.RegisterClip("Idle", cat.FishSwim, 7f, true);
+                    _anim.RegisterClip("Move", cat.FishSwim, 9f, true);
+                }
                 else
                 {
                     _anim.RegisterClip("Idle", cat.BirdFly, 8f, true);
@@ -56,7 +61,7 @@ namespace NeneshAdventure.World
                 if (pGo != null) _player = pGo.transform;
             }
 
-            bool startled = Kind != FaunaKind.Bird && _player != null && Vector2.Distance(transform.position, _player.position) < 4.8f;
+            bool startled = Kind != FaunaKind.Bird && Kind != FaunaKind.Fish && _player != null && Vector2.Distance(transform.position, _player.position) < 4.8f;
             float speedMul = startled ? 2.4f : 1.0f;
             float hopY = 0f;
 
@@ -75,10 +80,10 @@ namespace NeneshAdventure.World
             _phase += Time.deltaTime * Speed * speedMul;
             float prevX = transform.position.x;
 
-            if (Kind == FaunaKind.Bird)
+            if (Kind == FaunaKind.Bird || Kind == FaunaKind.Fish)
             {
                 float dx = Mathf.Sin(_phase * 0.6f) * PatrolDistance;
-                float dy = Mathf.Sin(_phase * 2.2f) * 0.45f;
+                float dy = Mathf.Sin(_phase * 2.2f) * (Kind == FaunaKind.Fish ? 0.16f : 0.45f);
                 transform.position = new Vector3(_origin.x + dx, _origin.y + dy, _origin.z);
             }
             else

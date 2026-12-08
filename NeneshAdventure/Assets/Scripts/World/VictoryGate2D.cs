@@ -10,7 +10,8 @@ namespace NeneshAdventure.World
     [RequireComponent(typeof(Collider2D))]
     public class VictoryGate2D : MonoBehaviour, IInteractable2D
     {
-        public string PromptKey => "prompt_victory";
+        public string CustomPromptKey = "prompt_victory";
+        public string PromptKey => string.IsNullOrEmpty(CustomPromptKey) ? "prompt_victory" : CustomPromptKey;
         public bool CanInteract => true;
         public Transform Transform => transform;
 

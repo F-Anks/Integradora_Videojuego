@@ -163,6 +163,13 @@ namespace NeneshAdventure.UI
             LoadingScreenOverlay.Instance.LoadSceneWithScreen("L1_Bosque", "biome_1_name");
         }
 
+        public void PlayLevel2()
+        {
+            ClickSfx();
+            GameSessionState.Instance.ResetForLevel2Direct();
+            LoadingScreenOverlay.Instance.LoadSceneWithScreen("L2_Pantano", "biome_2_name");
+        }
+
         public void WatchIntroC1()
         {
             ClickSfx();

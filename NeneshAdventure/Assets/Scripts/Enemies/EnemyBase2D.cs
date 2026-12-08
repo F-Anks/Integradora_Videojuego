@@ -110,7 +110,7 @@ namespace NeneshAdventure.Enemies
         void HandleHpChanged(int cur, int max)
         {
             if (_hpBarRoot == null || _hpBarFill == null) return;
-            bool show = cur > 0 && cur < max && !(this is GreatWolfBoss2D);
+            bool show = cur > 0 && cur < max && !(this is BossBase2D);
             _hpBarRoot.gameObject.SetActive(show);
             if (show)
             {

@@ -75,18 +75,35 @@ namespace NeneshAdventure.Editor
             cat.GreatWolfHowl = LoadSeq("GreatWolf/GreatWolf_Howl", 4);
             cat.GreatWolfStagger = LoadSeq("GreatWolf/GreatWolf_Stagger", 2);
 
+            cat.SwampFrogIdle = LoadSeq("SwampFrog/SwampFrog_Idle", 4);
+            cat.SwampFrogHop = LoadSeq("SwampFrog/SwampFrog_Hop", 4);
+            cat.SwampFrogTelegraph = LoadSeq("SwampFrog/SwampFrog_Telegraph", 2);
+            cat.SwampFrogTongue = LoadSeq("SwampFrog/SwampFrog_Tongue", 3);
+            cat.SwampFrogStagger = LoadSeq("SwampFrog/SwampFrog_Stagger", 2);
+
+            cat.FrogKingIdle = LoadSeq("FrogKing/FrogKing_Idle", 4);
+            cat.FrogKingTelegraph = LoadSeq("FrogKing/FrogKing_Telegraph", 3);
+            cat.FrogKingTongue = LoadSeq("FrogKing/FrogKing_Tongue", 3);
+            cat.FrogKingLeap = LoadSeq("FrogKing/FrogKing_Leap", 3);
+            cat.FrogKingSlam = LoadSeq("FrogKing/FrogKing_Slam", 2);
+            cat.FrogKingSpit = LoadSeq("FrogKing/FrogKing_Spit", 3);
+            cat.FrogKingStagger = LoadSeq("FrogKing/FrogKing_Stagger", 2);
+
             cat.DeerIdle = LoadSeq("Fauna/Deer_Idle", 4);
             cat.DeerRun = LoadSeq("Fauna/Deer_Run", 4);
             cat.RabbitIdle = LoadSeq("Fauna/Rabbit_Idle", 3);
             cat.RabbitHop = LoadSeq("Fauna/Rabbit_Hop", 3);
             cat.BirdFly = LoadSeq("Fauna/Bird_Fly", 4);
+            cat.FishSwim = LoadSeq("Fauna/Fish_Swim", 4);
             cat.SicseIdle = LoadSeq("Fauna/Sicse_Idle", 4);
             cat.SicseHop = LoadSeq("Fauna/Sicse_Hop", 2);
             cat.NpcBlacksmith = LoadSeq("NPCs/Npc_Blacksmith", 4);
             cat.NpcChef = LoadSeq("NPCs/Npc_Chef", 4);
+            cat.NpcMerchant = LoadSeq("NPCs/Npc_Merchant", 4);
             cat.PortraitNenesh = LoadOne("Nenesh/Portrait_Nenesh");
             cat.PortraitBlacksmith = LoadOne("NPCs/Portrait_Blacksmith");
             cat.PortraitChef = LoadOne("NPCs/Portrait_Chef");
+            cat.PortraitMerchant = LoadOne("NPCs/Portrait_Merchant");
 
             cat.BgForestSky = LoadOne("Environment/Bg_ForestSky8Bit");
             cat.BgCloudDriftA = LoadOne("Environment/Bg_CloudDriftA");
@@ -98,11 +115,26 @@ namespace NeneshAdventure.Editor
             cat.BgCanopyLightShafts = LoadOne("Environment/Bg_CanopyLightShafts");
             cat.FgSilhouetteBush = LoadOne("Environment/Fg_SilhouetteBush");
 
+            cat.BgSwampSky = LoadOne("Environment/Bg_SwampSky");
+            cat.BgSwampMistCloud = LoadOne("Environment/Bg_SwampMistCloud");
+            cat.BgSwampTreesFar = LoadOne("Environment/Bg_SwampTreesFar");
+            cat.BgSwampTreesMid = LoadOne("Environment/Bg_SwampTreesMid");
+            cat.BgSwampLightShafts = LoadOne("Environment/Bg_SwampLightShafts");
+            cat.FgSwampReeds = LoadOne("Environment/Fg_SwampReeds");
+
             cat.TileForestGround = LoadOne("Environment/Tile_ForestGround");
             cat.TileSubSoilDeep = LoadOne("Environment/Tile_SubSoilDeep");
             cat.TileForestPlatform = LoadOne("Environment/Tile_ForestPlatform");
             cat.TileCaveStone = LoadOne("Environment/Tile_CaveStone");
             cat.TileCaveBgBrick = LoadOne("Environment/Tile_CaveBgBrick");
+
+            cat.TileSwampMudGround = LoadOne("Environment/Tile_SwampMudGround");
+            cat.TileSwampSubMud = LoadOne("Environment/Tile_SwampSubMud");
+            cat.TileSwampBoardwalk = LoadOne("Environment/Tile_SwampBoardwalk");
+            cat.TileSwampStoneGround = LoadOne("Environment/Tile_SwampStoneGround");
+            cat.TileSwampCaveRock = LoadOne("Environment/Tile_SwampCaveRock");
+            cat.TileSwampCaveWall = LoadOne("Environment/Tile_SwampCaveWall");
+            cat.TileLilyPadPlatform = LoadOne("Environment/Tile_LilyPadPlatform");
 
             cat.PropCampfire = LoadSeq("Environment/Prop_Campfire", 4);
             cat.PropWallTorch = LoadSeq("Environment/Prop_WallTorch", 4);
@@ -124,6 +156,16 @@ namespace NeneshAdventure.Editor
             cat.PropWoodenSupport = LoadOne("Environment/Prop_WoodenSupport");
             cat.PropCrystalCluster = LoadOne("Environment/Prop_CrystalCluster");
 
+            cat.PropSwampCypress = LoadOne("Environment/Prop_SwampCypress");
+            cat.PropSwampWillow = LoadOne("Environment/Prop_SwampWillow");
+            cat.PropCattails = LoadOne("Environment/Prop_Cattails");
+            cat.PropSwampShrooms = LoadOne("Environment/Prop_SwampShrooms");
+            cat.PropSwampArch = LoadOne("Environment/Prop_SwampArch");
+            cat.PropSwampCliffSupport = LoadOne("Environment/Prop_SwampCliffSupport");
+            cat.PropBogBubble = LoadSeq("Environment/Prop_BogBubble", 3);
+            cat.PropSwampSignpost = LoadOne("Environment/Prop_SwampSignpost");
+            cat.PropSwampTotem = LoadOne("Environment/Prop_SwampTotem");
+
             cat.PropOreCoal = LoadOne("Environment/Prop_OreCoal");
             cat.PropOreGold = LoadOne("Environment/Prop_OreGold");
             cat.PropWoodLog = LoadOne("Environment/Prop_WoodLog");
@@ -142,6 +184,10 @@ namespace NeneshAdventure.Editor
             cat.VfxWindClawParry = LoadOne("VFX/VFX_WindClaw_Parry");
             cat.VfxSoftGlow = LoadOne("VFX/VFX_SoftGlow");
             cat.VfxRoarRing = LoadOne("VFX/VFX_RoarRing");
+            cat.VfxFrogTongue = LoadOne("VFX/VFX_FrogTongue");
+            cat.VfxAcidOrb = LoadOne("VFX/VFX_AcidOrb");
+            cat.VfxAcidOrbParry = LoadOne("VFX/VFX_AcidOrb_Parry");
+            cat.VfxMudWave = LoadOne("VFX/VFX_MudWave");
             cat.ProjArrow = LoadOne("VFX/Proj_Arrow");
 
             cat.UiPanelFrame = LoadOne("UI/UI_PanelFrame");
@@ -179,6 +225,9 @@ namespace NeneshAdventure.Editor
             cat.IconBoots = LoadOne("Icons/Icon_Boots");
             cat.IconLock = LoadOne("Icons/Icon_Lock");
             cat.IconSword = LoadOne("Icons/Icon_Sword");
+            cat.IconIronSword = LoadOne("Icons/Icon_IronSword");
+            cat.IconReinforcedBuckler = LoadOne("Icons/Icon_ReinforcedBuckler");
+            cat.IconGambeson = LoadOne("Icons/Icon_Gambeson");
             cat.IconAxe = LoadOne("Icons/Icon_Axe");
             cat.IconBackpack = LoadOne("Icons/Icon_Backpack");
 

@@ -5,10 +5,12 @@ using NeneshAdventure.Core;
 
 namespace NeneshAdventure.World
 {
+    public enum BiomeVfxMode { Forest, Cave, Swamp }
+
     /// <summary>
     /// Pooled 2D VFX and ambient biome particle system (URP Forward+ safe: never uses SortingGroup,
     /// explicitly sets ParticleSystemRenderer.sortingOrder and Sprites/Default material).
-    /// Handles fireflies, falling leaves, cave embers, footsteps, dash afterimages, sparks, heal aura, and boss roar rings.
+    /// Handles fireflies, falling leaves, cave embers, swamp spores/mist, footsteps, dash afterimages, sparks, heal aura, and boss roar rings.
     /// </summary>
     public class WorldVfxPool2D : MonoBehaviour
     {
@@ -38,6 +40,8 @@ namespace NeneshAdventure.World
         ParticleSystem _firefliesPs;
         ParticleSystem _leavesPs;
         ParticleSystem _caveMotesPs;
+        ParticleSystem _swampSporesPs;
+        ParticleSystem _swampMistPs;
         ParticleSystem _burstPs;
         Material _spriteMat;
         Texture2D _dotTex;
@@ -74,6 +78,10 @@ namespace NeneshAdventure.World
             _leavesPs = CreateAmbientPs("Amb_FallingLeaves", new Color(0.42f, 0.78f, 0.34f, 0.75f), 0.16f, 10, -0.75f, true);
             _caveMotesPs = CreateAmbientPs("Amb_CaveMotes", new Color(0.45f, 0.85f, 1.0f, 0.65f), 0.12f, 14, 0.25f, false);
             _caveMotesPs.gameObject.SetActive(false);
+            _swampSporesPs = CreateAmbientPs("Amb_SwampSpores", new Color(0.55f, 1.0f, 0.72f, 0.74f), 0.15f, 16, 0.42f, false);
+            _swampSporesPs.gameObject.SetActive(false);
+            _swampMistPs = CreateAmbientPs("Amb_SwampMist", new Color(0.52f, 0.80f, 0.66f, 0.40f), 0.28f, 10, 0.10f, false);
+            _swampMistPs.gameObject.SetActive(false);
 
             _burstPs = CreateBurstPs("Pool_BurstParticles");
 
@@ -166,9 +174,16 @@ namespace NeneshAdventure.World
 
         public void SetCaveAtmosphere(bool inCave)
         {
-            if (_firefliesPs != null) _firefliesPs.gameObject.SetActive(!inCave);
-            if (_leavesPs != null) _leavesPs.gameObject.SetActive(!inCave);
-            if (_caveMotesPs != null) _caveMotesPs.gameObject.SetActive(inCave);
+            SetBiomeAtmosphere(inCave ? BiomeVfxMode.Cave : BiomeVfxMode.Forest);
+        }
+
+        public void SetBiomeAtmosphere(BiomeVfxMode mode)
+        {
+            if (_firefliesPs != null) _firefliesPs.gameObject.SetActive(mode == BiomeVfxMode.Forest);
+            if (_leavesPs != null) _leavesPs.gameObject.SetActive(mode == BiomeVfxMode.Forest);
+            if (_caveMotesPs != null) _caveMotesPs.gameObject.SetActive(mode == BiomeVfxMode.Cave);
+            if (_swampSporesPs != null) _swampSporesPs.gameObject.SetActive(mode == BiomeVfxMode.Swamp);
+            if (_swampMistPs != null) _swampMistPs.gameObject.SetActive(mode == BiomeVfxMode.Swamp);
         }
 
         public void EmitBurst(Vector3 pos, Color color, int count = 10, float speed = 3.5f, float size = 0.16f)
@@ -265,6 +280,8 @@ namespace NeneshAdventure.World
                 if (_firefliesPs != null) _firefliesPs.transform.position = ambPos;
                 if (_leavesPs != null) _leavesPs.transform.position = ambPos + Vector3.up * 2.5f;
                 if (_caveMotesPs != null) _caveMotesPs.transform.position = ambPos;
+                if (_swampSporesPs != null) _swampSporesPs.transform.position = ambPos;
+                if (_swampMistPs != null) _swampMistPs.transform.position = ambPos + Vector3.down * 1.4f;
             }
 
             for (int i = _activeSprites.Count - 1; i >= 0; i--)

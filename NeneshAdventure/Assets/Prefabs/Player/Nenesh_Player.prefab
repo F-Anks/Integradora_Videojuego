@@ -233,6 +233,7 @@ MonoBehaviour:
     m_Bits: 4294967295
   GroundCheckOffset: {x: 0, y: -0.04}
   GroundCheckSize: {x: 0.85, y: 0.22}
+  ExternalSpeedMultiplier: 1
 --- !u!114 &4771934169855940603
 MonoBehaviour:
   m_ObjectHideFlags: 0

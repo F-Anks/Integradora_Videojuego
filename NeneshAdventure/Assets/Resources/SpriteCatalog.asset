@@ -198,6 +198,53 @@ MonoBehaviour:
   GreatWolfStagger:
   - {fileID: 21300000, guid: 04378802b21afaf43953bde1807a361b, type: 3}
   - {fileID: 21300000, guid: 2284f298317d7c442b4fc2b9251d8f81, type: 3}
+  SwampFrogIdle:
+  - {fileID: 21300000, guid: 4904f8ca5d26ca747b9daf2412a1c9d5, type: 3}
+  - {fileID: 21300000, guid: fdad951c418c02f44a541f9a944cb5c6, type: 3}
+  - {fileID: 21300000, guid: 35caf1634c22fdb4fa35c12340c8fe63, type: 3}
+  - {fileID: 21300000, guid: 8cc40c36319740d4786c7e19784c94e3, type: 3}
+  SwampFrogHop:
+  - {fileID: 21300000, guid: 661471f164b1c1e4ea44f0ff987995e1, type: 3}
+  - {fileID: 21300000, guid: 7b0b65fe44af0b845ad08c8add7aff17, type: 3}
+  - {fileID: 21300000, guid: 432f1f7c4d6f4554a879d60e03621ac9, type: 3}
+  - {fileID: 21300000, guid: c401379ab1ee98b4392330669ed79317, type: 3}
+  SwampFrogTelegraph:
+  - {fileID: 21300000, guid: 303e337363800d1449f79c113a7bb759, type: 3}
+  - {fileID: 21300000, guid: fc53bc39416500d4f874c30efd3a0985, type: 3}
+  SwampFrogTongue:
+  - {fileID: 21300000, guid: a67bd8363f9b87c4d9bd1ca089862af1, type: 3}
+  - {fileID: 21300000, guid: 7bc0592bcda892d47943130c8ce03857, type: 3}
+  - {fileID: 21300000, guid: d5601c372817f484ab265ecbd77374ec, type: 3}
+  SwampFrogStagger:
+  - {fileID: 21300000, guid: f73f0f251d3696342a57c4f45ecb86c3, type: 3}
+  - {fileID: 21300000, guid: 244924076bd6ac440bef9d824b9fe53c, type: 3}
+  FrogKingIdle:
+  - {fileID: 21300000, guid: 7981868119b289d41a503e07fb6ceb80, type: 3}
+  - {fileID: 21300000, guid: 9f65165cd3e1e8b4bb5982f36d65d637, type: 3}
+  - {fileID: 21300000, guid: 116bfe47f27d4124da691802229c2186, type: 3}
+  - {fileID: 21300000, guid: c77d90805e02c1d46b5cd6e051f1fe2e, type: 3}
+  FrogKingTelegraph:
+  - {fileID: 21300000, guid: afc4b630777190646ad12958be44e1b9, type: 3}
+  - {fileID: 21300000, guid: e414f0a730101104db6d1280959e6965, type: 3}
+  - {fileID: 21300000, guid: 328e8890633b0254db028dc1868ce9eb, type: 3}
+  FrogKingTongue:
+  - {fileID: 21300000, guid: 180f2d1f1e658f84783186881d5c7e87, type: 3}
+  - {fileID: 21300000, guid: efc514a52fec57041bbfd4d73c7fba4a, type: 3}
+  - {fileID: 21300000, guid: d679a83741b2c8f4f85985c2f5ae021f, type: 3}
+  FrogKingLeap:
+  - {fileID: 21300000, guid: 8a1dc2eb72d56ca4cab0563c4f825c6f, type: 3}
+  - {fileID: 21300000, guid: 685b70825e5a8294b85c1e18e167e083, type: 3}
+  - {fileID: 21300000, guid: 123e9201d57f2e54b810e10fbb1da1dc, type: 3}
+  FrogKingSlam:
+  - {fileID: 21300000, guid: c52e46d4f0b2211469a4abb09e3f2975, type: 3}
+  - {fileID: 21300000, guid: baa5d7f4e93f5674b9ff365db69aa9fa, type: 3}
+  FrogKingSpit:
+  - {fileID: 21300000, guid: 7dc3c1af4c663fd4d889acb835171838, type: 3}
+  - {fileID: 21300000, guid: c4d58626195dfde4290fb1271e7080a5, type: 3}
+  - {fileID: 21300000, guid: cd4ef05c828b215419c0069130fd144e, type: 3}
+  FrogKingStagger:
+  - {fileID: 21300000, guid: 3ca48b2daa2d2f04d9070756af0ad064, type: 3}
+  - {fileID: 21300000, guid: f0344b4cfcc7c084785e61db41afd016, type: 3}
   DeerIdle:
   - {fileID: 21300000, guid: 46f6ca01182b86b45b30ab23ced441f1, type: 3}
   - {fileID: 21300000, guid: a299b107130c2eb43854c459c660ee4e, type: 3}
@@ -221,6 +268,11 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 753d1d2d9bab94e4e845d9270e568a1f, type: 3}
   - {fileID: 21300000, guid: 80ef88a922f0483419a9de3e0562635f, type: 3}
   - {fileID: 21300000, guid: 46ad0f49518d49144bb5f13e8acf2288, type: 3}
+  FishSwim:
+  - {fileID: 21300000, guid: 2a176d5f6b8f386498a367811fb30d8a, type: 3}
+  - {fileID: 21300000, guid: a5420e57178765d4ba1558a9efff857d, type: 3}
+  - {fileID: 21300000, guid: 7186d41ab9ba3dd4dbde6ada8d8b2e4f, type: 3}
+  - {fileID: 21300000, guid: 795f436fae85e664793acbaccc90f379, type: 3}
   SicseIdle:
   - {fileID: 21300000, guid: 214b6a1f598bb784f98fb399e1b4bca3, type: 3}
   - {fileID: 21300000, guid: 65a9d933b2ce09443b6ee69546888121, type: 3}
@@ -239,9 +291,15 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 5891735c8ee544c45bf4c0329dc3bb0d, type: 3}
   - {fileID: 21300000, guid: d3106c1ffa3c7ab488bbd59565d567ca, type: 3}
   - {fileID: 21300000, guid: ff13f8459aa613c4093dc51a30aee0d1, type: 3}
+  NpcMerchant:
+  - {fileID: 21300000, guid: 516656a68ec88d946bfa7205bf939d81, type: 3}
+  - {fileID: 21300000, guid: 458f5d05d214aa54298c5cf780336034, type: 3}
+  - {fileID: 21300000, guid: e72c74bfab3bf564bb429c3384903d44, type: 3}
+  - {fileID: 21300000, guid: 23b77e7230a01954badf5d607770f4d3, type: 3}
   PortraitNenesh: {fileID: 21300000, guid: 3ee40cf174257d74794dcce6212b6cfe, type: 3}
   PortraitBlacksmith: {fileID: 21300000, guid: 3ed7fc7b872618f4096a98d8d0f918d1, type: 3}
   PortraitChef: {fileID: 21300000, guid: 8158e9e759d98f94c8b5268a699b6dc4, type: 3}
+  PortraitMerchant: {fileID: 21300000, guid: f0cccc46da3ab444dbb863fe3dec31fe, type: 3}
   BgForestSky: {fileID: 21300000, guid: 7d79e7489f92a0f499bbef3e4744d663, type: 3}
   BgCloudDriftA: {fileID: 21300000, guid: 2a9b02c705123984bb6ccc58fdbd3155, type: 3}
   BgCloudDriftB: {fileID: 21300000, guid: 1e9cdec926488f543a356d14dadb957e, type: 3}
@@ -251,11 +309,24 @@ MonoBehaviour:
   BgCastleSilhouette: {fileID: 21300000, guid: 77e6a8deb8ba46e48b9dc60dcc9bda46, type: 3}
   BgCanopyLightShafts: {fileID: 21300000, guid: c560f61247eb8d348a0a04f309a94172, type: 3}
   FgSilhouetteBush: {fileID: 21300000, guid: ccdc543c49477174f871af7d602b1ea3, type: 3}
+  BgSwampSky: {fileID: 21300000, guid: 341704c3b4213794da2018d1c757bfb3, type: 3}
+  BgSwampMistCloud: {fileID: 21300000, guid: 5195206b365fcf34eb61baee4ff84355, type: 3}
+  BgSwampTreesFar: {fileID: 21300000, guid: dfca241d97f7fe4428e71dfc9655399f, type: 3}
+  BgSwampTreesMid: {fileID: 21300000, guid: 22bcd974fcf65844083e817390fd5b3b, type: 3}
+  BgSwampLightShafts: {fileID: 21300000, guid: ddd7f7bbb8bcc08409518bb44507ef2c, type: 3}
+  FgSwampReeds: {fileID: 21300000, guid: 4bbd51949fc698d4a8827a113a8ef4ee, type: 3}
   TileForestGround: {fileID: 21300000, guid: 660986b0137615f4baf17d6e995a1ee4, type: 3}
   TileSubSoilDeep: {fileID: 21300000, guid: 2f127f54fc3c2a6479eed9a4e7caf7b3, type: 3}
   TileForestPlatform: {fileID: 21300000, guid: 6244cd7fbaaff00478d1b8dab3c5ab5c, type: 3}
   TileCaveStone: {fileID: 21300000, guid: 3bb3d8f617ff52b46b33a48935ffb88c, type: 3}
   TileCaveBgBrick: {fileID: 21300000, guid: 6129665805bb70c44b2d7deb35f967fe, type: 3}
+  TileSwampMudGround: {fileID: 21300000, guid: 8f7bde328c7ca4744b5100cd23b14134, type: 3}
+  TileSwampSubMud: {fileID: 21300000, guid: fb92a143684c6ae4ebdca9a60f502414, type: 3}
+  TileSwampBoardwalk: {fileID: 21300000, guid: b4330bfc17b942a46849ff787f18ed2f, type: 3}
+  TileSwampStoneGround: {fileID: 21300000, guid: d346047d65af2be43aaad7ebf985ec6c, type: 3}
+  TileSwampCaveRock: {fileID: 21300000, guid: 2816977918a561d459a101c6772558ff, type: 3}
+  TileSwampCaveWall: {fileID: 21300000, guid: dbd69188f20a89d4e9833b921ff1bc97, type: 3}
+  TileLilyPadPlatform: {fileID: 21300000, guid: 8c14c535c590ca34ab5ef8e9d793164d, type: 3}
   PropCampfire:
   - {fileID: 21300000, guid: 29dc8505460b6834d88395900c05b8b2, type: 3}
   - {fileID: 21300000, guid: e6d9a7b9403e27040b7d42369b761493, type: 3}
@@ -289,6 +360,18 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 7b8c7979d1536d343bf989eb40fc6641, type: 3}
   PropWoodenSupport: {fileID: 21300000, guid: f5e956a347ba7f648be808395994d20f, type: 3}
   PropCrystalCluster: {fileID: 21300000, guid: bf8b1d9189f0bd042b3f2cc9bff5c8ce, type: 3}
+  PropSwampCypress: {fileID: 21300000, guid: 2727aafd7627ddb4bbffda76ab355928, type: 3}
+  PropSwampWillow: {fileID: 21300000, guid: 9f17263e2b9b4e14cafbcd8ccfa3867a, type: 3}
+  PropCattails: {fileID: 21300000, guid: 83f59c2176e7641459e996e5573f4764, type: 3}
+  PropSwampShrooms: {fileID: 21300000, guid: fadf084fc53cd6243bd7ecc3d882740c, type: 3}
+  PropSwampArch: {fileID: 21300000, guid: f76179267795b6346816e57b1d90346a, type: 3}
+  PropSwampCliffSupport: {fileID: 21300000, guid: 4cf8ffafc464b704196bd44e7eb04743, type: 3}
+  PropBogBubble:
+  - {fileID: 21300000, guid: 51cb2e002a3187b41be88e3969a31916, type: 3}
+  - {fileID: 21300000, guid: 5bd597b0d70177341b5b324407adae1c, type: 3}
+  - {fileID: 21300000, guid: dc8a009931ed9db4a88e09868deccb92, type: 3}
+  PropSwampSignpost: {fileID: 21300000, guid: da7586140975d884d80bab45df3320be, type: 3}
+  PropSwampTotem: {fileID: 21300000, guid: 298b6a95cbda38b4bac0a502bb93b6f1, type: 3}
   PropOreCoal: {fileID: 21300000, guid: 159e26486a8d41749a8bf5285aeadbf1, type: 3}
   PropOreGold: {fileID: 21300000, guid: 00ec9c9eed872334fb6ddc41d2c708ce, type: 3}
   PropWoodLog: {fileID: 21300000, guid: c6d60cf647438154990b8095a205b40b, type: 3}
@@ -319,6 +402,10 @@ MonoBehaviour:
   VfxWindClawParry: {fileID: 21300000, guid: a1886d04039042c4c80203f0cdb8ea11, type: 3}
   VfxSoftGlow: {fileID: 21300000, guid: 1e4e4e6fe54436e44a48d2fd74a83e1c, type: 3}
   VfxRoarRing: {fileID: 21300000, guid: b6e449f8986daa14db62b34ccc30c430, type: 3}
+  VfxFrogTongue: {fileID: 21300000, guid: d0902e41e8f459846a14a50b4fe972f7, type: 3}
+  VfxAcidOrb: {fileID: 21300000, guid: 708eb7b15b5fdc8408adc4d415e8c8a2, type: 3}
+  VfxAcidOrbParry: {fileID: 21300000, guid: c53c1aeac6d66cb489b8aba78b87f342, type: 3}
+  VfxMudWave: {fileID: 21300000, guid: da25ac63e6f455c4581dd0f064c7e57b, type: 3}
   ProjArrow: {fileID: 21300000, guid: 66a2fdaadd490a146a4fe7407c5972f9, type: 3}
   UiPanelFrame: {fileID: 21300000, guid: 00d3770b92e1fa04ab489a90a7ba2623, type: 3}
   UiCardFrame: {fileID: 21300000, guid: dc247bc99b2f29a4ea71da5fc97c5463, type: 3}
@@ -354,6 +441,9 @@ MonoBehaviour:
   IconBoots: {fileID: 21300000, guid: 7075ea8b2ca84ef42b276e4e4bdd232f, type: 3}
   IconLock: {fileID: 21300000, guid: 7c4c414f6b1d50348b6661fe9a3fb642, type: 3}
   IconSword: {fileID: 21300000, guid: 99f239148cae9ac429f5b07ef0c93fdf, type: 3}
+  IconIronSword: {fileID: 21300000, guid: 72c9ea3de42ceb34a8f83350340474dc, type: 3}
+  IconReinforcedBuckler: {fileID: 21300000, guid: 62b08a10eb8c09645a910846513d9a4c, type: 3}
+  IconGambeson: {fileID: 21300000, guid: 570a6d52d5b35344fb756e5800962d4b, type: 3}
   IconAxe: {fileID: 21300000, guid: cf646f1a99d56ef40b4683db0f98181f, type: 3}
   IconBackpack: {fileID: 21300000, guid: d20fbf0c99caf2e48a8ac7a0dffd5039, type: 3}
   BiomeCards:
