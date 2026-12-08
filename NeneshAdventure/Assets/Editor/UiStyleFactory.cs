@@ -112,7 +112,7 @@ namespace NeneshAdventure.Editor
             {
                 img.sprite = frameSp;
                 img.type = Image.Type.Sliced;
-                img.pixelsPerUnitMultiplier = 1.75f;
+                img.pixelsPerUnitMultiplier = isCard ? 1.85f : 1.65f;
                 img.color = Color.white;
             }
             else
@@ -123,6 +123,108 @@ namespace NeneshAdventure.Editor
                 ol.effectDistance = new Vector2(3f, -3f);
             }
             return go;
+        }
+
+        public static (GameObject ribbonGo, TMP_Text label) CreateHeaderRibbon(Transform parent, string name, string text,
+            Vector2 pos, Vector2 size, float fontSize = 34f, Color? textColor = null)
+        {
+            var cat = SpriteCatalog.Load();
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(parent, false);
+            var rt = go.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+
+            var img = go.GetComponent<Image>();
+            if (cat != null && cat.UiHeaderRibbon != null)
+            {
+                img.sprite = cat.UiHeaderRibbon;
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = 1.6f;
+                img.color = Color.white;
+            }
+            else
+            {
+                img.color = BtnDanger;
+            }
+            img.raycastTarget = false;
+
+            var lbl = CreateText(go.transform, "Label", text, fontSize, textColor ?? Palette.BrassGold, Vector2.zero, size - new Vector2(46f, 8f), TextAlignmentOptions.Center, true);
+            return (go, lbl);
+        }
+
+        public static ControlsRebindUI BuildControlsRebindWidget(Transform parent, string name, Vector2 pos, Vector2 size)
+        {
+            var cat = SpriteCatalog.Load();
+            var card = CreatePanel(parent, name, size, pos, PanelCard, true);
+            var rebind = card.AddComponent<ControlsRebindUI>();
+
+            float halfH = size.y * 0.5f;
+            float w = size.x;
+
+            var (_, hdrLbl) = CreateHeaderRibbon(card.transform, "RebindHeaderRibbon", LocalizationTable.Get("bind_header"),
+                new Vector2(0f, halfH - 28f), new Vector2(Mathf.Min(w - 30f, 520f), 46f), 22f);
+            rebind.HeaderText = hdrLbl;
+
+            rebind.HintText = CreateText(card.transform, "RebindHint", LocalizationTable.Get("bind_hint"), 15,
+                new Color(0.84f, 0.88f, 0.94f, 1f), new Vector2(0f, halfH - 64f), new Vector2(w - 36f, 24f));
+
+            string[] actionKeys =
+            {
+                "act_move_left", "act_move_right", "act_jump",
+                "act_attack", "act_block", "act_dash",
+                "act_interact", "act_heal", "act_inventory"
+            };
+
+            float rowTop = halfH - 96f;
+            float rowStep = Mathf.Min(46f, (size.y - 166f) / 9f);
+            float labelW = w * 0.52f;
+            float keyW = w * 0.36f;
+
+            for (int i = 0; i < 9; i++)
+            {
+                float ry = rowTop - i * rowStep;
+                var actLbl = CreateText(card.transform, $"ActLbl_{i}", LocalizationTable.Get(actionKeys[i]), 18,
+                    Palette.UiCream, new Vector2(-w * 0.21f, ry), new Vector2(labelW, 34f), TextAlignmentOptions.Left, true);
+                rebind.ActionLabels[i] = actLbl;
+
+                var kGo = new GameObject($"KeyBtn_{i}", typeof(RectTransform), typeof(Image), typeof(Button), typeof(UiButtonJuice));
+                kGo.transform.SetParent(card.transform, false);
+                var kRt = kGo.GetComponent<RectTransform>();
+                kRt.anchorMin = new Vector2(0.5f, 0.5f);
+                kRt.anchorMax = new Vector2(0.5f, 0.5f);
+                kRt.anchoredPosition = new Vector2(w * 0.24f, ry);
+                kRt.sizeDelta = new Vector2(keyW, rowStep - 7f);
+
+                var kImg = kGo.GetComponent<Image>();
+                if (cat != null && cat.UiKeycapBadge != null)
+                {
+                    kImg.sprite = cat.UiKeycapBadge;
+                    kImg.type = Image.Type.Sliced;
+                    kImg.pixelsPerUnitMultiplier = 2.2f;
+                    kImg.color = Color.white;
+                }
+                else
+                {
+                    kImg.color = BtnDefault;
+                }
+
+                var kLbl = CreateText(kGo.transform, "KeyTxt", $"[{ControlBindingsManager.GetKeyDisplayName((GameAction)i)}]",
+                    17, Palette.UiCream, Vector2.zero, new Vector2(keyW - 14f, rowStep - 10f), TextAlignmentOptions.Center, true);
+
+                rebind.KeyButtons[i] = kGo.GetComponent<Button>();
+                rebind.KeyButtonImages[i] = kImg;
+                rebind.KeyButtonLabels[i] = kLbl;
+            }
+
+            var (bReset, lReset) = CreateButton(card.transform, "BtnResetControls", LocalizationTable.Get("bind_reset"),
+                new Vector2(0f, -halfH + 34f), new Vector2(320f, 42f), BtnDefault, 17f);
+            rebind.ResetButton = bReset;
+            rebind.ResetButtonLabel = lReset;
+
+            return rebind;
         }
 
         public static TMP_Text CreateText(Transform parent, string name, string text, float size, Color color,

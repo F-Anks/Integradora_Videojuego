@@ -84,8 +84,13 @@ namespace NeneshAdventure.Editor
             cat.SicseHop = LoadSeq("Fauna/Sicse_Hop", 2);
             cat.NpcBlacksmith = LoadSeq("NPCs/Npc_Blacksmith", 4);
             cat.NpcChef = LoadSeq("NPCs/Npc_Chef", 4);
+            cat.PortraitNenesh = LoadOne("Nenesh/Portrait_Nenesh");
+            cat.PortraitBlacksmith = LoadOne("NPCs/Portrait_Blacksmith");
+            cat.PortraitChef = LoadOne("NPCs/Portrait_Chef");
 
             cat.BgForestSky = LoadOne("Environment/Bg_ForestSky8Bit");
+            cat.BgCloudDriftA = LoadOne("Environment/Bg_CloudDriftA");
+            cat.BgCloudDriftB = LoadOne("Environment/Bg_CloudDriftB");
             cat.BgMountainRidgeFar = LoadOne("Environment/Bg_MountainRidgeFar");
             cat.BgForestTreesFar = LoadOne("Environment/Bg_ForestTreesFar");
             cat.BgForestTreesMid = LoadOne("Environment/Bg_ForestTreesMid");
@@ -113,6 +118,9 @@ namespace NeneshAdventure.Editor
             cat.PropSignpost = LoadOne("Environment/Prop_Signpost");
             cat.PropArenaTotem = LoadOne("Environment/Prop_ArenaTotem");
             cat.PropStalactite = LoadOne("Environment/Prop_Stalactite");
+            cat.PropStalagmite = LoadOne("Environment/Prop_Stalagmite");
+            cat.PropCliffSupport = LoadOne("Environment/Prop_CliffSupport");
+            cat.PropThornBramble = LoadSeq("Environment/Prop_ThornBramble", 3);
             cat.PropWoodenSupport = LoadOne("Environment/Prop_WoodenSupport");
             cat.PropCrystalCluster = LoadOne("Environment/Prop_CrystalCluster");
 
@@ -146,6 +154,9 @@ namespace NeneshAdventure.Editor
             cat.UiBossBannerFrame = LoadOne("UI/UI_BossBannerFrame");
             cat.UiBarFrame = LoadOne("UI/UI_BarFrame");
             cat.UiBarFillWhite = LoadOne("UI/UI_BarFillWhite");
+            cat.UiHeaderRibbon = LoadOne("UI/UI_HeaderRibbon");
+            cat.UiHudMedallion = LoadOne("UI/UI_HudMedallion");
+            cat.UiKeycapBadge = LoadOne("UI/UI_KeycapBadge");
 
             cat.UiTitleLogo = LoadOne("Icons/UI_TitleLogo_8Bit");
             cat.IconHeart = LoadOne("Icons/Icon_Heart");

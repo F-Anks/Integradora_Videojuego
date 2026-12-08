@@ -34,8 +34,12 @@ namespace NeneshAdventure.World
         float _shakeTimer;
         float _shakeIntensity;
         bool _lockedToArena;
+        bool _lockedToArenaBounds;
         bool _cinematicFocus;
         Vector2 _focusCenter;
+        float _arenaLeftX;
+        float _arenaRightX;
+        float _arenaFloorY;
         float _targetOrthoSize;
 
         void Awake()
@@ -58,8 +62,20 @@ namespace NeneshAdventure.World
         public void LockToArena(Vector2 center, float orthoSize = 6.2f)
         {
             _cinematicFocus = false;
+            _lockedToArenaBounds = false;
             _lockedToArena = true;
             _focusCenter = center;
+            _targetOrthoSize = orthoSize;
+        }
+
+        public void LockToArenaBounds(float leftGateX, float rightGateX, float floorY = 0f, float orthoSize = 6.3f)
+        {
+            _cinematicFocus = false;
+            _lockedToArena = false;
+            _lockedToArenaBounds = true;
+            _arenaLeftX = leftGateX;
+            _arenaRightX = rightGateX;
+            _arenaFloorY = floorY;
             _targetOrthoSize = orthoSize;
         }
 
@@ -67,6 +83,7 @@ namespace NeneshAdventure.World
         {
             _cinematicFocus = true;
             _lockedToArena = false;
+            _lockedToArenaBounds = false;
             _focusCenter = center;
             _targetOrthoSize = orthoSize;
         }
@@ -74,13 +91,14 @@ namespace NeneshAdventure.World
         public void ReleaseCinematicFocus()
         {
             _cinematicFocus = false;
-            if (!_lockedToArena)
+            if (!_lockedToArena && !_lockedToArenaBounds)
                 _targetOrthoSize = DefaultOrthoSize;
         }
 
         public void UnlockArena()
         {
             _lockedToArena = false;
+            _lockedToArenaBounds = false;
             _cinematicFocus = false;
             _targetOrthoSize = DefaultOrthoSize;
         }
@@ -95,7 +113,13 @@ namespace NeneshAdventure.World
         {
             if (_cam == null) _cam = GetComponent<Camera>();
             _vel = Vector3.zero;
-            if (!_lockedToArena && !_cinematicFocus && Target != null)
+            if (_lockedToArenaBounds)
+            {
+                _cam.orthographicSize = _targetOrthoSize;
+                Vector3 g = ComputeArenaBoundsGoal();
+                transform.position = g;
+            }
+            else if (!_lockedToArena && !_cinematicFocus && Target != null)
             {
                 _anchorY = Target.position.y;
                 int facing = ResolveFacing();
@@ -122,13 +146,35 @@ namespace NeneshAdventure.World
             return 1;
         }
 
+        Vector3 ComputeArenaBoundsGoal()
+        {
+            float halfW = _cam.orthographicSize * Mathf.Max(1.2f, _cam.aspect);
+            float minCamX = _arenaLeftX - 0.9f + halfW;
+            float maxCamX = _arenaRightX + 0.9f - halfW;
+            float midX = (_arenaLeftX + _arenaRightX) * 0.5f;
+            float targetX = Target != null ? Target.position.x + _lookAheadX * 0.25f : midX;
+            float gx = (minCamX <= maxCamX) ? Mathf.Clamp(targetX, minCamX, maxCamX) : midX;
+            float targetY = Target != null ? Mathf.Max(_arenaFloorY + 3.85f, Target.position.y + 1.25f) : _arenaFloorY + 4.1f;
+            float gy = Mathf.Clamp(targetY, _arenaFloorY + 3.75f, _arenaFloorY + 5.8f);
+            return new Vector3(gx, gy, -10f);
+        }
+
         void LateUpdate()
         {
             if (_cam == null) return;
             _cam.orthographicSize = Mathf.Lerp(_cam.orthographicSize, _targetOrthoSize, Time.deltaTime * 4.5f);
 
             Vector3 goal;
-            if (_lockedToArena || _cinematicFocus)
+            if (_lockedToArenaBounds)
+            {
+                if (Target != null)
+                {
+                    int facing = ResolveFacing();
+                    _lookAheadX = Mathf.Lerp(_lookAheadX, facing * LookAheadDistance, Time.deltaTime * 3.8f);
+                }
+                goal = ComputeArenaBoundsGoal();
+            }
+            else if (_lockedToArena || _cinematicFocus)
             {
                 goal = new Vector3(_focusCenter.x, _focusCenter.y, -10f);
             }

@@ -12,9 +12,15 @@ namespace NeneshAdventure.World
         public ResourceType Type = ResourceType.Gold;
         public int Amount = 5;
 
-        Vector3 _basePos;
+        [SerializeField] Vector3 _basePos;
         float _age;
         Transform _player;
+
+        void Awake()
+        {
+            // Pre-placed scene pickups: never teleport to (0,0) when Play Mode deserializes.
+            if (_basePos.sqrMagnitude < 0.0001f) _basePos = transform.position;
+        }
 
         public static Pickup2D Spawn(Vector3 worldPos, ResourceType type, int amount)
         {

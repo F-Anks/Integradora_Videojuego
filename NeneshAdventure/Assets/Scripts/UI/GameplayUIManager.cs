@@ -12,10 +12,10 @@ namespace NeneshAdventure.UI
 {
     /// <summary>
     /// Complete gameplay UI manager for L1_Bosque:
-    /// Animated HUD (HP + damage trail, Dash bar, Quick-Heal [Q] badge, icon resource pills, [E] prompt, toast),
-    /// Animated Zone/Boss Banner & Boss Intro Splash Card, Great Wolf Boss HP Bar + fill animation,
-    /// Pause Screen (ESC + integrated Options/Controls), RPG Inventory Screen (Tab -> InventoryUIController),
-    /// Defeat Screen (-25% Gold), and Level Victory Screen.
+    /// Sculpted HUD (Portrait Medallion, HP + damage trail, Dash bar, Shield Guard bar,
+    /// dynamic keycaps from ControlBindingsManager, [E] prompt, toast),
+    /// RPG NPC Portrait Dialogue Card, Zone/Boss Banners & Splash, Great Wolf Boss HP Bar,
+    /// Pause + Interactive Rebind Options, RPG Inventory, Defeat, and Victory.
     /// </summary>
     public class GameplayUIManager : MonoBehaviour
     {
@@ -25,6 +25,8 @@ namespace NeneshAdventure.UI
         public TMP_Text PlayerHpText;
         public Image DashFill;
         public TMP_Text DashLabelText;
+        public Image GuardFill;
+        public TMP_Text GuardLabelText;
         public TMP_Text GearText;
         public TMP_Text HealCountText;
         public TMP_Text GoldText;
@@ -32,9 +34,16 @@ namespace NeneshAdventure.UI
         public TMP_Text CoalCountText;
         public TMP_Text LeatherCountText;
         public TMP_Text MeatCountText;
+        public TMP_Text ShortcutHintText;
         public GameObject PromptBox;
         public TMP_Text PromptText;
         public TMP_Text ToastText;
+
+        [Header("RPG NPC Dialogue")]
+        public GameObject NpcDialoguePanel;
+        public Image NpcPortraitImage;
+        public TMP_Text NpcNameText;
+        public TMP_Text NpcBodyText;
 
         [Header("Banner & Boss Intro Splash")]
         public CanvasGroup BannerGroup;
@@ -56,7 +65,6 @@ namespace NeneshAdventure.UI
         public Slider PauseMusicSlider;
         public Slider PauseSfxSlider;
         public TMP_Text PauseLangText;
-        public TMP_Text PauseControlsBodyText;
 
         public GameObject InventoryPanel;
         public InventoryUIController InventoryController;
@@ -81,6 +89,9 @@ namespace NeneshAdventure.UI
         bool _endScreenOpen;
         float _playerHpTarget = 1f;
         float _bossHpTarget = 1f;
+        float _npcDialogueTimer;
+        Transform _activeNpcTransform;
+        IInteractable2D _currentPromptTarget;
         Coroutine _bannerCo;
         Coroutine _toastCo;
 
@@ -109,6 +120,7 @@ namespace NeneshAdventure.UI
             var s = GameSessionState.Instance;
             s.OnInventoryChanged += RefreshResources;
             LocalizationTable.OnLanguageChanged += HandleLanguageChanged;
+            ControlBindingsManager.OnBindingsChanged += HandleBindingsChanged;
 
             if (PauseMasterSlider != null)
             {
@@ -127,6 +139,7 @@ namespace NeneshAdventure.UI
             }
 
             if (PromptBox != null) PromptBox.SetActive(false);
+            if (NpcDialoguePanel != null) NpcDialoguePanel.SetActive(false);
             if (BossHudRoot != null) BossHudRoot.SetActive(false);
             if (BossIntroSplashGroup != null) BossIntroSplashGroup.gameObject.SetActive(false);
             if (ToastText != null) ToastText.gameObject.SetActive(false);
@@ -147,6 +160,7 @@ namespace NeneshAdventure.UI
                 if (s != null) s.OnInventoryChanged -= RefreshResources;
             }
             LocalizationTable.OnLanguageChanged -= HandleLanguageChanged;
+            ControlBindingsManager.OnBindingsChanged -= HandleBindingsChanged;
         }
 
         void HandleLanguageChanged(GameLanguage _)
@@ -154,6 +168,14 @@ namespace NeneshAdventure.UI
             RefreshAllTexts();
             RefreshResources();
             InventoryController?.RefreshAll();
+            if (_currentPromptTarget != null) UpdatePrompt(_currentPromptTarget);
+        }
+
+        void HandleBindingsChanged()
+        {
+            RefreshDynamicKeycapTexts();
+            RefreshResources();
+            if (_currentPromptTarget != null) UpdatePrompt(_currentPromptTarget);
         }
 
         void RefreshAllTexts()
@@ -165,16 +187,29 @@ namespace NeneshAdventure.UI
                     b.Target.text = LocalizationTable.Get(b.Key);
             }
             if (GearText != null) GearText.text = LocalizationTable.Get("hud_gear");
+            if (GuardLabelText != null) GuardLabelText.text = LocalizationTable.Get("hud_guard_lbl");
             if (BossNameText != null) BossNameText.text = LocalizationTable.Get("boss_name");
             if (BossSplashTitleText != null) BossSplashTitleText.text = LocalizationTable.Get("boss_name");
             if (BossSplashSubText != null) BossSplashSubText.text = LocalizationTable.Get("boss_splash_sub");
             if (PauseLangText != null) PauseLangText.text = LocalizationTable.CurrentLanguage.ToString();
-            if (PauseControlsBodyText != null) PauseControlsBodyText.text = LocalizationTable.Get("ctrl_list");
+            RefreshDynamicKeycapTexts();
+        }
+
+        void RefreshDynamicKeycapTexts()
+        {
+            if (ShortcutHintText != null)
+            {
+                string invKey = ControlBindingsManager.GetKeyDisplayName(GameAction.Inventory);
+                string healKey = ControlBindingsManager.GetKeyDisplayName(GameAction.QuickHeal);
+                string invLbl = LocalizationTable.Get("act_inventory");
+                string healLbl = LocalizationTable.Get("act_heal");
+                string pauseLbl = LocalizationTable.CurrentLanguage == GameLanguage.ES ? "Pausa" : "Pause";
+                ShortcutHintText.text = $"[{invKey}] {invLbl}   ·   [{healKey}] {healLbl}   ·   [ESC] {pauseLbl}";
+            }
         }
 
         void Update()
         {
-            // Smooth damage-trail bars even during combat/slow-motion
             if (PlayerHpFill != null)
                 PlayerHpFill.fillAmount = Mathf.MoveTowards(PlayerHpFill.fillAmount, _playerHpTarget, Time.unscaledDeltaTime * 3.5f);
             if (PlayerHpTrailFill != null)
@@ -191,6 +226,21 @@ namespace NeneshAdventure.UI
                 DashFill.fillAmount = p;
                 if (DashLabelText != null)
                     DashLabelText.text = LocalizationTable.Get(p >= 0.99f ? "hud_dash_ready" : "hud_dash_cd");
+            }
+
+            if (_combat != null && GuardFill != null)
+            {
+                GuardFill.fillAmount = Mathf.MoveTowards(GuardFill.fillAmount, _combat.GuardRatio, Time.unscaledDeltaTime * 6f);
+                GuardFill.color = _combat.IsGuardBroken ? Palette.AccentComic : new Color(0.42f, 0.86f, 0.98f, 1f);
+            }
+
+            if (NpcDialoguePanel != null && NpcDialoguePanel.activeSelf)
+            {
+                _npcDialogueTimer -= Time.unscaledDeltaTime;
+                bool walkedAway = _activeNpcTransform != null && _player != null &&
+                                  Vector2.Distance(_player.transform.position, _activeNpcTransform.position) > 5.5f;
+                if (_npcDialogueTimer <= 0f || walkedAway || _paused || _inventoryOpen || _endScreenOpen)
+                    NpcDialoguePanel.SetActive(false);
             }
 
             if (_endScreenOpen || _input == null) return;
@@ -216,15 +266,36 @@ namespace NeneshAdventure.UI
 
         void UpdatePrompt(IInteractable2D target)
         {
+            _currentPromptTarget = target;
             if (PromptBox == null || PromptText == null) return;
             bool show = target != null && target.CanInteract;
             PromptBox.SetActive(show);
-            if (show) PromptText.text = LocalizationTable.Get(target.PromptKey);
+            if (show) PromptText.text = ControlBindingsManager.FormatPrompt(LocalizationTable.Get(target.PromptKey));
         }
 
         void HandleParryToast()
         {
             ShowToast(LocalizationTable.Get("hud_parry_nice"));
+        }
+
+        public void ShowNpcDialogue(NpcKind kind, string bodyKey, Transform npcTransform)
+        {
+            if (NpcDialoguePanel == null)
+            {
+                ShowToast(ControlBindingsManager.FormatPrompt(LocalizationTable.Get(bodyKey)));
+                return;
+            }
+            var cat = SpriteCatalog.Load();
+            if (NpcPortraitImage != null && cat != null)
+                NpcPortraitImage.sprite = kind == NpcKind.Chef ? cat.PortraitChef : cat.PortraitBlacksmith;
+            if (NpcNameText != null)
+                NpcNameText.text = LocalizationTable.Get(kind == NpcKind.Chef ? "npc_chef_name" : "npc_smith_name");
+            if (NpcBodyText != null)
+                NpcBodyText.text = ControlBindingsManager.FormatPrompt(LocalizationTable.Get(bodyKey));
+
+            _activeNpcTransform = npcTransform;
+            _npcDialogueTimer = 4.6f;
+            NpcDialoguePanel.SetActive(true);
         }
 
         void RefreshResources()
@@ -237,7 +308,11 @@ namespace NeneshAdventure.UI
             if (CoalCountText != null) CoalCountText.text = $"x{s.GetResource(ResourceType.Coal)}";
             if (LeatherCountText != null) LeatherCountText.text = $"x{s.GetResource(ResourceType.Leather)}";
             if (MeatCountText != null) MeatCountText.text = $"x{s.GetResource(ResourceType.RawMeat)}";
-            if (HealCountText != null) HealCountText.text = $"{LocalizationTable.Get("hud_heal_hint")} (x{s.GetTotalHealingItems()})";
+            if (HealCountText != null)
+            {
+                string hint = ControlBindingsManager.FormatPrompt(LocalizationTable.Get("hud_heal_hint"));
+                HealCountText.text = $"{hint} (x{s.GetTotalHealingItems()})";
+            }
             InventoryController?.RefreshAll();
         }
 

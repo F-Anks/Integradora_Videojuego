@@ -7,10 +7,9 @@ using NeneshAdventure.World;
 namespace NeneshAdventure.UI
 {
     /// <summary>
-    /// Drives live autonomous 2D gameplay behind the Main Menu Title Screen:
-    /// Nenesh runs along the sunlit forest road, leaps onto a mossy platform, dashes with ghost trails,
-    /// parries & strikes patrolling Wild Wolf & Raider actors (looping infinitely with smoke deaths),
-    /// while the camera smoothly pans and fireflies/leaves drift across the clearing.
+    /// Drives live autonomous 2D gameplay across the open center-right showcase of MainMenu:
+    /// Nenesh leaps, double-jumps, dashes with ghost afterimages, blocks/parries, and defeats
+    /// Wolf & Raider actors while Sicse hops by the campfire and clouds/foliage animate continuously.
     /// </summary>
     public class MenuLiveBackdropDirector : MonoBehaviour
     {
@@ -42,9 +41,11 @@ namespace NeneshAdventure.UI
                 _neneshAnim.RegisterClip("Idle", cat.NeneshIdle, 6f, true);
                 _neneshAnim.RegisterClip("Run", cat.NeneshRun, 14f, true);
                 _neneshAnim.RegisterClip("Jump", cat.NeneshJump, 10f, false);
+                _neneshAnim.RegisterClip("DoubleJump", cat.NeneshDoubleJump, 14f, false);
                 _neneshAnim.RegisterClip("Dash", cat.NeneshDash, 12f, false);
                 _neneshAnim.RegisterClip("Attack", cat.NeneshAttack, 16f, false);
                 _neneshAnim.RegisterClip("Attack2", cat.NeneshAttack2, 16f, false);
+                _neneshAnim.RegisterClip("Block", cat.NeneshBlock, 8f, true);
                 _neneshAnim.RegisterClip("Parry", cat.NeneshParry, 12f, false);
                 _neneshAnim.Play("Run", true);
             }
@@ -87,7 +88,7 @@ namespace NeneshAdventure.UI
             float nZ = Sorting2DHelper.OrderToZ(Sorting2DHelper.BandPlayer);
             float eZ = Sorting2DHelper.OrderToZ(Sorting2DHelper.BandEnemies);
 
-            // Choreograph Nenesh across X = -10 .. +10
+            // Choreograph Nenesh strictly on the unobstructed center-right zone (X = -2.2 .. +9.2)
             if (DemoNenesh != null && _neneshAnim != null)
             {
                 float nx;
@@ -95,13 +96,12 @@ namespace NeneshAdventure.UI
                 if (t < 3.0f)
                 {
                     float u = t / 3.0f;
-                    nx = Mathf.Lerp(-9.5f, -3.5f, u);
-                    // Small joyful platform hop at u in [0.4..0.75]
-                    if (u > 0.38f && u < 0.78f)
+                    nx = Mathf.Lerp(-2.0f, 2.8f, u);
+                    if (u > 0.35f && u < 0.78f)
                     {
-                        float ju = (u - 0.38f) / 0.40f;
-                        ny = -2.4f + Mathf.Sin(ju * Mathf.PI) * 2.1f;
-                        _neneshAnim.Play("Jump");
+                        float ju = (u - 0.35f) / 0.43f;
+                        ny = -2.4f + Mathf.Sin(ju * Mathf.PI) * 2.25f;
+                        _neneshAnim.Play(ju > 0.45f && ju < 0.80f ? "DoubleJump" : "Jump");
                     }
                     else
                     {
@@ -109,11 +109,10 @@ namespace NeneshAdventure.UI
                     }
                     _neneshAnim.SetFacingRight(true);
                 }
-                else if (t < 4.2f)
+                else if (t < 4.1f)
                 {
-                    // Dash forward with blue afterimage trail!
-                    float u = (t - 3.0f) / 1.2f;
-                    nx = Mathf.Lerp(-3.5f, 0.4f, u);
+                    float u = (t - 3.0f) / 1.1f;
+                    nx = Mathf.Lerp(2.8f, 4.4f, u);
                     _neneshAnim.SetFacingRight(true);
                     _neneshAnim.Play("Dash");
                     _afterimageTimer -= Time.deltaTime;
@@ -125,35 +124,33 @@ namespace NeneshAdventure.UI
                 }
                 else if (t < 5.6f)
                 {
-                    // Strike the Wolf!
-                    nx = 0.6f;
+                    nx = 4.4f;
                     _neneshAnim.SetFacingRight(true);
-                    _neneshAnim.Play(t < 4.9f ? "Attack" : "Attack2");
-                    if (!_wolfSmoked && t >= 5.2f)
+                    _neneshAnim.Play(t < 4.85f ? "Attack" : "Attack2");
+                    if (!_wolfSmoked && t >= 5.15f && DemoWolf != null)
                     {
                         _wolfSmoked = true;
-                        if (DemoWolf != null)
-                        {
-                            SmokeDeathEffect.Spawn(DemoWolf.position + Vector3.up * 0.6f, 1.5f);
-                            WorldVfxPool2D.Instance?.EmitBurst(DemoWolf.position + Vector3.up * 0.5f, Palette.BrassGold, 10, 4f, 0.14f);
-                            DemoWolf.gameObject.SetActive(false);
-                        }
+                        SmokeDeathEffect.Spawn(DemoWolf.position + Vector3.up * 0.6f, 1.5f);
+                        WorldVfxPool2D.Instance?.EmitBurst(DemoWolf.position + Vector3.up * 0.5f, Palette.BrassGold, 10, 4f, 0.14f);
+                        DemoWolf.gameObject.SetActive(false);
                     }
                 }
-                else if (t < 7.6f)
+                else if (t < 7.2f)
                 {
-                    // Run to encounter Raider
-                    float u = (t - 5.6f) / 2.0f;
-                    nx = Mathf.Lerp(0.6f, 5.8f, u);
+                    float u = (t - 5.6f) / 1.6f;
+                    nx = Mathf.Lerp(4.4f, 7.2f, u);
                     _neneshAnim.SetFacingRight(true);
                     _neneshAnim.Play("Run");
                 }
                 else if (t < 9.2f)
                 {
-                    // Timed Parry flash + Counter Strike against Raider!
-                    nx = 5.8f;
+                    nx = 7.2f;
                     _neneshAnim.SetFacingRight(true);
-                    if (t < 8.2f)
+                    if (t < 7.75f)
+                    {
+                        _neneshAnim.Play("Block");
+                    }
+                    else if (t < 8.25f)
                     {
                         _neneshAnim.Play("Parry");
                         if (!_parryFired && t >= 7.85f)
@@ -175,9 +172,8 @@ namespace NeneshAdventure.UI
                 }
                 else
                 {
-                    // Victory sprint & loop reset
                     float u = (t - 9.2f) / (CycleDuration - 9.2f);
-                    nx = Mathf.Lerp(5.8f, -9.5f, u);
+                    nx = Mathf.Lerp(7.2f, -2.0f, u);
                     _neneshAnim.SetFacingRight(false);
                     _neneshAnim.Play("Run");
                 }
@@ -186,30 +182,30 @@ namespace NeneshAdventure.UI
 
                 if (CameraTransform != null)
                 {
-                    float camTargetX = Mathf.Clamp(nx * 0.42f, -4.5f, 4.5f);
-                    float cx = Mathf.Lerp(CameraTransform.position.x, camTargetX, Time.deltaTime * 2.5f);
+                    float camTargetX = Mathf.Clamp(nx * 0.35f + 0.6f, -0.5f, 3.8f);
+                    float cx = Mathf.Lerp(CameraTransform.position.x, camTargetX, Time.deltaTime * 2.4f);
                     CameraTransform.position = new Vector3(cx, 1.15f, -10f);
                 }
             }
 
             if (DemoWolf != null && DemoWolf.gameObject.activeSelf)
             {
-                float wx = t < 4.2f ? Mathf.Lerp(4.2f, 2.1f, Mathf.Clamp01(t / 4.2f)) : 2.1f;
+                float wx = t < 4.1f ? Mathf.Lerp(7.8f, 5.8f, Mathf.Clamp01(t / 4.1f)) : 5.8f;
                 DemoWolf.position = new Vector3(wx, -2.4f, eZ);
                 _wolfAnim?.Play(t > 3.6f ? "Lunge" : "Run");
             }
 
             if (DemoRaider != null && DemoRaider.gameObject.activeSelf)
             {
-                float rx = t < 7.6f ? Mathf.Lerp(9.2f, 7.3f, Mathf.Clamp01(t / 7.6f)) : 7.3f;
+                float rx = t < 7.2f ? Mathf.Lerp(10.8f, 8.8f, Mathf.Clamp01(t / 7.2f)) : 8.8f;
                 DemoRaider.position = new Vector3(rx, -2.4f, eZ);
-                _raiderAnim?.Play(t > 7.3f ? "Attack" : "Walk");
+                _raiderAnim?.Play(t > 7.1f ? "Attack" : "Walk");
             }
 
             if (DemoSicse != null)
             {
                 float hop = Mathf.Max(0f, Mathf.Sin(Time.time * 4.2f)) * 0.22f;
-                DemoSicse.position = new Vector3(-7.6f, -2.4f + hop, Sorting2DHelper.OrderToZ(Sorting2DHelper.BandFauna));
+                DemoSicse.position = new Vector3(1.1f, -2.4f + hop, Sorting2DHelper.OrderToZ(Sorting2DHelper.BandFauna));
             }
         }
     }

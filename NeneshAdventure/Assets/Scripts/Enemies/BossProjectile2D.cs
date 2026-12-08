@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using NeneshAdventure.Combat;
 using NeneshAdventure.Core;
@@ -5,13 +6,16 @@ using NeneshAdventure.Core;
 namespace NeneshAdventure.Enemies
 {
     /// <summary>
-    /// Projectile for Great Wolf Boss (Wind Claws & Ground Shockwaves).
-    /// Golden Parryable Wind Claws reflect back at the Great Wolf when parried with C!
+    /// Projectile for Great Wolf Boss (Wind Claws & Ground Shockwaves) and Archer Arrows.
+    /// Golden Parryable projectiles reflect back at enemies when parried!
+    /// Maintains an active registry so Victory or Respawn clears lingering projectiles cleanly.
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D))]
     [RequireComponent(typeof(BoxCollider2D))]
     public class BossProjectile2D : MonoBehaviour
     {
+        static readonly List<BossProjectile2D> ActiveList = new List<BossProjectile2D>();
+
         public Vector2 Velocity;
         public int Damage = 16;
         public bool IsParryable;
@@ -20,6 +24,27 @@ namespace NeneshAdventure.Enemies
         GameObject _owner;
         SpriteRenderer _sr;
         bool _reflected;
+
+        void OnEnable()
+        {
+            if (!ActiveList.Contains(this)) ActiveList.Add(this);
+        }
+
+        void OnDisable()
+        {
+            ActiveList.Remove(this);
+        }
+
+        public static void ClearAllActive()
+        {
+            for (int i = ActiveList.Count - 1; i >= 0; i--)
+            {
+                var p = ActiveList[i];
+                if (p != null && p.gameObject != null)
+                    Destroy(p.gameObject);
+            }
+            ActiveList.Clear();
+        }
 
         public static BossProjectile2D Spawn(Vector3 pos, Vector2 vel, Sprite sprite, bool parryable, int damage, GameObject owner, float scale = 1.65f)
         {

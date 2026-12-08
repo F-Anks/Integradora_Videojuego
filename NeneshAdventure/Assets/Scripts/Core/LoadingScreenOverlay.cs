@@ -7,9 +7,9 @@ using UnityEngine.UI;
 namespace NeneshAdventure.Core
 {
     /// <summary>
-    /// Persistent full-screen Loading Screen overlay with async scene loading,
-    /// custom pixel-art 9-slice frame, fixed sprite-backed progress bar,
-    /// sliding animated 8-bit Nenesh runner, and localized tips.
+    /// Persistent full-screen Loading Screen overlay (100% opaque — zero bleed-through),
+    /// sculpted medieval oak & brass frame, biome illustration card preview, header ribbon,
+    /// sliding articulated 8-bit Nenesh runner, and localized key-aware tips.
     /// </summary>
     public class LoadingScreenOverlay : MonoBehaviour
     {
@@ -36,13 +36,14 @@ namespace NeneshAdventure.Core
         CanvasGroup _cg;
         Image _progressFill;
         Image _runnerImg;
+        Image _biomePreviewImg;
         RectTransform _runnerRt;
         TMP_Text _titleText;
         TMP_Text _tipText;
         TMP_Text _pctText;
         bool _isLoading;
 
-        const float BarWidth = 760f;
+        const float BarWidth = 820f;
 
         void Awake()
         {
@@ -90,6 +91,7 @@ namespace NeneshAdventure.Core
             _cg.blocksRaycasts = false;
             _cg.interactable = false;
 
+            // 100% OPAQUE backdrop so background menus NEVER bleed through
             var bg = new GameObject("Bg", typeof(RectTransform), typeof(Image));
             bg.transform.SetParent(transform, false);
             var bgRt = bg.GetComponent<RectTransform>();
@@ -97,54 +99,107 @@ namespace NeneshAdventure.Core
             bgRt.anchorMax = Vector2.one;
             bgRt.offsetMin = Vector2.zero;
             bgRt.offsetMax = Vector2.zero;
-            bg.GetComponent<Image>().color = new Color(0.05f, 0.08f, 0.13f, 0.99f);
+            bg.GetComponent<Image>().color = new Color(0.05f, 0.07f, 0.11f, 1.0f);
 
-            // Pixel-art framed medieval loading card
+            // Sculpted medieval oak & hammered-brass loading card
             var card = new GameObject("Card", typeof(RectTransform), typeof(Image));
             card.transform.SetParent(bg.transform, false);
             var cRt = card.GetComponent<RectTransform>();
             cRt.anchorMin = new Vector2(0.5f, 0.5f);
             cRt.anchorMax = new Vector2(0.5f, 0.5f);
-            cRt.sizeDelta = new Vector2(960f, 380f);
+            cRt.sizeDelta = new Vector2(1040f, 540f);
             var cardImg = card.GetComponent<Image>();
             if (cat != null && cat.UiPanelFrame != null)
             {
                 cardImg.sprite = cat.UiPanelFrame;
                 cardImg.type = Image.Type.Sliced;
-                cardImg.pixelsPerUnitMultiplier = 1.75f;
+                cardImg.pixelsPerUnitMultiplier = 1.65f;
                 cardImg.color = Color.white;
             }
             else
             {
-                cardImg.color = new Color(0.10f, 0.14f, 0.22f, 1f);
+                cardImg.color = new Color(0.14f, 0.10f, 0.08f, 1f);
             }
 
+            // Swallowtail header ribbon banner
+            var ribbon = new GameObject("HeaderRibbon", typeof(RectTransform), typeof(Image));
+            ribbon.transform.SetParent(card.transform, false);
+            var ribRt = ribbon.GetComponent<RectTransform>();
+            ribRt.anchorMin = new Vector2(0.5f, 0.5f);
+            ribRt.anchorMax = new Vector2(0.5f, 0.5f);
+            ribRt.anchoredPosition = new Vector2(0f, 224f);
+            ribRt.sizeDelta = new Vector2(740f, 64f);
+            var ribImg = ribbon.GetComponent<Image>();
+            if (cat != null && cat.UiHeaderRibbon != null)
+            {
+                ribImg.sprite = cat.UiHeaderRibbon;
+                ribImg.type = Image.Type.Sliced;
+                ribImg.pixelsPerUnitMultiplier = 1.6f;
+                ribImg.color = Color.white;
+            }
+            else
+            {
+                ribImg.color = new Color(0.48f, 0.12f, 0.14f, 1f);
+            }
+            _titleText = CreateTmp(ribbon.transform, "Title", Vector2.zero, new Vector2(680f, 52f), 34, Palette.BrassGold, true);
+
+            // Framed Biome Preview Card
+            var artFrame = new GameObject("BiomeArtFrame", typeof(RectTransform), typeof(Image));
+            artFrame.transform.SetParent(card.transform, false);
+            var afRt = artFrame.GetComponent<RectTransform>();
+            afRt.anchorMin = new Vector2(0.5f, 0.5f);
+            afRt.anchorMax = new Vector2(0.5f, 0.5f);
+            afRt.anchoredPosition = new Vector2(0f, 76f);
+            afRt.sizeDelta = new Vector2(560f, 192f);
+            var afImg = artFrame.GetComponent<Image>();
+            if (cat != null && cat.UiCardFrame != null)
+            {
+                afImg.sprite = cat.UiCardFrame;
+                afImg.type = Image.Type.Sliced;
+                afImg.pixelsPerUnitMultiplier = 1.8f;
+                afImg.color = Color.white;
+            }
+            else
+            {
+                afImg.color = new Color(0.10f, 0.14f, 0.22f, 1f);
+            }
+
+            var preview = new GameObject("BiomePreview", typeof(RectTransform), typeof(Image));
+            preview.transform.SetParent(artFrame.transform, false);
+            var prRt = preview.GetComponent<RectTransform>();
+            prRt.anchorMin = Vector2.zero;
+            prRt.anchorMax = Vector2.one;
+            prRt.offsetMin = new Vector2(12f, 12f);
+            prRt.offsetMax = new Vector2(-12f, -12f);
+            _biomePreviewImg = preview.GetComponent<Image>();
+            if (cat != null && cat.BiomeCards != null && cat.BiomeCards.Length > 0)
+                _biomePreviewImg.sprite = cat.BiomeCards[0];
+            _biomePreviewImg.preserveAspect = false;
+
+            // Articulated Nenesh runner sprite above progress bar
             var runGo = new GameObject("NeneshRunner", typeof(RectTransform), typeof(Image));
             runGo.transform.SetParent(card.transform, false);
             _runnerRt = runGo.GetComponent<RectTransform>();
             _runnerRt.anchorMin = new Vector2(0.5f, 0.5f);
             _runnerRt.anchorMax = new Vector2(0.5f, 0.5f);
-            _runnerRt.anchoredPosition = new Vector2(-BarWidth * 0.5f, 8f);
-            _runnerRt.sizeDelta = new Vector2(88f, 88f);
+            _runnerRt.anchoredPosition = new Vector2(-BarWidth * 0.45f, -38f);
+            _runnerRt.sizeDelta = new Vector2(96f, 82f);
             _runnerImg = runGo.GetComponent<Image>();
             _runnerImg.preserveAspect = true;
-
-            _titleText = CreateTmp(card.transform, "Title", new Vector2(0f, 110f), new Vector2(860f, 58f), 40, Palette.BrassGold, true);
-            _tipText = CreateTmp(card.transform, "Tip", new Vector2(0f, -124f), new Vector2(840f, 68f), 22, Palette.UiCream, false);
 
             var barBg = new GameObject("BarBg", typeof(RectTransform), typeof(Image));
             barBg.transform.SetParent(card.transform, false);
             var bbRt = barBg.GetComponent<RectTransform>();
             bbRt.anchorMin = new Vector2(0.5f, 0.5f);
             bbRt.anchorMax = new Vector2(0.5f, 0.5f);
-            bbRt.anchoredPosition = new Vector2(0f, -44f);
-            bbRt.sizeDelta = new Vector2(BarWidth, 34f);
+            bbRt.anchoredPosition = new Vector2(0f, -94f);
+            bbRt.sizeDelta = new Vector2(BarWidth, 36f);
             var barBgImg = barBg.GetComponent<Image>();
             if (cat != null && cat.UiBarFrame != null)
             {
                 barBgImg.sprite = cat.UiBarFrame;
                 barBgImg.type = Image.Type.Sliced;
-                barBgImg.pixelsPerUnitMultiplier = 2.8f;
+                barBgImg.pixelsPerUnitMultiplier = 2.6f;
                 barBgImg.color = Color.white;
             }
             else
@@ -160,13 +215,35 @@ namespace NeneshAdventure.Core
             bfRt.offsetMin = new Vector2(5f, 5f);
             bfRt.offsetMax = new Vector2(-5f, -5f);
             _progressFill = barFill.GetComponent<Image>();
-            _progressFill.sprite = GetWhiteSprite(cat); // Critical: Sprite required for Image.Type.Filled!
+            _progressFill.sprite = GetWhiteSprite(cat);
             _progressFill.color = Palette.GrassGround;
             _progressFill.type = Image.Type.Filled;
             _progressFill.fillMethod = Image.FillMethod.Horizontal;
             _progressFill.fillAmount = 0f;
 
-            _pctText = CreateTmp(card.transform, "Percent", new Vector2(0f, -44f), new Vector2(220f, 30f), 20, Color.white, true);
+            _pctText = CreateTmp(card.transform, "Percent", new Vector2(0f, -94f), new Vector2(220f, 32f), 20, Color.white, true);
+
+            // Framed Tip Card strip at bottom
+            var tipBox = new GameObject("TipBox", typeof(RectTransform), typeof(Image));
+            tipBox.transform.SetParent(card.transform, false);
+            var tbRt = tipBox.GetComponent<RectTransform>();
+            tbRt.anchorMin = new Vector2(0.5f, 0.5f);
+            tbRt.anchorMax = new Vector2(0.5f, 0.5f);
+            tbRt.anchoredPosition = new Vector2(0f, -184f);
+            tbRt.sizeDelta = new Vector2(880f, 76f);
+            var tbImg = tipBox.GetComponent<Image>();
+            if (cat != null && cat.UiCardFrame != null)
+            {
+                tbImg.sprite = cat.UiCardFrame;
+                tbImg.type = Image.Type.Sliced;
+                tbImg.pixelsPerUnitMultiplier = 2.0f;
+                tbImg.color = Color.white;
+            }
+            else
+            {
+                tbImg.color = new Color(0.09f, 0.12f, 0.18f, 1f);
+            }
+            _tipText = CreateTmp(tipBox.transform, "Tip", Vector2.zero, new Vector2(830f, 58f), 21, Palette.UiCream, false);
         }
 
         static TMP_Text CreateTmp(Transform parent, string name, Vector2 pos, Vector2 size, float fontSize, Color color, bool bold)
@@ -201,12 +278,14 @@ namespace NeneshAdventure.Core
 
             _titleText.text = LocalizationTable.Get(titleKey);
             string[] tips = { "tip_1", "tip_2", "tip_3", "tip_4" };
-            _tipText.text = LocalizationTable.Get(tips[Random.Range(0, tips.Length)]);
+            _tipText.text = ControlBindingsManager.FormatPrompt(LocalizationTable.Get(tips[Random.Range(0, tips.Length)]));
             _progressFill.fillAmount = 0f;
             _pctText.text = "0%";
-            if (_runnerRt != null) _runnerRt.anchoredPosition = new Vector2(-BarWidth * 0.5f, 8f);
+            if (_runnerRt != null) _runnerRt.anchoredPosition = new Vector2(-BarWidth * 0.45f, -38f);
 
             var cat = SpriteCatalog.Load();
+            if (_biomePreviewImg != null && cat != null && cat.BiomeCards != null && cat.BiomeCards.Length > 0)
+                _biomePreviewImg.sprite = cat.BiomeCards[0];
             Sprite[] runFrames = cat != null ? cat.NeneshRun : null;
             float animT = 0f;
 
@@ -265,8 +344,8 @@ namespace NeneshAdventure.Core
             _runnerImg.sprite = frames[Mathf.FloorToInt(animT) % frames.Length];
             if (_runnerRt != null)
             {
-                float x = Mathf.Lerp(-BarWidth * 0.46f, BarWidth * 0.46f, progress);
-                _runnerRt.anchoredPosition = new Vector2(x, 8f);
+                float x = Mathf.Lerp(-BarWidth * 0.45f, BarWidth * 0.45f, progress);
+                _runnerRt.anchoredPosition = new Vector2(x, -38f);
             }
         }
     }

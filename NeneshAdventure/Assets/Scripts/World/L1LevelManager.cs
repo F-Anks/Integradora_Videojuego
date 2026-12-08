@@ -13,8 +13,8 @@ namespace NeneshAdventure.World
     /// </summary>
     public class L1LevelManager : MonoBehaviour
     {
-        public Vector3 DefaultSpawnPosition = new Vector3(4f, 1.5f, 0f);
-        public Vector4 MainForestCamBounds = new Vector4(7.5f, 202f, 3.55f, 11.5f);
+        public Vector3 DefaultSpawnPosition = new Vector3(3.5f, 1.2f, 0f);
+        public Vector4 MainForestCamBounds = new Vector4(7.5f, 204f, 3.45f, 12.5f);
 
         NeneshController2D _player;
         NeneshInputReader _input;
@@ -85,6 +85,7 @@ namespace NeneshAdventure.World
         {
             _levelEnded = false;
             Time.timeScale = 1f;
+            BossProjectile2D.ClearAllActive();
             var session = GameSessionState.Instance;
             Vector3 spawn = session.HasCheckpoint ? session.ActiveCheckpointPosition : DefaultSpawnPosition;
 

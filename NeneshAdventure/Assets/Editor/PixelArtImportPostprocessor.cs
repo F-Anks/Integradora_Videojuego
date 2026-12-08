@@ -26,7 +26,13 @@ namespace NeneshAdventure.Editor
             var s = new TextureImporterSettings();
             importer.ReadTextureSettings(s);
 
-            if (p.Contains("/Nenesh/") || p.Contains("/Raider/") || p.Contains("/Archer/") || p.Contains("/Skeleton/") || p.Contains("/NPCs/"))
+            if (p.Contains("Portrait_"))
+            {
+                s.spritePixelsPerUnit = 32f;
+                s.spriteAlignment = (int)SpriteAlignment.Center;
+                s.spriteMeshType = SpriteMeshType.FullRect;
+            }
+            else if (p.Contains("/Nenesh/") || p.Contains("/Raider/") || p.Contains("/Archer/") || p.Contains("/Skeleton/") || p.Contains("/NPCs/"))
             {
                 s.spritePixelsPerUnit = 28f;
                 s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
@@ -49,10 +55,16 @@ namespace NeneshAdventure.Editor
                 s.spritePixelsPerUnit = 32f;
                 s.spriteAlignment = (int)SpriteAlignment.Center;
                 s.spriteMeshType = SpriteMeshType.FullRect;
-                if (p.Contains("UI_BarFrame"))
+                if (p.Contains("UI_BarFrame") || p.Contains("UI_KeycapBadge"))
                     s.spriteBorder = new Vector4(6f, 6f, 6f, 6f);
-                else if (p.Contains("UI_BarFill"))
+                else if (p.Contains("UI_BarFill") || p.Contains("UI_HudMedallion"))
                     s.spriteBorder = Vector4.zero;
+                else if (p.Contains("UI_HeaderRibbon"))
+                    s.spriteBorder = new Vector4(14f, 8f, 14f, 8f);
+                else if (p.Contains("UI_PanelFrame") || p.Contains("UI_BossBannerFrame"))
+                    s.spriteBorder = new Vector4(12f, 12f, 12f, 12f);
+                else if (p.Contains("UI_CardFrame"))
+                    s.spriteBorder = new Vector4(10f, 10f, 10f, 10f);
                 else
                     s.spriteBorder = new Vector4(8f, 8f, 8f, 8f);
             }

@@ -83,9 +83,14 @@ namespace NeneshAdventure.Core
         public Sprite[] SicseHop;
         public Sprite[] NpcBlacksmith;
         public Sprite[] NpcChef;
+        public Sprite PortraitNenesh;
+        public Sprite PortraitBlacksmith;
+        public Sprite PortraitChef;
 
         [Header("Environment & Tiles")]
         public Sprite BgForestSky;
+        public Sprite BgCloudDriftA;
+        public Sprite BgCloudDriftB;
         public Sprite BgMountainRidgeFar;
         public Sprite BgForestTreesFar;
         public Sprite BgForestTreesMid;
@@ -113,6 +118,9 @@ namespace NeneshAdventure.Core
         public Sprite PropSignpost;
         public Sprite PropArenaTotem;
         public Sprite PropStalactite;
+        public Sprite PropStalagmite;
+        public Sprite PropCliffSupport;
+        public Sprite[] PropThornBramble;
         public Sprite PropWoodenSupport;
         public Sprite PropCrystalCluster;
 
@@ -148,6 +156,9 @@ namespace NeneshAdventure.Core
         public Sprite UiBossBannerFrame;
         public Sprite UiBarFrame;
         public Sprite UiBarFillWhite;
+        public Sprite UiHeaderRibbon;
+        public Sprite UiHudMedallion;
+        public Sprite UiKeycapBadge;
 
         [Header("Icons & UI")]
         public Sprite UiTitleLogo;

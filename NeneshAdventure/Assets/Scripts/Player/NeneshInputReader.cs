@@ -1,16 +1,18 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using NeneshAdventure.Core;
 
 namespace NeneshAdventure.Player
 {
     /// <summary>
-    /// Reads InputSystem_Actions (Player action map) with direct Keyboard fallback.
-    /// Jump is strictly Space (plus Gamepad South); Move is A/D or Arrow keys;
-    /// Attack = X, Block/Parry = C, Dash = Shift, Interact = E, Inventory = Tab/I, Pause = ESC.
+    /// Reads customizable keyboard bindings via ControlBindingsManager with Gamepad fallback.
+    /// Arrow keys always remain active alongside MoveLeft/MoveRight bindings; Escape pauses.
     /// </summary>
     public class NeneshInputReader : MonoBehaviour
     {
         public InputActionAsset ActionsAsset;
+
+        public static bool SuppressGameplayInputForRebind { get; set; }
 
         InputAction _move;
         InputAction _jump;
@@ -18,8 +20,6 @@ namespace NeneshAdventure.Player
         InputAction _block;
         InputAction _dash;
         InputAction _interact;
-        InputAction _inventory;
-        InputAction _pause;
 
         public float MoveX { get; private set; }
         public bool JumpPressed { get; private set; }
@@ -48,8 +48,6 @@ namespace NeneshAdventure.Player
                     _block = map.FindAction("Block");
                     _dash = map.FindAction("Dash");
                     _interact = map.FindAction("Interact");
-                    _inventory = map.FindAction("Inventory");
-                    _pause = map.FindAction("Pause");
                     map.Enable();
                 }
             }
@@ -66,10 +64,17 @@ namespace NeneshAdventure.Player
 
         void Update()
         {
-            var kb = Keyboard.current;
+            if (SuppressGameplayInputForRebind)
+            {
+                ClearAll();
+                return;
+            }
 
-            PausePressed = (_pause != null && _pause.WasPressedThisFrame()) || (kb != null && kb.escapeKey.wasPressedThisFrame);
-            InventoryPressed = (_inventory != null && _inventory.WasPressedThisFrame()) || (kb != null && (kb.tabKey.wasPressedThisFrame || kb.iKey.wasPressedThisFrame));
+            var kb = Keyboard.current;
+            var gp = Gamepad.current;
+
+            PausePressed = (kb != null && kb.escapeKey.wasPressedThisFrame) || (gp != null && gp.startButton.wasPressedThisFrame);
+            InventoryPressed = ControlBindingsManager.WasPressedThisFrame(GameAction.Inventory) || (kb != null && kb.iKey.wasPressedThisFrame);
 
             if (GameplayBlocked)
             {
@@ -85,22 +90,36 @@ namespace NeneshAdventure.Player
                 return;
             }
 
-            float mx = _move != null ? _move.ReadValue<Vector2>().x : 0f;
-            if (Mathf.Approximately(mx, 0f) && kb != null)
-            {
-                if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) mx -= 1f;
-                if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) mx += 1f;
-            }
+            float mx = 0f;
+            if (ControlBindingsManager.IsPressed(GameAction.MoveLeft) || (kb != null && kb.leftArrowKey.isPressed)) mx -= 1f;
+            if (ControlBindingsManager.IsPressed(GameAction.MoveRight) || (kb != null && kb.rightArrowKey.isPressed)) mx += 1f;
+            if (Mathf.Approximately(mx, 0f) && gp != null)
+                mx = gp.leftStick.x.ReadValue();
             MoveX = Mathf.Clamp(mx, -1f, 1f);
 
-            JumpPressed = (_jump != null && _jump.WasPressedThisFrame()) || (kb != null && kb.spaceKey.wasPressedThisFrame);
-            JumpReleased = (_jump != null && _jump.WasReleasedThisFrame()) || (kb != null && kb.spaceKey.wasReleasedThisFrame);
-            AttackPressed = (_attack != null && _attack.WasPressedThisFrame()) || (kb != null && kb.xKey.wasPressedThisFrame);
-            BlockPressed = (_block != null && _block.WasPressedThisFrame()) || (kb != null && kb.cKey.wasPressedThisFrame);
-            BlockHeld = (_block != null && _block.IsPressed()) || (kb != null && kb.cKey.isPressed);
-            DashPressed = (_dash != null && _dash.WasPressedThisFrame()) || (kb != null && (kb.leftShiftKey.wasPressedThisFrame || kb.rightShiftKey.wasPressedThisFrame));
-            InteractPressed = (_interact != null && _interact.WasPressedThisFrame()) || (kb != null && kb.eKey.wasPressedThisFrame);
-            QuickHealPressed = kb != null && kb.qKey.wasPressedThisFrame;
+            JumpPressed = ControlBindingsManager.WasPressedThisFrame(GameAction.Jump) || (gp != null && gp.buttonSouth.wasPressedThisFrame);
+            JumpReleased = ControlBindingsManager.WasReleasedThisFrame(GameAction.Jump) || (gp != null && gp.buttonSouth.wasReleasedThisFrame);
+            AttackPressed = ControlBindingsManager.WasPressedThisFrame(GameAction.Attack) || (gp != null && gp.buttonWest.wasPressedThisFrame);
+            BlockPressed = ControlBindingsManager.WasPressedThisFrame(GameAction.Block) || (gp != null && gp.leftShoulder.wasPressedThisFrame);
+            BlockHeld = ControlBindingsManager.IsPressed(GameAction.Block) || (gp != null && gp.leftShoulder.isPressed);
+            DashPressed = ControlBindingsManager.WasPressedThisFrame(GameAction.Dash) || (gp != null && gp.buttonEast.wasPressedThisFrame);
+            InteractPressed = ControlBindingsManager.WasPressedThisFrame(GameAction.Interact) || (gp != null && gp.buttonNorth.wasPressedThisFrame);
+            QuickHealPressed = ControlBindingsManager.WasPressedThisFrame(GameAction.QuickHeal) || (gp != null && gp.dpad.up.wasPressedThisFrame);
+        }
+
+        void ClearAll()
+        {
+            MoveX = 0f;
+            JumpPressed = false;
+            JumpReleased = false;
+            AttackPressed = false;
+            BlockPressed = false;
+            BlockHeld = false;
+            DashPressed = false;
+            InteractPressed = false;
+            QuickHealPressed = false;
+            InventoryPressed = false;
+            PausePressed = false;
         }
     }
 }

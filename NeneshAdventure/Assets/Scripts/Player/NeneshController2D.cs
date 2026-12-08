@@ -57,6 +57,7 @@ namespace NeneshAdventure.Player
         float _dashAfterimageTimer;
         float _footstepTimer;
         float _hurtTimer;
+        float _blockRecoilTimer;
         float _landTimer;
         float _healTimer;
         int _facing = 1;
@@ -153,6 +154,7 @@ namespace NeneshAdventure.Player
 
             if (_dashCooldownTimer > 0f) _dashCooldownTimer -= Time.deltaTime;
             if (_hurtTimer > 0f) _hurtTimer -= Time.deltaTime;
+            if (_blockRecoilTimer > 0f) _blockRecoilTimer -= Time.deltaTime;
             if (_landTimer > 0f) _landTimer -= Time.deltaTime;
             if (_healTimer > 0f) _healTimer -= Time.deltaTime;
 
@@ -250,9 +252,14 @@ namespace NeneshAdventure.Player
 
             _rb.gravityScale = _rb.linearVelocity.y < -0.2f ? BaseGravityScale * FallGravityMultiplier : BaseGravityScale;
             if (_hurtTimer > 0.08f) return;
+            if (_blockRecoilTimer > 0f)
+            {
+                _rb.linearVelocity = new Vector2(Mathf.MoveTowards(_rb.linearVelocity.x, 0f, 18f * Time.fixedDeltaTime), _rb.linearVelocity.y);
+                return;
+            }
 
             float moveX = _input != null ? _input.MoveX : 0f;
-            float blockMul = (_combat != null && _combat.IsBlocking) ? 0.35f : 1f;
+            float blockMul = (_combat != null && _combat.IsBlockingVisual) ? 0.35f : 1f;
             float targetVx = moveX * MoveSpeed * blockMul;
             float accel = _isGrounded ? GroundAccel : AirAccel;
             float vx = Mathf.MoveTowards(_rb.linearVelocity.x, targetVx, accel * Time.fixedDeltaTime);
@@ -327,6 +334,19 @@ namespace NeneshAdventure.Player
             return true;
         }
 
+        public void ApplyBlockPushback(float attackerX)
+        {
+            if (_rb == null) _rb = GetComponent<Rigidbody2D>();
+            if (!Mathf.Approximately(attackerX, transform.position.x))
+            {
+                _facing = attackerX >= transform.position.x ? 1 : -1;
+                _anim?.SetFacingRight(_facing > 0);
+            }
+            _blockRecoilTimer = 0.12f;
+            if (_rb != null)
+                _rb.linearVelocity = new Vector2(-_facing * 3.6f, Mathf.Min(_rb.linearVelocity.y, 0f));
+        }
+
         void HandleDamaged(DamageInfo info)
         {
             _hurtTimer = 0.22f;
@@ -374,7 +394,7 @@ namespace NeneshAdventure.Player
                     _anim.Play(_combat.ComboStep == 2 ? "Attack2" : "Attack");
                     return;
                 }
-                if (_combat.IsBlocking) { _anim.Play("Block"); return; }
+                if (_combat.IsBlockingVisual) { _anim.Play("Block"); return; }
             }
 
             if (!_isGrounded)

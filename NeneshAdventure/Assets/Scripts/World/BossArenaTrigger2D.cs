@@ -102,7 +102,8 @@ namespace NeneshAdventure.World
             }
 
             // 2. Pan camera toward Great Wolf's cliff perch
-            cam?.FocusCinematicPoint(new Vector2(184.5f, 4.8f), 5.3f);
+            float cliffX = Boss != null ? Boss.transform.position.x - 2.5f : 188f;
+            cam?.FocusCinematicPoint(new Vector2(cliffX, 4.6f), 5.3f);
             yield return new WaitForSeconds(0.55f);
 
             // 3. Great Wolf leaps from cliff, slams onto arena, and lets out a 3-ring roar
@@ -114,8 +115,10 @@ namespace NeneshAdventure.World
             ui?.ShowBossHud(true, Boss.CurrentHp, Boss.MaxHp);
             ui?.ShowBossIntroSplash(false);
 
-            // 5. Frame entire arena and release player controls
-            cam?.LockToArena(ArenaCameraCenter, ArenaOrthoSize);
+            // 5. Clamped Arena Camera bounds (player NEVER disappears off-screen at left/right gates!)
+            float lx = LeftGate != null ? LeftGate.transform.position.x : 162f;
+            float rx = RightGate != null ? RightGate.transform.position.x : 196f;
+            cam?.LockToArenaBounds(lx, rx, 0f, Mathf.Min(ArenaOrthoSize, 6.3f));
             if (input != null) input.GameplayBlocked = false;
             Boss.StartEncounter();
             _introCo = null;
@@ -129,6 +132,7 @@ namespace NeneshAdventure.World
 
         void HandleBossDefeated()
         {
+            BossProjectile2D.ClearAllActive();
             StartCoroutine(VictoryGateSequence());
         }
 
@@ -167,6 +171,7 @@ namespace NeneshAdventure.World
                 _introCo = null;
             }
             _triggered = false;
+            BossProjectile2D.ClearAllActive();
             if (LeftGate != null)
             {
                 LeftGate.transform.position = _leftGateClosedPos;

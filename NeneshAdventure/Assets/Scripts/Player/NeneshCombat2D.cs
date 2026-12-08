@@ -10,8 +10,8 @@ using NeneshAdventure.World;
 namespace NeneshAdventure.Player
 {
     /// <summary>
-    /// Handles Nenesh's 2-hit Stick combo attack (X), Barrel-Lid Block (hold C),
-    /// and Timed Parry (tap C right before impact -> 0 damage, golden spark, floating ¡PARRY!, stuns attacker).
+    /// Handles Nenesh's 2-hit Stick combo attack, full-negation Barrel-Lid Shield Block
+    /// with Guard Stamina + cyan shield spark + ¡BLOQUEO! popup, and Timed Parry (0 stamina cost + reflect/stun).
     /// </summary>
     [RequireComponent(typeof(HealthComponent))]
     [RequireComponent(typeof(NeneshController2D))]
@@ -19,15 +19,22 @@ namespace NeneshAdventure.Player
     {
         public int AttackDamage = 25;
         public int ComboSecondDamage = 32;
-        public float AttackDuration = 0.22f;
+        public float AttackDuration = 0.26f;
         public float AttackCooldown = 0.26f;
         public Vector2 AttackOffset = new Vector2(1.15f, 0.9f);
         public Vector2 AttackBoxSize = new Vector2(1.6f, 1.3f);
 
-        public float ParryWindowSeconds = 0.24f;
-        public float ParryCooldownSeconds = 0.40f;
+        public float ParryWindowSeconds = 0.28f;
+        public float ParryCooldownSeconds = 0.35f;
+
+        [Header("Shield Guard")]
+        public float MaxGuardStamina = 100f;
+        public float GuardStamina { get; private set; } = 100f;
+        public float GuardRatio => MaxGuardStamina > 0f ? Mathf.Clamp01(GuardStamina / MaxGuardStamina) : 1f;
+        public bool IsGuardBroken => _guardBreakTimer > 0f;
 
         public event Action OnPerfectParry;
+        public event Action OnShieldBlocked;
 
         NeneshInputReader _input;
         NeneshController2D _ctrl;
@@ -42,12 +49,15 @@ namespace NeneshAdventure.Player
         float _parryWindowTimer;
         float _parryCooldownTimer;
         float _parryFlashTimer;
+        float _guardBreakTimer;
+        float _blockVisualTimer;
         bool _isBlocking;
         int _comboStep = 1;
         int _activeDamage = 25;
 
         public bool IsAttacking => _attackTimer > 0f;
         public bool IsBlocking => _isBlocking;
+        public bool IsBlockingVisual => _isBlocking || _blockVisualTimer > 0f;
         public bool IsParryFlashActive => _parryFlashTimer > 0f;
         public int ComboStep => _comboStep;
 
@@ -57,6 +67,7 @@ namespace NeneshAdventure.Player
             _ctrl = GetComponent<NeneshController2D>();
             _health = GetComponent<HealthComponent>();
             _anim = GetComponent<SpriteFrameAnimator2D>();
+            GuardStamina = MaxGuardStamina;
 
             BuildMeleeHitbox();
             _health.InterceptDamage = InterceptIncomingDamage;
@@ -91,6 +102,13 @@ namespace NeneshAdventure.Player
             if (_parryWindowTimer > 0f) _parryWindowTimer -= Time.deltaTime;
             if (_parryCooldownTimer > 0f) _parryCooldownTimer -= Time.deltaTime;
             if (_parryFlashTimer > 0f) _parryFlashTimer -= Time.deltaTime;
+            if (_blockVisualTimer > 0f) _blockVisualTimer -= Time.deltaTime;
+
+            if (_guardBreakTimer > 0f)
+            {
+                _guardBreakTimer -= Time.deltaTime;
+                if (_guardBreakTimer <= 0f) GuardStamina = 48f;
+            }
 
             if (_attackTimer > 0f)
             {
@@ -121,12 +139,15 @@ namespace NeneshAdventure.Player
 
             if (_input == null) return;
 
-            if (_input.BlockPressed && _parryCooldownTimer <= 0f && !IsAttacking && !_ctrl.IsDashing)
+            if (_input.BlockPressed && _parryCooldownTimer <= 0f && !IsAttacking && !_ctrl.IsDashing && _guardBreakTimer <= 0f)
             {
                 _parryWindowTimer = ParryWindowSeconds;
                 _parryCooldownTimer = ParryCooldownSeconds;
             }
-            _isBlocking = _input.BlockHeld && !IsAttacking && !_ctrl.IsDashing;
+            _isBlocking = _input.BlockHeld && !IsAttacking && !_ctrl.IsDashing && _guardBreakTimer <= 0f;
+
+            if (!_isBlocking && _guardBreakTimer <= 0f)
+                GuardStamina = Mathf.Min(MaxGuardStamina, GuardStamina + 38f * Time.deltaTime);
 
             if (_input.AttackPressed && _attackCooldownTimer <= 0f && !_ctrl.IsDashing && !_isBlocking)
             {
@@ -181,12 +202,14 @@ namespace NeneshAdventure.Player
         {
             if (_ctrl.IsDashing) return DamageResult.Ignored;
 
-            if (info.IsParryable && _parryWindowTimer > 0f)
+            if (info.IsParryable && _parryWindowTimer > 0f && _guardBreakTimer <= 0f)
             {
                 _parryWindowTimer = 0f;
                 _parryFlashTimer = 0.28f;
+                GuardStamina = Mathf.Min(MaxGuardStamina, GuardStamina + 30f);
+                _ctrl.ApplyBlockPushback(info.Origin.x);
                 _anim.TriggerFlash(Palette.ComicYellow, 0.24f);
-                SpawnParrySpark();
+                SpawnShieldImpactSpark(Palette.ComicYellow, 1.65f);
                 GameAudioManager.Instance.PlaySfx(SfxKind.Parry);
                 FloatingText2D.Spawn(transform.position + Vector3.up * 2.1f, LocalizationTable.Get("hud_parry_short"), Palette.ComicYellow, 6.2f);
                 WorldVfxPool2D.Instance?.EmitBurst(transform.position + new Vector3(_ctrl.Facing * 0.7f, 1.0f, 0f), Palette.ComicYellow, 16, 5.5f, 0.17f);
@@ -197,28 +220,51 @@ namespace NeneshAdventure.Player
                 return DamageResult.Parried;
             }
 
-            if (_isBlocking)
+            if ((_isBlocking || _parryWindowTimer > 0f) && _guardBreakTimer <= 0f)
             {
+                _blockVisualTimer = 0.28f;
+                _ctrl.ApplyBlockPushback(info.Origin.x);
+                float cost = _parryWindowTimer > 0f ? 8f : 24f;
+                GuardStamina = Mathf.Max(0f, GuardStamina - cost);
+
+                Color guardCyan = new Color(0.56f, 0.92f, 1f, 1f);
                 GameAudioManager.Instance.PlaySfx(SfxKind.Block);
-                _anim.TriggerFlash(Palette.UiCream, 0.12f);
-                WorldVfxPool2D.Instance?.EmitBurst(transform.position + new Vector3(_ctrl.Facing * 0.65f, 0.9f, 0f), Palette.UiCream, 6, 3.0f, 0.12f);
+                _anim.TriggerFlash(guardCyan, 0.15f);
+                SpawnShieldImpactSpark(guardCyan, 1.25f);
+                WorldVfxPool2D.Instance?.EmitBurst(transform.position + new Vector3(_ctrl.Facing * 0.65f, 0.95f, 0f), guardCyan, 10, 3.8f, 0.14f);
+                var cam = FindAnyObjectByType<CameraFollow2D>();
+                cam?.TriggerShake(0.09f, 0.08f);
+
+                if (GuardStamina <= 0.5f)
+                {
+                    _guardBreakTimer = 0.85f;
+                    _isBlocking = false;
+                    FloatingText2D.Spawn(transform.position + Vector3.up * 2.0f, LocalizationTable.Get("hud_guard_break"), Palette.AccentComic, 5.6f);
+                }
+                else
+                {
+                    FloatingText2D.Spawn(transform.position + Vector3.up * 2.0f, LocalizationTable.Get("hud_block_short"), guardCyan, 5.6f);
+                }
+
+                OnShieldBlocked?.Invoke();
                 return DamageResult.Blocked;
             }
 
             return null;
         }
 
-        void SpawnParrySpark()
+        void SpawnShieldImpactSpark(Color tint, float scale)
         {
             var cat = SpriteCatalog.Load();
             if (cat == null || cat.VfxParrySpark == null) return;
-            var go = new GameObject("ParrySparkVfx");
+            var go = new GameObject("ShieldImpactSparkVfx");
             go.transform.position = transform.position + new Vector3(_ctrl.Facing * 0.75f, 0.95f, Sorting2DHelper.OrderToZ(Sorting2DHelper.BandVfx, 4));
-            go.transform.localScale = Vector3.one * 1.6f;
+            go.transform.localScale = Vector3.one * scale;
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = cat.VfxParrySpark;
+            sr.color = tint;
             Sorting2DHelper.ApplyOrder(sr, Sorting2DHelper.BandVfx, 4);
-            Destroy(go, 0.24f);
+            Destroy(go, 0.22f);
         }
 
         static IEnumerator HitstopRoutine(float seconds)

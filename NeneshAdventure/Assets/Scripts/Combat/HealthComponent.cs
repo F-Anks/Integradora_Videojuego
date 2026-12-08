@@ -71,8 +71,7 @@ namespace NeneshAdventure.Combat
                     }
                     if (intercepted.Value == DamageResult.Blocked)
                     {
-                        int chip = Mathf.Max(1, Mathf.RoundToInt(info.Amount * 0.25f));
-                        ApplyDamage(chip, info);
+                        GrantInvulnerability(0.20f);
                         return DamageResult.Blocked;
                     }
                     if (intercepted.Value == DamageResult.Ignored)
@@ -84,6 +83,21 @@ namespace NeneshAdventure.Combat
 
             ApplyDamage(info.Amount, info);
             return DamageResult.Damaged;
+        }
+
+        public void TakeEnvironmentalDamage(int amount, Vector2 knockback)
+        {
+            if (IsDead || ExternalInvulnerable) return;
+            var info = new DamageInfo
+            {
+                Amount = Mathf.Max(1, amount),
+                Knockback = knockback,
+                Origin = transform.position,
+                IsParryable = false,
+                Attacker = null
+            };
+            ApplyDamage(info.Amount, info);
+            GrantInvulnerability(0.75f);
         }
 
         void ApplyDamage(int amount, DamageInfo info)

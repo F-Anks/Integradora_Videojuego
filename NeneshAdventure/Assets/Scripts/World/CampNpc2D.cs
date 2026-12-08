@@ -64,12 +64,12 @@ namespace NeneshAdventure.World
                     GameAudioManager.Instance.PlaySfx(SfxKind.CookSizzle);
                     WorldVfxPool2D.Instance?.EmitBurst(transform.position + Vector3.up * 1.1f, Palette.BrassGold, 10, 3.0f, 0.14f);
                     FloatingText2D.Spawn(transform.position + Vector3.up * 2.1f, LocalizationTable.Get("cook_done_short"), Palette.BrassGold, 5.4f);
-                    ui?.ShowToast(LocalizationTable.Get("npc_chef_cooked"));
+                    ui?.ShowNpcDialogue(Kind, "npc_chef_cooked", transform);
                 }
                 else
                 {
                     GameAudioManager.Instance.PlaySfx(SfxKind.UiClick);
-                    ui?.ShowToast(LocalizationTable.Get("npc_chef_tip"));
+                    ui?.ShowNpcDialogue(Kind, "npc_chef_tip", transform);
                 }
             }
             else
@@ -77,7 +77,7 @@ namespace NeneshAdventure.World
                 GameAudioManager.Instance.PlaySfx(SfxKind.UiClick);
                 string key = (_tipIdx % 2 == 0) ? "npc_smith_tip1" : "npc_smith_tip2";
                 _tipIdx++;
-                ui?.ShowToast(LocalizationTable.Get(key));
+                ui?.ShowNpcDialogue(Kind, key, transform);
             }
         }
     }

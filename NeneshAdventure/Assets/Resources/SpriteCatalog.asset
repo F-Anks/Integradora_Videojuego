@@ -239,7 +239,12 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 5891735c8ee544c45bf4c0329dc3bb0d, type: 3}
   - {fileID: 21300000, guid: d3106c1ffa3c7ab488bbd59565d567ca, type: 3}
   - {fileID: 21300000, guid: ff13f8459aa613c4093dc51a30aee0d1, type: 3}
+  PortraitNenesh: {fileID: 21300000, guid: 3ee40cf174257d74794dcce6212b6cfe, type: 3}
+  PortraitBlacksmith: {fileID: 21300000, guid: 3ed7fc7b872618f4096a98d8d0f918d1, type: 3}
+  PortraitChef: {fileID: 21300000, guid: 8158e9e759d98f94c8b5268a699b6dc4, type: 3}
   BgForestSky: {fileID: 21300000, guid: 7d79e7489f92a0f499bbef3e4744d663, type: 3}
+  BgCloudDriftA: {fileID: 21300000, guid: 2a9b02c705123984bb6ccc58fdbd3155, type: 3}
+  BgCloudDriftB: {fileID: 21300000, guid: 1e9cdec926488f543a356d14dadb957e, type: 3}
   BgMountainRidgeFar: {fileID: 21300000, guid: f953553bbb274444a95e034cb179257a, type: 3}
   BgForestTreesFar: {fileID: 21300000, guid: 2786058721f7ff64c9ef721668f735fe, type: 3}
   BgForestTreesMid: {fileID: 21300000, guid: 0f49e4ac29b97f94dbae8e64ce0f729a, type: 3}
@@ -276,6 +281,12 @@ MonoBehaviour:
   PropSignpost: {fileID: 21300000, guid: 9f9ae983ca0b82d429d80de04fb41268, type: 3}
   PropArenaTotem: {fileID: 21300000, guid: 53133cd269c121e4c92977fda81bd1d8, type: 3}
   PropStalactite: {fileID: 21300000, guid: a3b89d18598f71647ae146ca006a6020, type: 3}
+  PropStalagmite: {fileID: 21300000, guid: e5f1157225cc9e44ca80f933bd35ae99, type: 3}
+  PropCliffSupport: {fileID: 21300000, guid: 12c24c6986e1a334ba71a32e2dda92eb, type: 3}
+  PropThornBramble:
+  - {fileID: 21300000, guid: d25b435acae12f94b816418d51db5b9e, type: 3}
+  - {fileID: 21300000, guid: 5cb0a2611315c504f921619e387eef0d, type: 3}
+  - {fileID: 21300000, guid: 7b8c7979d1536d343bf989eb40fc6641, type: 3}
   PropWoodenSupport: {fileID: 21300000, guid: f5e956a347ba7f648be808395994d20f, type: 3}
   PropCrystalCluster: {fileID: 21300000, guid: bf8b1d9189f0bd042b3f2cc9bff5c8ce, type: 3}
   PropOreCoal: {fileID: 21300000, guid: 159e26486a8d41749a8bf5285aeadbf1, type: 3}
@@ -319,6 +330,9 @@ MonoBehaviour:
   UiBossBannerFrame: {fileID: 21300000, guid: 15e25ee1c8abef840bf06ebd82a33bdf, type: 3}
   UiBarFrame: {fileID: 21300000, guid: 5c4fe025053b15f42983d1d3f2f9dfb4, type: 3}
   UiBarFillWhite: {fileID: 21300000, guid: 1bcbeff8c4c2aa840b3ca92dd58f55d4, type: 3}
+  UiHeaderRibbon: {fileID: 21300000, guid: 6bd51f02c0e94c341bf1bbaadf03e9b7, type: 3}
+  UiHudMedallion: {fileID: 21300000, guid: 08bbb337e497f80419f072f92f455567, type: 3}
+  UiKeycapBadge: {fileID: 21300000, guid: 6a1c8f29052b45b45a5d7a7c25e4fd51, type: 3}
   UiTitleLogo: {fileID: 21300000, guid: 9da704143b81e354baa14c66f9cee41d, type: 3}
   IconHeart: {fileID: 21300000, guid: 97d89d89243b3fd4a8ac13cad3350900, type: 3}
   IconDash: {fileID: 21300000, guid: 2897d4243fce3e04681e6b57268ee13c, type: 3}

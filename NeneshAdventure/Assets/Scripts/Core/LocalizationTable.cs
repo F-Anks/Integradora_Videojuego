@@ -88,6 +88,26 @@ namespace NeneshAdventure.Core
             ["hud_checkpoint_saved"] = new[] { "¡Hoguera encendida! Punto de control guardado.", "Campfire lit! Checkpoint saved.", "焚き火を灯した！チェックポイント保存。", "Lagerfeuer entzündet! Speicherpunkt aktiv." },
             ["hud_parry_nice"] = new[] { "¡PARRY PERFECTO!", "PERFECT PARRY!", "パーフェクトパリィ！", "PERFEKTER PARRY!" },
             ["hud_parry_short"] = new[] { "¡PARRY!", "PARRY!", "パリィ！", "PARRY!" },
+            ["hud_block_short"] = new[] { "¡BLOQUEO!", "BLOCKED!", "ガード！", "GEBLOCKT!" },
+            ["hud_guard_break"] = new[] { "¡GUARDIA ROTA!", "GUARD BROKEN!", "ガードブレイク！", "DECKUNG GEBROCHEN!" },
+            ["hud_guard_lbl"] = new[] { "ESCUDO", "SHIELD", "盾耐久", "SCHILD" },
+            ["npc_smith_name"] = new[] { "HERRERO DE TUPU", "TUPU BLACKSMITH", "トゥプの鍛冶屋", "SCHMIED VON TUPU" },
+            ["npc_chef_name"] = new[] { "COCINERO DE CAMPAÑA", "CAMP CHEF", "野営の料理人", "LAGERKOCH" },
+
+            // Custom Control Rebinding
+            ["bind_header"] = new[] { "PERSONALIZAR CONTROLES", "CUSTOMIZE CONTROLS", "キー設定", "STEUERUNG ANPASSEN" },
+            ["bind_hint"] = new[] { "Haz clic en una tecla para cambiarla ([ESC] cancela)", "Click any keycap to rebind ([ESC] cancels)", "キーをクリックして変更 ([ESC]でキャンセル)", "Taste anklicken zum Ändern ([ESC] bricht ab)" },
+            ["bind_press_key"] = new[] { "PULSA TECLA...", "PRESS KEY...", "キー入力...", "TASTE DRÜCKEN..." },
+            ["bind_reset"] = new[] { "RESTABLECER CONTROLES", "RESET DEFAULTS", "初期設定に戻す", "ZURÜCKSETZEN" },
+            ["act_move_left"] = new[] { "Mover Izquierda", "Move Left", "左へ移動", "Links bewegen" },
+            ["act_move_right"] = new[] { "Mover Derecha", "Move Right", "右へ移動", "Rechts bewegen" },
+            ["act_jump"] = new[] { "Saltar / Doble Salto", "Jump / Double Jump", "ジャンプ / 二段", "Springen / Doppelsprung" },
+            ["act_attack"] = new[] { "Atacar (Combo)", "Melee Attack", "近接攻撃", "Nahkampfangriff" },
+            ["act_block"] = new[] { "Defender / Parry", "Block / Parry", "防御 / パリィ", "Blocken / Parieren" },
+            ["act_dash"] = new[] { "Dash (Invulnerable)", "Dash (i-Frames)", "ダッシュ回避", "Dash (Unverwundbar)" },
+            ["act_interact"] = new[] { "Interactuar / Picar", "Interact / Mine", "調べる / 採掘", "Interagieren / Abbau" },
+            ["act_heal"] = new[] { "Curar Rápido", "Quick Heal", "クイック回復", "Schnellheilung" },
+            ["act_inventory"] = new[] { "Mochila RPG", "RPG Inventory", "バッグ / 装備", "RPG-Inventar" },
 
             // Prompts & NPCs
             ["prompt_checkpoint"] = new[] { "[E] Encender hoguera (Checkpoint)", "[E] Light campfire (Checkpoint)", "[E] 焚き火を灯す", "[E] Lagerfeuer entzünden" },
