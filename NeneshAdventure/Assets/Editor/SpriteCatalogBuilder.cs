@@ -242,6 +242,56 @@ namespace NeneshAdventure.Editor
                 LoadOne("Icons/Card_Biome6_Fortaleza")
             };
 
+            // ===== Level 4: Montaña =====
+            cat.YetiIdle = LoadSeq("Yeti/Yeti_Idle", 4);
+            cat.YetiWalk = LoadSeq("Yeti/Yeti_Walk", 6);
+            cat.YetiRoar = LoadSeq("Yeti/Yeti_Roar", 3);
+            cat.YetiPound = LoadSeq("Yeti/Yeti_Pound", 3);
+            cat.YetiPoundRecover = LoadSeq("Yeti/Yeti_PoundRecover", 1);
+            cat.YetiThrowWindup = LoadSeq("Yeti/Yeti_ThrowWindup", 3);
+            cat.YetiThrow = LoadSeq("Yeti/Yeti_Throw", 3);
+            cat.YetiStagger = LoadSeq("Yeti/Yeti_Stagger", 2);
+            cat.SnowWolfIdle = LoadSeq("SnowWolf/SnowWolf_Idle", 4);
+            cat.SnowWolfRun = LoadSeq("SnowWolf/SnowWolf_Run", 6);
+            cat.SnowWolfTelegraph = LoadSeq("SnowWolf/SnowWolf_Telegraph", 3);
+            cat.SnowWolfLunge = LoadSeq("SnowWolf/SnowWolf_Lunge", 4);
+            cat.IceGoblinIdle = LoadSeq("IceGoblin/IceGoblin_Idle", 4);
+            cat.IceGoblinWalk = LoadSeq("IceGoblin/IceGoblin_Walk", 6);
+            cat.IceGoblinTelegraph = LoadSeq("IceGoblin/IceGoblin_Telegraph", 2);
+            cat.IceGoblinAttack = LoadSeq("IceGoblin/IceGoblin_Attack", 3);
+            cat.IceGoblinThrow = LoadSeq("IceGoblin/IceGoblin_Throw", 3);
+            cat.IceGoblinStagger = LoadSeq("IceGoblin/IceGoblin_Stagger", 1);
+            cat.BgSnowSky = LoadOne("Environment/Bg_SnowSky");
+            cat.BgSnowPeaksFar = LoadOne("Environment/Bg_SnowPeaksFar");
+            cat.BgSnowPinesMid = LoadOne("Environment/Bg_SnowPinesMid");
+            cat.BgSnowMist = LoadOne("Environment/Bg_SnowMist");
+            cat.FgSnowDrift = LoadOne("Environment/Fg_SnowDrift");
+            cat.TileSnowGround = LoadOne("Environment/Tile_SnowGround");
+            cat.TileSnowSubRock = LoadOne("Environment/Tile_SnowSubRock");
+            cat.TileIceFloor = LoadOne("Environment/Tile_IceFloor");
+            cat.TileIcePlatform = LoadOne("Environment/Tile_IcePlatform");
+            cat.TileSnowWoodPlatform = LoadOne("Environment/Tile_SnowWoodPlatform");
+            cat.TileIceCaveRock = LoadOne("Environment/Tile_IceCaveRock");
+            cat.TileIceCaveWall = LoadOne("Environment/Tile_IceCaveWall");
+            cat.PropSnowPine = LoadOne("Environment/Prop_SnowPine");
+            cat.PropSnowPineSmall = LoadOne("Environment/Prop_SnowPineSmall");
+            cat.PropSnowRock = LoadOne("Environment/Prop_SnowRock");
+            cat.PropIceCrystal = LoadOne("Environment/Prop_IceCrystal");
+            cat.PropFrozenLog = LoadOne("Environment/Prop_FrozenLog");
+            cat.PropSnowman = LoadOne("Environment/Prop_Snowman");
+            cat.PropMountainCabin = LoadOne("Environment/Prop_MountainCabin");
+            cat.PropSnowSignpost = LoadOne("Environment/Prop_SnowSignpost");
+            cat.PropIceArch = LoadOne("Environment/Prop_IceArch");
+            cat.PropFrozenPillar = LoadOne("Environment/Prop_FrozenPillar");
+            cat.PropSnowCliffSupport = LoadOne("Environment/Prop_SnowCliffSupport");
+            cat.PropIcicle = LoadOne("Environment/Prop_Icicle");
+            cat.PropIcicleCluster = LoadOne("Environment/Prop_IcicleCluster");
+            cat.VfxIceSpear = LoadOne("VFX/VFX_IceSpear");
+            cat.VfxIceBoulder = LoadOne("VFX/VFX_IceBoulder");
+            cat.VfxIceBoulderParry = LoadOne("VFX/VFX_IceBoulder_Parry");
+            cat.VfxIceShockwave = LoadOne("VFX/VFX_IceShockwave");
+            cat.VfxSnowball = LoadOne("VFX/VFX_Snowball");
+
             // ===== Level 3: Desierto =====
             cat.SandManIdle = LoadSeq("SandMan/SandMan_Idle", 4);
             cat.SandManTelegraph = LoadSeq("SandMan/SandMan_Telegraph", 3);

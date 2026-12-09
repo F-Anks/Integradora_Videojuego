@@ -64,6 +64,17 @@ namespace NeneshAdventure.Editor
                 s.spritePixelsPerUnit = 30f;
                 s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
             }
+            else if (p.Contains("/SnowWolf/") || p.Contains("/Yeti/"))
+            {
+                // Level 4 (Montaña): Snow Wolf + Yeti boss (v2 detail density)
+                s.spritePixelsPerUnit = 30f;
+                s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
+            }
+            else if (p.Contains("/IceGoblin/"))
+            {
+                s.spritePixelsPerUnit = 35f;
+                s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
+            }
             else if (p.Contains("/SandMan/"))
             {
                 // Hombre Arena boss: large detailed frames, bottom-center so the sand base sits on the floor

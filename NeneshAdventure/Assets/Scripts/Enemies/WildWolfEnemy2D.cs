@@ -12,6 +12,9 @@ namespace NeneshAdventure.Enemies
     public class WildWolfEnemy2D : EnemyBase2D
     {
         enum State { Patrol, Stalk, Telegraph, Lunge, Recover, Stagger }
+        [Tooltip("Level 4 (Montaña): white Snow Wolf sprites, tougher and faster.")]
+        public bool SnowVariant;
+
         State _state = State.Patrol;
         float _timer;
         Hitbox2D _hitbox;
@@ -26,6 +29,12 @@ namespace NeneshAdventure.Enemies
             GoldDrop = 8;
             BonusDropType = ResourceType.Leather;
             BonusDropAmount = 1;
+            if (SnowVariant)
+            {
+                Health.InitializeHealth(70);
+                MoveSpeed = 5.2f;
+                GoldDrop = 16;
+            }
 
             var hbGo = new GameObject("WolfHitbox");
             hbGo.transform.SetParent(transform, false);
@@ -41,10 +50,11 @@ namespace NeneshAdventure.Enemies
         {
             var cat = SpriteCatalog.Load();
             if (cat == null) return;
-            Anim.RegisterClip("Idle", cat.WildWolfIdle, 6f, true);
-            Anim.RegisterClip("Run", cat.WildWolfRun, 13f, true);
-            Anim.RegisterClip("Telegraph", cat.WildWolfTelegraph, 8f, false);
-            Anim.RegisterClip("Lunge", cat.WildWolfLunge, 10f, false);
+            bool snow = SnowVariant && cat.SnowWolfIdle != null && cat.SnowWolfIdle.Length > 0 && cat.SnowWolfIdle[0] != null;
+            Anim.RegisterClip("Idle", snow ? cat.SnowWolfIdle : cat.WildWolfIdle, 6f, true);
+            Anim.RegisterClip("Run", snow ? cat.SnowWolfRun : cat.WildWolfRun, 13f, true);
+            Anim.RegisterClip("Telegraph", snow ? cat.SnowWolfTelegraph : cat.WildWolfTelegraph, 8f, false);
+            Anim.RegisterClip("Lunge", snow ? cat.SnowWolfLunge : cat.WildWolfLunge, 10f, false);
             Anim.Play("Idle", true);
         }
 

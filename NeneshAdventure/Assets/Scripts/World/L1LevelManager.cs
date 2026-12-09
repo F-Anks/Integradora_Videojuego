@@ -23,9 +23,10 @@ namespace NeneshAdventure.World
         public string AmbientMusicTag = "forest";
         public bool UseSwampAtmosphere;
         public bool UseDesertAtmosphere;
+        public bool UseSnowAtmosphere;
         public string NextLevelLabelKey = "";
 
-        BiomeVfxMode LevelAtmosphere => UseDesertAtmosphere ? BiomeVfxMode.Desert : UseSwampAtmosphere ? BiomeVfxMode.Swamp : BiomeVfxMode.Forest;
+        BiomeVfxMode LevelAtmosphere => UseSnowAtmosphere ? BiomeVfxMode.Snow : UseDesertAtmosphere ? BiomeVfxMode.Desert : UseSwampAtmosphere ? BiomeVfxMode.Swamp : BiomeVfxMode.Forest;
 
         [Header("Localization Keys")]
         public string ZoneBannerKey = "banner_level1";

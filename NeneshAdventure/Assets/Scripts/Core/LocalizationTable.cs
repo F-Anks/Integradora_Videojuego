@@ -217,6 +217,24 @@ namespace NeneshAdventure.Core
             ["victory_replay_l2"] = new[] { "REJUGAR NIVEL 2", "REPLAY LEVEL 2", "レベル2を再プレイ", "LEVEL 2 WIEDERHOLEN" },
             ["victory_next_l2"] = new[] { "CONTINUAR A NIVEL 2: EL PANTANO >>", "CONTINUE TO LEVEL 2: SWAMP >>", "レベル2: 沼地へ進む >>", "WEITER ZU LEVEL 2: SUMPF >>" },
 
+            // ===== Level 4: La Montaña =====
+            ["menu_play_l4"] = new[] { "JUGAR NIVEL 4", "PLAY LEVEL 4", "レベル4をプレイ", "LEVEL 4 SPIELEN" },
+            ["biome_4_desc"] = new[] { "Jefe: Yeti Gigante\nDisponible", "Boss: Giant Yeti\nPlayable", "ボス: 巨大イエティ\nプレイ可能", "Boss: Riesen-Yeti\nSpielbar" },
+            ["banner_level4"] = new[] { "NIVEL 4: EL REFUGIO Y LA MONTAÑA", "LEVEL 4: THE LODGE & THE MOUNTAIN", "レベル4: 山小屋と雪山", "LEVEL 4: DIE HÜTTE & DAS GEBIRGE" },
+            ["banner_ice_cave"] = new[] { "GRUTA DE HIELO — CRISTALES", "ICE GROTTO — CRYSTALS", "氷の洞窟 — 水晶", "EISGROTTE — KRISTALLE" },
+            ["prompt_ice_cave_exit"] = new[] { "[E] Salir a la montaña", "[E] Exit to the mountain", "[E] 雪山へ戻る", "[E] Zum Gebirge zurück" },
+            ["boss4_name"] = new[] { "YETI GIGANTE — TERROR DE LAS CUMBRES", "GIANT YETI — TERROR OF THE PEAKS", "巨大イエティ — 山頂の恐怖", "RIESEN-YETI — SCHRECKEN DER GIPFEL" },
+            ["boss4_splash_sub"] = new[] { "LA FURIA DEL INVIERNO ETERNO", "FURY OF THE ENDLESS WINTER", "終わらぬ冬の怒り", "ZORN DES EWIGEN WINTERS" },
+            ["hud_avalanche"] = new[] { "¡AVALANCHA!", "AVALANCHE!", "雪崩だ！", "LAWINE!" },
+            ["tip_snow_1"] = new[] { "CONSEJO: En el lago congelado resbalas. ¡Frena antes del borde o salta!", "TIP: You slide on the frozen lake. Brake early or jump!", "ヒント: 凍った湖では滑る！早めに止まるかジャンプ！", "TIPP: Auf dem gefrorenen See rutschst du. Früh bremsen oder springen!" },
+            ["tip_snow_2"] = new[] { "CONSEJO: Si un carámbano tiembla sobre ti, ¡aléjate! Cae en un instante.", "TIP: If an icicle shakes above you, move! It drops in an instant.", "ヒント: 頭上のつららが揺れたら離れて！すぐに落ちる！", "TIPP: Wackelt ein Eiszapfen über dir, weg da! Er fällt sofort." },
+            ["defeat_title_l4"] = new[] { "TE CONGELASTE EN LA MONTAÑA", "YOU FROZE ON THE MOUNTAIN", "雪山で凍えてしまった", "AM BERG ERFROREN" },
+            ["victory_title_l4"] = new[] { "¡VICTORIA! LA MONTAÑA ES LIBRE", "VICTORY! THE MOUNTAIN IS FREE", "勝利！雪山は解放された", "SIEG! DER BERG IST FREI" },
+            ["victory_stats_l4"] = new[] { "Tiempo: {0}  |  Enemigos derrotados: {1}  |  Oro total: {2}\nYeti Gigante derrotado — Camino a la Caldera desbloqueado", "Time: {0}  |  Enemies defeated: {1}  |  Total Gold: {2}\nGiant Yeti defeated — Road to the Caldera unlocked", "クリア時間: {0}  |  撃破数: {1}  |  合計ゴールド: {2}\n巨大イエティを撃破 — 火口への道が開通", "Zeit: {0}  |  Besiegte Gegner: {1}  |  Gold: {2}\nRiesen-Yeti besiegt — Weg zur Caldera frei" },
+            ["victory_replay_l4"] = new[] { "REJUGAR NIVEL 4", "REPLAY LEVEL 4", "レベル4を再プレイ", "LEVEL 4 WIEDERHOLEN" },
+            ["victory_next_l4"] = new[] { "CONTINUAR A NIVEL 4: LA MONTAÑA >>", "CONTINUE TO LEVEL 4: MOUNTAIN >>", "レベル4: 雪山へ進む >>", "WEITER ZU LEVEL 4: GEBIRGE >>" },
+            ["prompt_victory_l4"] = new[] { "[E] Camino a la Caldera", "[E] Road to the Caldera", "[E] 火口への道", "[E] Weg zur Caldera" },
+
             // ===== Level 3: El Desierto =====
             ["menu_play_l3"] = new[] { "JUGAR NIVEL 3", "PLAY LEVEL 3", "レベル3をプレイ", "LEVEL 3 SPIELEN" },
             ["biome_3_desc"] = new[] { "Jefe: Hombre Arena\nDisponible", "Boss: Sand Man\nPlayable", "ボス: 砂の巨人\nプレイ可能", "Boss: Sandmann\nSpielbar" },

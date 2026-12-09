@@ -66,6 +66,9 @@ namespace NeneshAdventure.Player
         public float ExternalSpeedMultiplier = 1f;
         /// <summary>Horizontal wind drift applied by environmental hazards (SandstormGust2D). Reset to 0 when the gust ends.</summary>
         public float ExternalWindVx { get; set; }
+
+        /// <summary>Ground grip multiplier (1 = normal). IceFloorZone2D lowers it so Nenesh slides on frozen lakes.</summary>
+        public float ExternalTraction { get; set; } = 1f;
         public bool IsGrounded => _isGrounded;
         public bool IsOnOneWayPlatform => _onOneWayPlatform;
         public bool IsDashing => _dashTimer > 0f;
@@ -273,7 +276,7 @@ namespace NeneshAdventure.Player
             float targetVx = moveX * MoveSpeed * blockMul * Mathf.Clamp(ExternalSpeedMultiplier, 0.35f, 1.5f);
             // Desert sandstorm gusts push Nenesh; bracing (block) resists most of the wind
             targetVx += ExternalWindVx * (blockMul < 1f ? 0.25f : 1f);
-            float accel = _isGrounded ? GroundAccel : AirAccel;
+            float accel = _isGrounded ? GroundAccel * Mathf.Clamp(ExternalTraction, 0.03f, 1f) : AirAccel;
             float vx = Mathf.MoveTowards(_rb.linearVelocity.x, targetVx, accel * Time.fixedDeltaTime);
             _rb.linearVelocity = new Vector2(vx, _rb.linearVelocity.y);
         }

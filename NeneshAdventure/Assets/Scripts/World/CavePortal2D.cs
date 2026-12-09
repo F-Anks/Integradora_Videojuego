@@ -21,6 +21,7 @@ namespace NeneshAdventure.World
         public string ReturnBannerKey = "banner_level1";
         public bool ReturnToSwampAtmosphere;
         public bool ReturnToDesertAtmosphere;
+        public bool ReturnToSnowAtmosphere;
         public string ExitPromptKey = "";
 
         public string PromptKey => EntersCave ? "prompt_cave_enter" : !string.IsNullOrEmpty(ExitPromptKey) ? ExitPromptKey : (ReturnToSwampAtmosphere ? "prompt_swamp_cave_exit" : "prompt_cave_exit");
@@ -51,7 +52,7 @@ namespace NeneshAdventure.World
             if (EntersCave)
                 WorldVfxPool2D.Instance?.SetBiomeAtmosphere(BiomeVfxMode.Cave);
             else
-                WorldVfxPool2D.Instance?.SetBiomeAtmosphere(ReturnToDesertAtmosphere ? BiomeVfxMode.Desert : ReturnToSwampAtmosphere ? BiomeVfxMode.Swamp : BiomeVfxMode.Forest);
+                WorldVfxPool2D.Instance?.SetBiomeAtmosphere(ReturnToSnowAtmosphere ? BiomeVfxMode.Snow : ReturnToDesertAtmosphere ? BiomeVfxMode.Desert : ReturnToSwampAtmosphere ? BiomeVfxMode.Swamp : BiomeVfxMode.Forest);
 
             GameAudioManager.Instance.PlayMusic(EntersCave ? "cave" : ReturnMusicTag);
 

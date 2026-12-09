@@ -238,6 +238,60 @@ namespace NeneshAdventure.Core
         [Header("Biome Cards (1..6)")]
         public Sprite[] BiomeCards;
 
+        [Header("Level 4 — Montaña: Yeti (Boss)")]
+        public Sprite[] YetiIdle;
+        public Sprite[] YetiWalk;
+        public Sprite[] YetiRoar;
+        public Sprite[] YetiPound;
+        public Sprite[] YetiPoundRecover;
+        public Sprite[] YetiThrowWindup;
+        public Sprite[] YetiThrow;
+        public Sprite[] YetiStagger;
+
+        [Header("Level 4 — Montaña: Enemies")]
+        public Sprite[] SnowWolfIdle;
+        public Sprite[] SnowWolfRun;
+        public Sprite[] SnowWolfTelegraph;
+        public Sprite[] SnowWolfLunge;
+        public Sprite[] IceGoblinIdle;
+        public Sprite[] IceGoblinWalk;
+        public Sprite[] IceGoblinTelegraph;
+        public Sprite[] IceGoblinAttack;
+        public Sprite[] IceGoblinThrow;
+        public Sprite[] IceGoblinStagger;
+
+        [Header("Level 4 — Montaña: Environment")]
+        public Sprite BgSnowSky;
+        public Sprite BgSnowPeaksFar;
+        public Sprite BgSnowPinesMid;
+        public Sprite BgSnowMist;
+        public Sprite FgSnowDrift;
+        public Sprite TileSnowGround;
+        public Sprite TileSnowSubRock;
+        public Sprite TileIceFloor;
+        public Sprite TileIcePlatform;
+        public Sprite TileSnowWoodPlatform;
+        public Sprite TileIceCaveRock;
+        public Sprite TileIceCaveWall;
+        public Sprite PropSnowPine;
+        public Sprite PropSnowPineSmall;
+        public Sprite PropSnowRock;
+        public Sprite PropIceCrystal;
+        public Sprite PropFrozenLog;
+        public Sprite PropSnowman;
+        public Sprite PropMountainCabin;
+        public Sprite PropSnowSignpost;
+        public Sprite PropIceArch;
+        public Sprite PropFrozenPillar;
+        public Sprite PropSnowCliffSupport;
+        public Sprite PropIcicle;
+        public Sprite PropIcicleCluster;
+        public Sprite VfxIceSpear;
+        public Sprite VfxIceBoulder;
+        public Sprite VfxIceBoulderParry;
+        public Sprite VfxIceShockwave;
+        public Sprite VfxSnowball;
+
         [Header("Level 3 — Desierto: Hombre Arena (Boss)")]
         public Sprite[] SandManIdle;
         public Sprite[] SandManTelegraph;
