@@ -37,6 +37,7 @@ namespace NeneshAdventure.Enemies
         public override int CurrentHp => Health != null ? Health.CurrentHealth : 0;
         public override int MaxHp => Health != null ? Health.MaxHealth : BossMaxHp;
         public override bool IsEncounterActive => _active;
+        protected override bool IgnoreKnockback => true;
 
         protected override void Awake()
         {

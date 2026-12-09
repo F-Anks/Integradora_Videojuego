@@ -36,7 +36,7 @@ namespace NeneshAdventure.Editor
             Debug.Log($"[Nenesh] Reimported {guids.Length} textures with crisp pixel-art settings.");
         }
 
-        [MenuItem("Nenesh/Build ALL Levels (Catalog + L1 + L2 + L3 + L4 + MainMenu)", false, 1)]
+        [MenuItem("Nenesh/Build ALL Levels (Catalog + L1-L5 + MainMenu)", false, 1)]
         public static void BuildAll()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -45,8 +45,9 @@ namespace NeneshAdventure.Editor
             L2PantanoSceneBuilder.BuildL2PantanoScene();
             L3DesiertoSceneBuilder.BuildL3DesiertoScene();
             L4MontanaSceneBuilder.BuildL4MontanaScene();
+            L5CalderaSceneBuilder.BuildL5CalderaScene();
             MainMenuSceneBuilder.BuildMainMenuScene();
-            Debug.Log("[Nenesh] Campaign rebuilt: L1_Bosque, L2_Pantano, L3_Desierto, L4_Montana and MainMenu.");
+            Debug.Log("[Nenesh] Campaign rebuilt: L1_Bosque, L2_Pantano, L3_Desierto, L4_Montana, L5_Caldera and MainMenu.");
         }
     }
 }

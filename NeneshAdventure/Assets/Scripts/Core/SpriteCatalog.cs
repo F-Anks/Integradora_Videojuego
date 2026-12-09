@@ -241,6 +241,82 @@ namespace NeneshAdventure.Core
         [Header("Level 4 — Montaña: Yeti (Boss)")]
         public Sprite[] YetiIdle;
 
+        [Header("Nenesh — Shield Jump")]
+        public Sprite[] NeneshShieldJump;
+        public Sprite[] NeneshShieldFall;
+        public Sprite[] NeneshShieldLand;
+
+        [Header("Yeti — Air moves")]
+        public Sprite[] YetiJumpCrouch;
+        public Sprite[] YetiJumpRise;
+        public Sprite[] YetiJumpFall;
+        public Sprite[] YetiJumpLand;
+        public Sprite[] YetiAirSlamDive;
+        public Sprite[] YetiAirSlamImpact;
+        public Sprite[] YetiAirIcicle;
+        public Sprite[] YetiAirIcicleLand;
+        public Sprite[] YetiSpin;
+        public Sprite[] YetiSpinLand;
+        public Sprite[] YetiAirDash;
+        public Sprite[] YetiAirDashLand;
+
+        [Header("Level 5 — Caldera: Dragon (Boss)")]
+        public Sprite[] DragonIdle;
+        public Sprite[] DragonLand;
+        public Sprite[] DragonBreathCharge;
+        public Sprite[] DragonBreath;
+        public Sprite[] DragonClaw;
+        public Sprite[] DragonTail;
+        public Sprite[] DragonHurt;
+        public Sprite[] DragonDeath;
+
+        [Header("Level 5 — Caldera: Enemies")]
+        public Sprite[] LavaGoblinIdle;
+        public Sprite[] LavaGoblinWalk;
+        public Sprite[] LavaGoblinTelegraph;
+        public Sprite[] LavaGoblinAttack;
+        public Sprite[] LavaGoblinThrow;
+        public Sprite[] LavaGoblinStagger;
+        public Sprite[] SalamanderIdle;
+        public Sprite[] SalamanderWalk;
+        public Sprite[] SalamanderTelegraph;
+        public Sprite[] SalamanderBreath;
+        public Sprite[] SalamanderStagger;
+        public Sprite[] MagmaGolemIdle;
+        public Sprite[] MagmaGolemWalk;
+        public Sprite[] MagmaGolemTelegraph;
+        public Sprite[] MagmaGolemAttack;
+        public Sprite[] MagmaGolemStagger;
+
+        [Header("Level 5 — Caldera: Environment")]
+        public Sprite BgCalderaSky;
+        public Sprite BgVolcanoFar;
+        public Sprite BgBasaltMid;
+        public Sprite BgAshCloud;
+        public Sprite FgBasaltSpikes;
+        public Sprite TileBasaltGround;
+        public Sprite TileBasaltSub;
+        public Sprite[] TileLava;
+        public Sprite TileBasaltPlatform;
+        public Sprite TileObsidianCaveRock;
+        public Sprite TileObsidianCaveWall;
+        public Sprite PropLavaRock;
+        public Sprite PropObsidianSpire;
+        public Sprite PropCharredTree;
+        public Sprite[] PropLavaFall;
+        public Sprite PropFireVent;
+        public Sprite PropObsidianArch;
+        public Sprite PropDragonStatue;
+        public Sprite PropCalderaCliffSupport;
+        public Sprite PropCalderaSign;
+        public Sprite PropEmberBrazier;
+        public Sprite VfxFireball;
+        public Sprite VfxFireballParry;
+        public Sprite VfxDragonFireball;
+        public Sprite VfxFireWave;
+        public Sprite VfxMeteor;
+        public Sprite[] VfxFirePillar;
+
         [Header("Boss Defeat Animations")]
         public Sprite[] GreatWolfDeath;
         public Sprite[] FrogKingDeath;

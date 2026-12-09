@@ -24,9 +24,10 @@ namespace NeneshAdventure.World
         public bool UseSwampAtmosphere;
         public bool UseDesertAtmosphere;
         public bool UseSnowAtmosphere;
+        public bool UseVolcanoAtmosphere;
         public string NextLevelLabelKey = "";
 
-        BiomeVfxMode LevelAtmosphere => UseSnowAtmosphere ? BiomeVfxMode.Snow : UseDesertAtmosphere ? BiomeVfxMode.Desert : UseSwampAtmosphere ? BiomeVfxMode.Swamp : BiomeVfxMode.Forest;
+        BiomeVfxMode LevelAtmosphere => UseVolcanoAtmosphere ? BiomeVfxMode.Volcano : UseSnowAtmosphere ? BiomeVfxMode.Snow : UseDesertAtmosphere ? BiomeVfxMode.Desert : UseSwampAtmosphere ? BiomeVfxMode.Swamp : BiomeVfxMode.Forest;
 
         [Header("Localization Keys")]
         public string ZoneBannerKey = "banner_level1";

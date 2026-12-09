@@ -10,12 +10,15 @@ namespace NeneshAdventure.Enemies
     /// <summary>
     /// Level 4 Final Boss — Yeti Gigante (Montaña).
     /// Cinematic intro: drops from the cliffs onto the frozen arena and roars.
-    /// Phase 2 (&lt; 50% HP): faster, adds the Charge and the Avalanche.
-    /// Every attack has a readable tell:
-    /// 1) FrostPound    — walks in, raises both fists (!), pounds: ice-spike waves both ways + icicles fall near Nenesh.
-    /// 2) BoulderThrow  — scoops up a chunk of ice and hurls it; the GOLD boulder can be parried back.
-    /// 3) Charge (P2)   — roars, lowers its head and charges across the arena; hitting the wall shakes snowballs loose.
-    /// 4) Avalanche (P2)— roars at the sky: snowballs rain down; dust marks every impact point first.
+    /// The Yeti stays glued to the arena floor except during real jumps (proper arcs that always land).
+    /// Phase 2 (&lt; 50% HP): faster and adds the aerial moves.
+    /// 1) FrostPound      — walks in, raises both fists (!), pounds: ice-spike waves both ways + icicles fall near Nenesh.
+    /// 2) BoulderThrow    — scoops up a chunk of ice and hurls it; the GOLD boulder can be parried back.
+    /// 3) LeapSlam        — crouches, jumps over to Nenesh and dives fist-first: shockwaves on landing.
+    /// 4) AirIcicles (P2) — jumps straight up and throws a fan of icicles down at Nenesh before landing.
+    /// 5) SpinSwipe (P2)  — somersaults forward with a spinning claw (jump over it or dash through).
+    /// 6) AirDash (P2)    — low, long leap across the arena (duck under the wave or jump it).
+    /// 7) Avalanche (P2)  — roars at the sky: snowballs rain down; dust marks every impact point first.
     /// </summary>
     public class YetiBoss2D : BossBase2D
     {
@@ -35,6 +38,8 @@ namespace NeneshAdventure.Enemies
         public override int CurrentHp => Health != null ? Health.CurrentHealth : 0;
         public override int MaxHp => Health != null ? Health.MaxHealth : BossMaxHp;
         public override bool IsEncounterActive => _active;
+        protected override bool IgnoreKnockback => true;
+        bool _airborne;
 
         protected override void Awake()
         {
@@ -88,6 +93,18 @@ namespace NeneshAdventure.Enemies
             Anim.RegisterClip("ThrowWindup", cat.YetiThrowWindup, 7f, false);
             Anim.RegisterClip("Throw", cat.YetiThrow, 12f, false);
             Anim.RegisterClip("Stagger", cat.YetiStagger, 6f, true);
+            Anim.RegisterClip("JumpCrouch", cat.YetiJumpCrouch, 8f, false);
+            Anim.RegisterClip("JumpRise", cat.YetiJumpRise, 8f, false);
+            Anim.RegisterClip("JumpFall", cat.YetiJumpFall, 8f, true);
+            Anim.RegisterClip("JumpLand", cat.YetiJumpLand, 8f, false);
+            Anim.RegisterClip("SlamDive", cat.YetiAirSlamDive, 10f, false);
+            Anim.RegisterClip("SlamImpact", cat.YetiAirSlamImpact, 9f, false);
+            Anim.RegisterClip("AirIcicle", cat.YetiAirIcicle, 9f, false);
+            Anim.RegisterClip("AirIcicleLand", cat.YetiAirIcicleLand, 8f, false);
+            Anim.RegisterClip("Spin", cat.YetiSpin, 14f, true);
+            Anim.RegisterClip("SpinLand", cat.YetiSpinLand, 8f, false);
+            Anim.RegisterClip("AirDash", cat.YetiAirDash, 10f, false);
+            Anim.RegisterClip("AirDashLand", cat.YetiAirDashLand, 8f, false);
             Anim.Play("Idle", true);
         }
 
@@ -122,7 +139,8 @@ namespace NeneshAdventure.Enemies
             Vector3 end = new Vector3(landingPos.x, Floor, Z);
             transform.position = start;
             SetVisible(true);
-            Anim.Play("Pound", true);
+            _airborne = true;
+            Anim.Play("JumpFall", true);
             for (float t = 0f; t < 0.55f; t += Time.deltaTime)
             {
                 float u = Mathf.Clamp01(t / 0.55f);
@@ -130,6 +148,8 @@ namespace NeneshAdventure.Enemies
                 yield return null;
             }
             transform.position = end;
+            _airborne = false;
+            Anim.Play("JumpLand", true);
             GameAudioManager.Instance.PlaySfx(SfxKind.BossSlam);
             WorldVfxPool2D.Instance?.SpawnDustPuff(end, 6);
             WorldVfxPool2D.Instance?.EmitBurst(end + Vector3.up * 0.4f, new Color(0.85f, 0.95f, 1f, 1f), 30, 7f, 0.22f);
@@ -166,6 +186,7 @@ namespace NeneshAdventure.Enemies
             _aiLoop = null;
             _active = false;
             _inPhase2 = false;
+            _airborne = false;
             _bodyHitbox?.Deactivate();
             _poundHitbox?.Deactivate();
             base.RespawnAtOrigin();
@@ -234,13 +255,17 @@ namespace NeneshAdventure.Enemies
                     StaggerTimer = 0f;
                 }
 
-                int count = _inPhase2 ? 4 : 2;
+                int count = _inPhase2 ? 7 : 3;
                 int p = _patternIndex % count;
                 _patternIndex++;
                 if (p == 0) yield return StartCoroutine(PatternFrostPound());
                 else if (p == 1) yield return StartCoroutine(PatternBoulderThrow());
-                else if (p == 2) yield return StartCoroutine(PatternCharge());
+                else if (p == 2) yield return StartCoroutine(PatternLeapSlam());
+                else if (p == 3) yield return StartCoroutine(PatternAirIcicles());
+                else if (p == 4) yield return StartCoroutine(PatternSpinSwipe());
+                else if (p == 5) yield return StartCoroutine(PatternAirDash());
                 else yield return StartCoroutine(PatternAvalanche());
+                SnapToFloor();
 
                 Anim.Play("Idle");
                 yield return new WaitForSeconds(_inPhase2 ? 0.55f : 0.85f);
@@ -331,38 +356,148 @@ namespace NeneshAdventure.Enemies
             }
         }
 
-        IEnumerator PatternCharge()
+        // ---------------- Jumps (real arcs that always land on the floor) ----------------
+        void SnapToFloor()
         {
-            FacePlayer();
-            Anim.Play("Roar", true);
-            if (ExclaimSr != null) ExclaimSr.enabled = true;
-            GameAudioManager.Instance.PlaySfx(SfxKind.BossRoarLong, 0.1f);
-            yield return new WaitForSeconds(0.6f);
-            if (ExclaimSr != null) ExclaimSr.enabled = false;
-            if (StaggerTimer > 0f || Health.IsDead) yield break;
+            _airborne = false;
+            Rb.linearVelocity = Vector2.zero;
+            transform.position = new Vector3(transform.position.x, Floor, transform.position.z);
+        }
 
-            float targetX = Facing > 0 ? ArenaMaxX - 2.3f : ArenaMinX + 2.3f;
-            _bodyHitbox.Activate(gameObject, 22, new Vector2(Facing * 10f, 6f), false, PlayerMask);
-            float speed = 13f;
-            Anim.Play("Charge", true);
-            while (Mathf.Abs(transform.position.x - targetX) > 0.2f && !Health.IsDead && StaggerTimer <= 0f)
+        protected override void FixedUpdate()
+        {
+            // never drift: outside of a scripted jump the Yeti is always on the arena floor
+            if (_active && !_airborne && !Health.IsDead)
             {
-                float nx = Mathf.MoveTowards(transform.position.x, targetX, speed * Time.deltaTime);
-                transform.position = new Vector3(nx, Floor, transform.position.z);
-                if (Random.value < 0.25f) WorldVfxPool2D.Instance?.SpawnDustPuff(new Vector3(nx - Facing * 1f, Floor, 0f), 1);
+                Rb.linearVelocity = Vector2.zero;
+                if (Mathf.Abs(transform.position.y - Floor) > 0.01f)
+                    transform.position = new Vector3(transform.position.x, Floor, transform.position.z);
+            }
+        }
+
+        IEnumerator Crouch(float seconds)
+        {
+            Anim.Play("JumpCrouch", true);
+            if (ExclaimSr != null) ExclaimSr.enabled = true;
+            WorldVfxPool2D.Instance?.SpawnDustPuff(transform.position, 2);
+            yield return new WaitForSeconds(seconds);
+            if (ExclaimSr != null) ExclaimSr.enabled = false;
+        }
+
+        /// <summary>Parabolic jump from the current position to targetX; optional callback each frame with progress u.</summary>
+        IEnumerator JumpArc(float targetX, float height, float duration, string riseClip, string fallClip, System.Action<float> onStep = null)
+        {
+            targetX = Mathf.Clamp(targetX, ArenaMinX + 2.2f, ArenaMaxX - 2.2f);
+            float startX = transform.position.x;
+            Facing = targetX >= startX ? 1 : -1;
+            Anim.SetFacingRight(Facing > 0);
+            _airborne = true;
+            GameAudioManager.Instance.PlaySfx(SfxKind.Jump, 0.1f);
+            if (riseClip != null) Anim.Play(riseClip, true);
+            bool falling = false;
+            for (float t = 0f; t < duration && !Health.IsDead; t += Time.deltaTime)
+            {
+                float u = t / duration;
+                float x = Mathf.Lerp(startX, targetX, u);
+                float y = Floor + 4f * height * u * (1f - u);
+                transform.position = new Vector3(x, y, transform.position.z);
+                if (!falling && u >= 0.5f && fallClip != null) { falling = true; Anim.Play(fallClip, true); }
+                onStep?.Invoke(u);
                 yield return null;
             }
+            transform.position = new Vector3(targetX, Floor, transform.position.z);
+            _airborne = false;
+            GameAudioManager.Instance.PlaySfx(SfxKind.BossSlam, 0.15f);
+            WorldVfxPool2D.Instance?.SpawnDustPuff(transform.position, 4);
+            Cam?.TriggerShake(0.25f, 0.2f);
+        }
+
+        void SpawnShockwaves(Vector3 at, float speed)
+        {
+            var cat = SpriteCatalog.Load();
+            if (cat == null || cat.VfxIceShockwave == null) return;
+            BossProjectile2D.Spawn(at + new Vector3(-0.8f, 0.55f, 0f), new Vector2(-speed, 0f), cat.VfxIceShockwave, false, 18, gameObject, 1.8f);
+            BossProjectile2D.Spawn(at + new Vector3(0.8f, 0.55f, 0f), new Vector2(speed, 0f), cat.VfxIceShockwave, false, 18, gameObject, 1.8f);
+        }
+
+        IEnumerator PatternLeapSlam()
+        {
+            FacePlayer();
+            yield return StartCoroutine(Crouch(_inPhase2 ? 0.4f : 0.55f));
+            if (StaggerTimer > 0f || Health.IsDead) yield break;
+            float tx = PlayerTransform != null ? PlayerTransform.position.x : transform.position.x;
+            _bodyHitbox.Activate(gameObject, 22, new Vector2(Facing * 8f, 7f), false, PlayerMask);
+            yield return StartCoroutine(JumpArc(tx, 5.5f, _inPhase2 ? 0.85f : 1.0f, "JumpRise", "SlamDive"));
             _bodyHitbox.Deactivate();
             if (Health.IsDead) yield break;
+            Anim.Play("SlamImpact", true);
+            _poundHitbox.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+            _poundHitbox.Activate(gameObject, 22, new Vector2(Facing * 8f, 8f), false, PlayerMask);
+            WorldVfxPool2D.Instance?.EmitBurst(transform.position + Vector3.up * 0.3f, new Color(0.8f, 0.94f, 1f, 1f), 22, 7f, 0.22f);
+            Cam?.TriggerShake(0.4f, 0.3f);
+            SpawnShockwaves(transform.position, _inPhase2 ? 11f : 9f);
+            yield return new WaitForSeconds(0.2f);
+            _poundHitbox.Deactivate();
+            yield return new WaitForSeconds(0.45f);
+        }
 
-            // slams into the arena wall
-            Anim.Play("Pound", true);
-            GameAudioManager.Instance.PlaySfx(SfxKind.BossSlam);
-            Cam?.TriggerShake(0.45f, 0.4f);
+        IEnumerator PatternAirIcicles()
+        {
+            FacePlayer();
+            yield return StartCoroutine(Crouch(0.45f));
+            if (StaggerTimer > 0f || Health.IsDead) yield break;
             var cat = SpriteCatalog.Load();
-            yield return StartCoroutine(RainFromSky(cat != null ? cat.VfxSnowball : null, 5, 9f, 0.22f, 12, 1.4f));
-            Anim.Play("PoundRecover", true);
-            yield return new WaitForSeconds(0.4f);
+            bool thrown = false;
+            float tx = transform.position.x - Facing * 1.5f;
+            yield return StartCoroutine(JumpArc(tx, 6.5f, 1.35f, "JumpRise", "AirIcicle", u =>
+            {
+                if (!thrown && u >= 0.5f && cat != null && cat.PropIcicle != null && PlayerTransform != null)
+                {
+                    thrown = true;
+                    Vector3 hand = transform.position + new Vector3(Facing * 1.4f, 3.2f, 0f);
+                    Vector2 baseDir = ((Vector2)(PlayerTransform.position + Vector3.up * 0.6f - hand)).normalized;
+                    int n = 3;
+                    for (int k = 0; k < n; k++)
+                    {
+                        float ang = (k - (n - 1) * 0.5f) * 14f;
+                        Vector2 d = Quaternion.Euler(0f, 0f, ang) * baseDir;
+                        var proj = BossProjectile2D.Spawn(hand, d * 12f, cat.PropIcicle, false, 14, gameObject, 1.1f);
+                        if (proj != null)
+                            proj.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg + 90f);
+                    }
+                    GameAudioManager.Instance.PlaySfx(SfxKind.Dash, 0.1f);
+                }
+            }));
+            Anim.Play("AirIcicleLand", true);
+            yield return new WaitForSeconds(0.45f);
+        }
+
+        IEnumerator PatternSpinSwipe()
+        {
+            FacePlayer();
+            yield return StartCoroutine(Crouch(0.45f));
+            if (StaggerTimer > 0f || Health.IsDead) yield break;
+            float tx = transform.position.x + Facing * 7.5f;
+            _poundHitbox.transform.localPosition = new Vector3(0f, 2.0f, 0f);
+            _poundHitbox.Activate(gameObject, 20, new Vector2(Facing * 9f, 6f), false, PlayerMask);
+            yield return StartCoroutine(JumpArc(tx, 3.2f, 0.75f, "Spin", null));
+            _poundHitbox.Deactivate();
+            Anim.Play("SpinLand", true);
+            yield return new WaitForSeconds(0.5f);
+        }
+
+        IEnumerator PatternAirDash()
+        {
+            FacePlayer();
+            yield return StartCoroutine(Crouch(0.4f));
+            if (StaggerTimer > 0f || Health.IsDead) yield break;
+            float tx = Facing > 0 ? ArenaMaxX - 2.3f : ArenaMinX + 2.3f;
+            _bodyHitbox.Activate(gameObject, 22, new Vector2(Facing * 10f, 6f), false, PlayerMask);
+            yield return StartCoroutine(JumpArc(tx, 1.6f, 0.8f, "AirDash", null));
+            _bodyHitbox.Deactivate();
+            Anim.Play("AirDashLand", true);
+            SpawnShockwaves(transform.position, 8.5f);
+            yield return new WaitForSeconds(0.55f);
         }
 
         IEnumerator PatternAvalanche()

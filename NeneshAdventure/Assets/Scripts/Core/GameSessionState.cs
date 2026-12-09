@@ -70,6 +70,7 @@ namespace NeneshAdventure.Core
         public bool Level2Completed { get; set; }
         public bool Level3Completed { get; set; }
         public bool Level4Completed { get; set; }
+        public bool Level5Completed { get; set; }
 
         public float MasterVolume { get; private set; } = 0.85f;
         public float MusicVolume { get; private set; } = 0.65f;
@@ -113,6 +114,7 @@ namespace NeneshAdventure.Core
             Level2Completed = PlayerPrefs.GetInt("nenesh_lvl2_done", 0) == 1;
             Level3Completed = PlayerPrefs.GetInt("nenesh_lvl3_done", 0) == 1;
             Level4Completed = PlayerPrefs.GetInt("nenesh_lvl4_done", 0) == 1;
+            Level5Completed = PlayerPrefs.GetInt("nenesh_lvl5_done", 0) == 1;
 
             InitResources();
         }
@@ -366,6 +368,22 @@ namespace NeneshAdventure.Core
             OnEquipmentChanged?.Invoke();
         }
 
+        /// <summary>Level Select shortcut to Level 5 (Caldera): Level 1-4 clear starter pack.</summary>
+        public void ResetForLevel5Direct()
+        {
+            ResetForLevel4Direct();
+            _resources[ResourceType.Gold] = 240;
+            _resources[ResourceType.Coal] = 8;
+            _resources[ResourceType.Potion] = 3;
+            EquippedWeapon = WeaponType.SteelLongsword;
+            EquippedShield = ShieldType.HeraldicShield;
+            EquippedArmor = ArmorType.Chainmail;
+            MaxHealth = GetEffectiveMaxHealth();
+            CurrentHealth = MaxHealth;
+            OnInventoryChanged?.Invoke();
+            OnEquipmentChanged?.Invoke();
+        }
+
         public void ResetFullCampaign()
         {
             InitResources();
@@ -413,6 +431,14 @@ namespace NeneshAdventure.Core
             PlayerPrefs.Save();
         }
 
+        public void MarkLevel5Completed()
+        {
+            BossDefeated = true;
+            Level5Completed = true;
+            PlayerPrefs.SetInt("nenesh_lvl5_done", 1);
+            PlayerPrefs.Save();
+        }
+
         public void MarkLevel4Completed()
         {
             BossDefeated = true;
@@ -431,7 +457,8 @@ namespace NeneshAdventure.Core
 
         public void MarkLevelCompleted(int levelNumber)
         {
-            if (levelNumber == 4) MarkLevel4Completed();
+            if (levelNumber == 5) MarkLevel5Completed();
+            else if (levelNumber == 4) MarkLevel4Completed();
             else if (levelNumber == 3) MarkLevel3Completed();
             else if (levelNumber == 2) MarkLevel2Completed();
             else MarkLevel1Completed();

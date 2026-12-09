@@ -12,6 +12,9 @@ namespace NeneshAdventure.Enemies
     /// </summary>
     public class SandGolemEnemy2D : EnemyBase2D
     {
+        [Tooltip("Level 5 (Caldera): Gólem de Magma — magma sprites, fire wave, tougher.")]
+        public bool MagmaVariant;
+
         enum State { Dormant, Chase, Telegraph, Attack, Recover }
         State _state = State.Dormant;
         float _timer;
@@ -27,6 +30,12 @@ namespace NeneshAdventure.Enemies
             GoldDrop = 24;
             BonusDropType = ResourceType.Stone;
             BonusDropAmount = 2;
+            if (MagmaVariant)
+            {
+                Health.InitializeHealth(150);
+                GoldDrop = 32;
+                BonusDropType = ResourceType.Coal;
+            }
 
             var hbGo = new GameObject("SandGolemHitbox");
             hbGo.transform.SetParent(transform, false);
@@ -43,11 +52,12 @@ namespace NeneshAdventure.Enemies
         {
             var cat = SpriteCatalog.Load();
             if (cat == null) return;
-            Anim.RegisterClip("Idle", cat.SandGolemIdle, 5f, true);
-            Anim.RegisterClip("Walk", cat.SandGolemWalk, 7f, true);
-            Anim.RegisterClip("Telegraph", cat.SandGolemTelegraph, 8f, true);
-            Anim.RegisterClip("Attack", cat.SandGolemAttack, 10f, false);
-            Anim.RegisterClip("Stagger", cat.SandGolemStagger, 6f, false);
+            bool magma = MagmaVariant && cat.MagmaGolemIdle != null && cat.MagmaGolemIdle.Length > 0 && cat.MagmaGolemIdle[0] != null;
+            Anim.RegisterClip("Idle", magma ? cat.MagmaGolemIdle : cat.SandGolemIdle, 5f, true);
+            Anim.RegisterClip("Walk", magma ? cat.MagmaGolemWalk : cat.SandGolemWalk, 7f, true);
+            Anim.RegisterClip("Telegraph", magma ? cat.MagmaGolemTelegraph : cat.SandGolemTelegraph, 8f, true);
+            Anim.RegisterClip("Attack", magma ? cat.MagmaGolemAttack : cat.SandGolemAttack, 10f, false);
+            Anim.RegisterClip("Stagger", magma ? cat.MagmaGolemStagger : cat.SandGolemStagger, 6f, false);
             Anim.Play("Idle", true);
         }
 
@@ -122,8 +132,9 @@ namespace NeneshAdventure.Enemies
                         GameAudioManager.Instance.PlaySfx(SfxKind.BossSlam, 0.1f);
                         WorldVfxPool2D.Instance?.SpawnDustPuff(transform.position + new Vector3(Facing * 1.6f, 0f, 0f), 3);
                         var cat = SpriteCatalog.Load();
-                        if (cat != null && cat.VfxSandWave != null)
-                            BossProjectile2D.Spawn(transform.position + new Vector3(Facing * 1.7f, 0.45f, 0f), new Vector2(Facing * 7.5f, 0f), cat.VfxSandWave, false, 12, gameObject, 1.3f).Lifetime = 0.9f;
+                        Sprite waveSp = cat != null ? (MagmaVariant && cat.VfxFireWave != null ? cat.VfxFireWave : cat.VfxSandWave) : null;
+                        if (waveSp != null)
+                            BossProjectile2D.Spawn(transform.position + new Vector3(Facing * 1.7f, 0.45f, 0f), new Vector2(Facing * 7.5f, 0f), waveSp, false, MagmaVariant ? 15 : 12, gameObject, 1.3f).Lifetime = 0.9f;
                     }
                     break;
 

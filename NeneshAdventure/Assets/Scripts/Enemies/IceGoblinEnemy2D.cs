@@ -19,6 +19,8 @@ namespace NeneshAdventure.Enemies
         Hitbox2D _hitbox;
         public float ThrowMinRange = 3.4f;
         public float ThrowMaxRange = 8.5f;
+        [Tooltip("Level 5 (Caldera): Duende de Lava — fire sprites, throws fireballs, a bit tougher.")]
+        public bool FireVariant;
 
         protected override void Awake()
         {
@@ -31,6 +33,13 @@ namespace NeneshAdventure.Enemies
             BonusDropType = ResourceType.Leather;
             BonusDropAmount = 1;
             PatrolHalfWidth = 3.5f;
+            if (FireVariant)
+            {
+                Health.InitializeHealth(75);
+                MoveSpeed = 3.9f;
+                GoldDrop = 20;
+                BonusDropType = ResourceType.Coal;
+            }
 
             var hbGo = new GameObject("GoblinSpearHitbox");
             hbGo.transform.SetParent(transform, false);
@@ -46,12 +55,13 @@ namespace NeneshAdventure.Enemies
         {
             var cat = SpriteCatalog.Load();
             if (cat == null) return;
-            Anim.RegisterClip("Idle", cat.IceGoblinIdle, 6f, true);
-            Anim.RegisterClip("Walk", cat.IceGoblinWalk, 10f, true);
-            Anim.RegisterClip("Telegraph", cat.IceGoblinTelegraph, 7f, false);
-            Anim.RegisterClip("Thrust", cat.IceGoblinAttack, 12f, false);
-            Anim.RegisterClip("Throw", cat.IceGoblinThrow, 10f, false);
-            Anim.RegisterClip("Stagger", cat.IceGoblinStagger, 6f, false);
+            bool fire = FireVariant && cat.LavaGoblinIdle != null && cat.LavaGoblinIdle.Length > 0 && cat.LavaGoblinIdle[0] != null;
+            Anim.RegisterClip("Idle", fire ? cat.LavaGoblinIdle : cat.IceGoblinIdle, 6f, true);
+            Anim.RegisterClip("Walk", fire ? cat.LavaGoblinWalk : cat.IceGoblinWalk, 10f, true);
+            Anim.RegisterClip("Telegraph", fire ? cat.LavaGoblinTelegraph : cat.IceGoblinTelegraph, 7f, false);
+            Anim.RegisterClip("Thrust", fire ? cat.LavaGoblinAttack : cat.IceGoblinAttack, 12f, false);
+            Anim.RegisterClip("Throw", fire ? cat.LavaGoblinThrow : cat.IceGoblinThrow, 10f, false);
+            Anim.RegisterClip("Stagger", fire ? cat.LavaGoblinStagger : cat.IceGoblinStagger, 6f, false);
             Anim.Play("Idle", true);
         }
 
@@ -156,12 +166,13 @@ namespace NeneshAdventure.Enemies
                     {
                         Anim.Play("Throw", true);
                         var cat = SpriteCatalog.Load();
-                        if (cat != null && cat.VfxIceSpear != null && PlayerTransform != null)
+                        Sprite projSp = cat != null ? (FireVariant && cat.VfxFireball != null ? cat.VfxFireball : cat.VfxIceSpear) : null;
+                        if (projSp != null && PlayerTransform != null)
                         {
                             Vector3 spawn = transform.position + new Vector3(Facing * 0.9f, 1.05f, 0f);
                             Vector2 dir = ((Vector2)(PlayerTransform.position + Vector3.up * 0.9f - spawn)).normalized;
                             dir.y = Mathf.Clamp(dir.y, -0.35f, 0.35f);
-                            BossProjectile2D.Spawn(spawn, dir.normalized * 10.5f, cat.VfxIceSpear, true, 12, gameObject, 1.2f);
+                            BossProjectile2D.Spawn(spawn, dir.normalized * 10.5f, projSp, true, FireVariant ? 14 : 12, gameObject, 1.2f);
                         }
                         GameAudioManager.Instance.PlaySfx(SfxKind.Dash, 0.1f);
                         _throwCooldown = 2.6f;

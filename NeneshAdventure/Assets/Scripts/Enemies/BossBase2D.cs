@@ -22,5 +22,18 @@ namespace NeneshAdventure.Enemies
 
         public abstract IEnumerator PlayIntroJumpToArena(Vector3 landingPos);
         public abstract void StartEncounter();
+
+        /// <summary>
+        /// Bosses that move themselves along the arena floor (gravity 0) must not be launched by Nenesh's
+        /// sword knockback, otherwise they float up into the sky and keep attacking from mid-air.
+        /// </summary>
+        protected virtual bool IgnoreKnockback => false;
+
+        protected override void HandleDamaged(NeneshAdventure.Combat.DamageInfo info)
+        {
+            if (!IgnoreKnockback) { base.HandleDamaged(info); return; }
+            Anim.TriggerFlash(new Color(1f, 0.50f, 0.50f, 1f), 0.14f);
+            Rb.linearVelocity = Vector2.zero;
+        }
     }
 }

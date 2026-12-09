@@ -280,14 +280,15 @@ namespace NeneshAdventure.Core
             bool isSwamp = sceneName == "L2_Pantano";
             bool isDesert = sceneName == "L3_Desierto";
             bool isSnow = sceneName == "L4_Montana";
-            string[] tips = isSnow ? new[] { "tip_snow_1", "tip_snow_2", "tip_1", "tip_3" } : isDesert ? new[] { "tip_desert_1", "tip_desert_2", "tip_1", "tip_3" } : isSwamp ? new[] { "tip_5", "tip_5", "tip_1", "tip_2", "tip_3" } : new[] { "tip_1", "tip_2", "tip_3", "tip_4" };
+            bool isVolcano = sceneName == "L5_Caldera";
+            string[] tips = isVolcano ? new[] { "tip_volcano_1", "tip_volcano_2", "tip_1", "tip_3" } : isSnow ? new[] { "tip_snow_1", "tip_snow_2", "tip_1", "tip_3" } : isDesert ? new[] { "tip_desert_1", "tip_desert_2", "tip_1", "tip_3" } : isSwamp ? new[] { "tip_5", "tip_5", "tip_1", "tip_2", "tip_3" } : new[] { "tip_1", "tip_2", "tip_3", "tip_4" };
             _tipText.text = ControlBindingsManager.FormatPrompt(LocalizationTable.Get(tips[Random.Range(0, tips.Length)]));
             _progressFill.fillAmount = 0f;
             _pctText.text = "0%";
             if (_runnerRt != null) _runnerRt.anchoredPosition = new Vector2(-BarWidth * 0.45f, -38f);
 
             var cat = SpriteCatalog.Load();
-            int cardIdx = isSnow ? 3 : isDesert ? 2 : isSwamp ? 1 : 0;
+            int cardIdx = isVolcano ? 4 : isSnow ? 3 : isDesert ? 2 : isSwamp ? 1 : 0;
             if (_biomePreviewImg != null && cat != null && cat.BiomeCards != null && cat.BiomeCards.Length > cardIdx && cat.BiomeCards[cardIdx] != null)
                 _biomePreviewImg.sprite = cat.BiomeCards[cardIdx];
             Sprite[] runFrames = cat != null ? cat.NeneshRun : null;

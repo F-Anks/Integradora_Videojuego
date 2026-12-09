@@ -5,7 +5,7 @@ using NeneshAdventure.Core;
 
 namespace NeneshAdventure.World
 {
-    public enum BiomeVfxMode { Forest, Cave, Swamp, Desert, Snow }
+    public enum BiomeVfxMode { Forest, Cave, Swamp, Desert, Snow, Volcano }
 
     /// <summary>
     /// Pooled 2D VFX and ambient biome particle system (URP Forward+ safe: never uses SortingGroup,
@@ -42,6 +42,8 @@ namespace NeneshAdventure.World
         ParticleSystem _caveMotesPs;
         ParticleSystem _swampSporesPs;
         ParticleSystem _swampMistPs;
+        ParticleSystem _emberPs;
+        ParticleSystem _ashPs;
         ParticleSystem _snowFallPs;
         ParticleSystem _snowFlurryPs;
         ParticleSystem _desertSandPs;
@@ -112,6 +114,17 @@ namespace NeneshAdventure.World
             var flVel = _snowFlurryPs.velocityOverLifetime;
             flVel.x = new ParticleSystem.MinMaxCurve(-3.6f, -1.8f);
             _snowFlurryPs.gameObject.SetActive(false);
+
+            // Level 5 Caldera: rising embers + slowly falling ash
+            _emberPs = CreateAmbientPs("Amb_Embers", new Color(1f, 0.62f, 0.22f, 0.95f), 0.08f, 50, 0.9f, false);
+            var emVel = _emberPs.velocityOverLifetime;
+            emVel.x = new ParticleSystem.MinMaxCurve(-0.4f, 0.4f);
+            emVel.y = new ParticleSystem.MinMaxCurve(0.6f, 1.6f);
+            var emEm = _emberPs.emission;
+            emEm.rateOverTime = 14f;
+            _emberPs.gameObject.SetActive(false);
+            _ashPs = CreateAmbientPs("Amb_Ash", new Color(0.35f, 0.3f, 0.32f, 0.7f), 0.09f, 30, -0.4f, false);
+            _ashPs.gameObject.SetActive(false);
 
             _burstPs = CreateBurstPs("Pool_BurstParticles");
 
@@ -216,6 +229,8 @@ namespace NeneshAdventure.World
             if (_swampMistPs != null) _swampMistPs.gameObject.SetActive(mode == BiomeVfxMode.Swamp);
             if (_desertSandPs != null) _desertSandPs.gameObject.SetActive(mode == BiomeVfxMode.Desert);
             if (_snowFallPs != null) _snowFallPs.gameObject.SetActive(mode == BiomeVfxMode.Snow);
+            if (_emberPs != null) _emberPs.gameObject.SetActive(mode == BiomeVfxMode.Volcano);
+            if (_ashPs != null) _ashPs.gameObject.SetActive(mode == BiomeVfxMode.Volcano);
             if (_snowFlurryPs != null) _snowFlurryPs.gameObject.SetActive(mode == BiomeVfxMode.Snow);
             if (_desertDustPs != null) _desertDustPs.gameObject.SetActive(mode == BiomeVfxMode.Desert);
         }
@@ -317,6 +332,8 @@ namespace NeneshAdventure.World
                 if (_swampSporesPs != null) _swampSporesPs.transform.position = ambPos;
                 if (_desertSandPs != null) _desertSandPs.transform.position = ambPos + Vector3.left * 4f;
                 if (_snowFallPs != null) _snowFallPs.transform.position = ambPos + Vector3.up * 4f;
+                if (_emberPs != null) _emberPs.transform.position = ambPos + Vector3.down * 3.5f;
+                if (_ashPs != null) _ashPs.transform.position = ambPos + Vector3.up * 4f;
                 if (_snowFlurryPs != null) _snowFlurryPs.transform.position = ambPos + Vector3.right * 6f;
                 if (_desertDustPs != null) _desertDustPs.transform.position = ambPos;
                 if (_swampMistPs != null) _swampMistPs.transform.position = ambPos + Vector3.down * 1.4f;

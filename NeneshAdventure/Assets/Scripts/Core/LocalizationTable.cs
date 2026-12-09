@@ -217,6 +217,24 @@ namespace NeneshAdventure.Core
             ["victory_replay_l2"] = new[] { "REJUGAR NIVEL 2", "REPLAY LEVEL 2", "レベル2を再プレイ", "LEVEL 2 WIEDERHOLEN" },
             ["victory_next_l2"] = new[] { "CONTINUAR A NIVEL 2: EL PANTANO >>", "CONTINUE TO LEVEL 2: SWAMP >>", "レベル2: 沼地へ進む >>", "WEITER ZU LEVEL 2: SUMPF >>" },
 
+            // ===== Level 5: La Caldera =====
+            ["menu_play_l5"] = new[] { "JUGAR NIVEL 5", "PLAY LEVEL 5", "レベル5をプレイ", "LEVEL 5 SPIELEN" },
+            ["biome_5_desc"] = new[] { "Jefe: Dragón\nDisponible", "Boss: Dragon\nPlayable", "ボス: ドラゴン\nプレイ可能", "Boss: Drache\nSpielbar" },
+            ["banner_level5"] = new[] { "NIVEL 5: EL CAMPAMENTO Y LA CALDERA", "LEVEL 5: THE CAMP & THE CALDERA", "レベル5: 野営地と火口", "LEVEL 5: DAS LAGER & DIE CALDERA" },
+            ["banner_magma_cave"] = new[] { "CÁMARA DE MAGMA — TESORO", "MAGMA CHAMBER — TREASURE", "溶岩の間 — 宝", "MAGMAKAMMER — SCHATZ" },
+            ["prompt_magma_cave_exit"] = new[] { "[E] Salir a la caldera", "[E] Exit to the caldera", "[E] 火口へ戻る", "[E] Zur Caldera zurück" },
+            ["boss5_name"] = new[] { "DRAGÓN — SEÑOR DE LA CALDERA", "DRAGON — LORD OF THE CALDERA", "ドラゴン — 火口の支配者", "DRACHE — HERR DER CALDERA" },
+            ["boss5_splash_sub"] = new[] { "FUEGO ANTIGUO Y ALAS DE CENIZA", "ANCIENT FIRE, WINGS OF ASH", "古の炎と灰の翼", "URALTES FEUER, FLÜGEL AUS ASCHE" },
+            ["hud_dragon_rage"] = new[] { "¡FURIA DEL DRAGÓN!", "DRAGON'S FURY!", "ドラゴンの怒り！", "ZORN DES DRACHEN!" },
+            ["tip_volcano_1"] = new[] { "CONSEJO: No toques la lava. Las grietas que humean anuncian un chorro de fuego.", "TIP: Don't touch the lava. Smoking vents warn of a fire jet.", "ヒント: 溶岩に触れるな。煙を吹く噴出口は火柱の合図！", "TIPP: Lava nicht berühren. Rauchende Schlote kündigen Feuer an." },
+            ["tip_volcano_2"] = new[] { "CONSEJO: La bola de fuego DORADA se puede regresar con Parry.", "TIP: The GOLD fireball can be parried back.", "ヒント: 金色の火球はパリィで跳ね返せる！", "TIPP: Den GOLDENEN Feuerball kannst du parieren." },
+            ["defeat_title_l5"] = new[] { "TE CONSUMIÓ LA CALDERA", "THE CALDERA CONSUMED YOU", "火口に呑まれた", "DIE CALDERA HAT DICH VERSCHLUNGEN" },
+            ["victory_title_l5"] = new[] { "¡VICTORIA! EL DRAGÓN HA CAÍDO", "VICTORY! THE DRAGON HAS FALLEN", "勝利！ドラゴンは倒れた", "SIEG! DER DRACHE IST GEFALLEN" },
+            ["victory_stats_l5"] = new[] { "Tiempo: {0}  |  Enemigos derrotados: {1}  |  Oro total: {2}\nDragón derrotado — Camino a la Fortaleza desbloqueado", "Time: {0}  |  Enemies defeated: {1}  |  Total Gold: {2}\nDragon defeated — Road to the Fortress unlocked", "クリア時間: {0}  |  撃破数: {1}  |  合計ゴールド: {2}\nドラゴンを撃破 — 要塞への道が開通", "Zeit: {0}  |  Besiegte Gegner: {1}  |  Gold: {2}\nDrache besiegt — Weg zur Festung frei" },
+            ["victory_replay_l5"] = new[] { "REJUGAR NIVEL 5", "REPLAY LEVEL 5", "レベル5を再プレイ", "LEVEL 5 WIEDERHOLEN" },
+            ["victory_next_l5"] = new[] { "CONTINUAR A NIVEL 5: LA CALDERA >>", "CONTINUE TO LEVEL 5: CALDERA >>", "レベル5: 火口へ進む >>", "WEITER ZU LEVEL 5: CALDERA >>" },
+            ["prompt_victory_l5"] = new[] { "[E] Camino a la Fortaleza", "[E] Road to the Fortress", "[E] 要塞への道", "[E] Weg zur Festung" },
+
             // ===== Level 4: La Montaña =====
             ["menu_play_l4"] = new[] { "JUGAR NIVEL 4", "PLAY LEVEL 4", "レベル4をプレイ", "LEVEL 4 SPIELEN" },
             ["biome_4_desc"] = new[] { "Jefe: Yeti Gigante\nDisponible", "Boss: Giant Yeti\nPlayable", "ボス: 巨大イエティ\nプレイ可能", "Boss: Riesen-Yeti\nSpielbar" },

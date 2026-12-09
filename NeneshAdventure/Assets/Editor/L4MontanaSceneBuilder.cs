@@ -72,8 +72,9 @@ namespace NeneshAdventure.Editor
             lvlMgr.LevelNumber = 4;
             lvlMgr.CurrentSceneName = "L4_Montana";
             lvlMgr.CurrentTitleKey = "biome_4_name";
-            lvlMgr.NextSceneName = "";
-            lvlMgr.NextSceneTitleKey = "game_title";
+            lvlMgr.NextSceneName = "L5_Caldera";
+            lvlMgr.NextSceneTitleKey = "biome_5_name";
+            lvlMgr.NextLevelLabelKey = "victory_next_l5";
             lvlMgr.AmbientMusicTag = "snow";
             lvlMgr.UseSwampAtmosphere = false;
             lvlMgr.UseDesertAtmosphere = false;

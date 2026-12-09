@@ -70,7 +70,13 @@ namespace NeneshAdventure.Editor
                 s.spritePixelsPerUnit = 30f;
                 s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
             }
-            else if (p.Contains("/IceGoblin/"))
+            else if (p.Contains("/Salamander/") || p.Contains("/MagmaGolem/") || p.Contains("/Dragon/"))
+            {
+                // Level 5 (Caldera)
+                s.spritePixelsPerUnit = 30f;
+                s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
+            }
+            else if (p.Contains("/IceGoblin/") || p.Contains("/LavaGoblin/"))
             {
                 s.spritePixelsPerUnit = 35f;
                 s.spriteAlignment = (int)SpriteAlignment.BottomCenter;

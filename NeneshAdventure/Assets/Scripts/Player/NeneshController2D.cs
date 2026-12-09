@@ -144,6 +144,11 @@ namespace NeneshAdventure.Player
             _anim.RegisterClip("Attack", cat.NeneshAttack, 16f, false);
             _anim.RegisterClip("Attack2", cat.NeneshAttack2, 16f, false);
             _anim.RegisterClip("Block", cat.NeneshBlock, 8f, true);
+            // Shield-jump: Block held while airborne (Jump + Shield at the same time)
+            bool hasShieldJump = cat.NeneshShieldJump != null && cat.NeneshShieldJump.Length > 0 && cat.NeneshShieldJump[0] != null;
+            _anim.RegisterClip("ShieldJump", hasShieldJump ? cat.NeneshShieldJump : cat.NeneshBlock, 10f, false);
+            _anim.RegisterClip("ShieldFall", hasShieldJump ? cat.NeneshShieldFall : cat.NeneshBlock, 8f, true);
+            _anim.RegisterClip("ShieldLand", hasShieldJump ? cat.NeneshShieldLand : cat.NeneshBlock, 12f, false);
             _anim.RegisterClip("Parry", cat.NeneshParry, 12f, false);
             _anim.RegisterClip("Dash", cat.NeneshDash, 12f, false);
             _anim.RegisterClip("Hurt", cat.NeneshHurt, 10f, false);
@@ -410,7 +415,16 @@ namespace NeneshAdventure.Player
                     _anim.Play(_combat.ComboStep == 2 ? "Attack2" : "Attack");
                     return;
                 }
-                if (_combat.IsBlockingVisual) { _anim.Play("Block"); return; }
+                if (_combat.IsBlockingVisual)
+                {
+                    if (!_isGrounded)
+                        _anim.Play(_rb.linearVelocity.y > 0.4f ? "ShieldJump" : "ShieldFall");
+                    else if (_landTimer > 0f && (_anim.CurrentClip == "ShieldFall" || _anim.CurrentClip == "ShieldJump" || _anim.CurrentClip == "ShieldLand"))
+                        _anim.Play("ShieldLand");
+                    else
+                        _anim.Play("Block");
+                    return;
+                }
             }
 
             if (!_isGrounded)
