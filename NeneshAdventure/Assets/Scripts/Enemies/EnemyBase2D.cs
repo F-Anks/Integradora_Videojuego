@@ -21,6 +21,12 @@ namespace NeneshAdventure.Enemies
         public float DetectRange = 9.0f;
         public float AttackRange = 1.9f;
 
+        [Header("Ledge Safety (no more enemies stuck in ravines)")]
+        [Tooltip("Stops the enemy at the edge of a ledge/ravine instead of walking off into a pit.")]
+        public bool AvoidLedges = true;
+        [Tooltip("If knocked into a pit below its spawn, the enemy climbs back to its spawn point after this many seconds.")]
+        public float PitRecoverySeconds = 2.0f;
+
         [Header("Loot")]
         public int GoldDrop = 10;
         public ResourceType BonusDropType = ResourceType.Rope;
@@ -39,6 +45,9 @@ namespace NeneshAdventure.Enemies
         Transform _hpBarRoot;
         Transform _hpBarFill;
         bool _alive = true;
+        Collider2D _bodyCol;
+        float _belowOriginTimer;
+        static int _groundMask = -1;
 
         protected virtual void Awake()
         {
@@ -49,6 +58,7 @@ namespace NeneshAdventure.Enemies
             Rb.freezeRotation = true;
             Rb.gravityScale = 3f;
             Rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+            _bodyCol = GetComponent<Collider2D>();
 
             OriginPosition = transform.position;
             Health.OnDamaged += HandleDamaged;
@@ -168,6 +178,66 @@ namespace NeneshAdventure.Enemies
             Health.InitializeHealth(Health.MaxHealth);
             if (ExclaimSr != null) ExclaimSr.enabled = false;
             if (_hpBarRoot != null) _hpBarRoot.gameObject.SetActive(false);
+        }
+
+        static int GroundMask
+        {
+            get
+            {
+                if (_groundMask == -1)
+                {
+                    int m = LayerMask.GetMask("Ground", "OneWayPlatform");
+                    _groundMask = m != 0 ? m : Physics2D.DefaultRaycastLayers;
+                }
+                return _groundMask;
+            }
+        }
+
+        protected bool IsGroundedEnemy()
+        {
+            if (_bodyCol == null) return true;
+            var b = _bodyCol.bounds;
+            return Physics2D.Raycast(new Vector2(b.center.x, b.min.y + 0.05f), Vector2.down, 0.22f, GroundMask).collider != null;
+        }
+
+        /// <summary>True when there is floor (within a small step-down) just in front of the enemy.</summary>
+        protected bool HasGroundAhead(int dir)
+        {
+            if (_bodyCol == null) return true;
+            var b = _bodyCol.bounds;
+            var origin = new Vector2(dir > 0 ? b.max.x + 0.18f : b.min.x - 0.18f, b.min.y + 0.25f);
+            return Physics2D.Raycast(origin, Vector2.down, 1.05f, GroundMask).collider != null;
+        }
+
+        /// <summary>
+        /// Runs after the subclass AI set its velocity this frame: cancels horizontal movement at ledge edges
+        /// (fixes Raiders/Wolves walking into the bramble ravines and getting stuck), and recovers enemies
+        /// that still end up trapped in a pit.
+        /// </summary>
+        protected virtual void FixedUpdate()
+        {
+            if (!_alive || Rb == null || this is BossBase2D || Rb.gravityScale <= 0f) return;
+
+            if (AvoidLedges && Mathf.Abs(Rb.linearVelocity.x) > 0.05f && IsGroundedEnemy())
+            {
+                int dir = Rb.linearVelocity.x > 0f ? 1 : -1;
+                if (!HasGroundAhead(dir))
+                    Rb.linearVelocity = new Vector2(0f, Rb.linearVelocity.y);
+            }
+
+            if (PitRecoverySeconds > 0f && transform.position.y < OriginPosition.y - 1.3f)
+            {
+                _belowOriginTimer += Time.fixedDeltaTime;
+                if (_belowOriginTimer >= PitRecoverySeconds)
+                {
+                    _belowOriginTimer = 0f;
+                    SmokeDeathEffect.Spawn(transform.position + Vector3.up * 0.6f, 1.1f);
+                    transform.position = OriginPosition;
+                    Rb.linearVelocity = Vector2.zero;
+                    SmokeDeathEffect.Spawn(transform.position + Vector3.up * 0.6f, 1.1f);
+                }
+            }
+            else _belowOriginTimer = 0f;
         }
 
         protected float DistanceToPlayer()

@@ -41,14 +41,27 @@ namespace NeneshAdventure.Editor
                 s.spriteAlignment = (int)SpriteAlignment.Center;
                 s.spriteMeshType = SpriteMeshType.FullRect;
             }
-            else if (p.Contains("/Nenesh/") || p.Contains("/Raider/") || p.Contains("/Archer/") || p.Contains("/Skeleton/") || p.Contains("/NPCs/"))
+            // v2 character art (Dec 2026): frames are drawn 1.25x more detailed, so PPU is 1.25x higher
+            // -> same in-game size, sharper sprites. Every frame has its feet on the bottom pixel row,
+            //    so with BottomCenter pivots characters stand exactly on the ground (no more floating).
+            else if (p.Contains("/Nenesh/") || p.Contains("/Raider/") || p.Contains("/Archer/") || p.Contains("/Skeleton/") || p.Contains("/NPCs/Npc_Blacksmith"))
+            {
+                s.spritePixelsPerUnit = 35f;
+                s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
+            }
+            else if (p.Contains("/NPCs/"))
             {
                 s.spritePixelsPerUnit = 28f;
                 s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
             }
-            else if (p.Contains("/WildWolf/") || p.Contains("/WildBoar/") || p.Contains("/GreatWolf/") || p.Contains("/FrogKing/") || p.Contains("/Fauna/"))
+            else if (p.Contains("/Fauna/Fish_"))
             {
                 s.spritePixelsPerUnit = 24f;
+                s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
+            }
+            else if (p.Contains("/WildWolf/") || p.Contains("/WildBoar/") || p.Contains("/GreatWolf/") || p.Contains("/FrogKing/") || p.Contains("/Fauna/"))
+            {
+                s.spritePixelsPerUnit = 30f;
                 s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
             }
             else if (p.Contains("/SandMan/"))
@@ -64,7 +77,7 @@ namespace NeneshAdventure.Editor
             }
             else if (p.Contains("/SwampFrog/"))
             {
-                s.spritePixelsPerUnit = 26f;
+                s.spritePixelsPerUnit = 32.5f;
                 s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
             }
             else if (p.Contains("/Environment/"))

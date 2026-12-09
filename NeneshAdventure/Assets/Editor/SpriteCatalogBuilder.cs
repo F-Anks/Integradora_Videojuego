@@ -27,14 +27,14 @@ namespace NeneshAdventure.Editor
             }
 
             cat.NeneshIdle = LoadSeq("Nenesh/Nenesh_Idle", 4);
-            cat.NeneshRun = LoadSeq("Nenesh/Nenesh_Run", 8);
+            cat.NeneshRun = LoadSeq("Nenesh/Nenesh_Run", 6);
             cat.NeneshJump = LoadSeq("Nenesh/Nenesh_Jump", 3);
             cat.NeneshDoubleJump = LoadSeq("Nenesh/Nenesh_DoubleJump", 4);
-            cat.NeneshFall = LoadSeq("Nenesh/Nenesh_Fall", 3);
+            cat.NeneshFall = LoadSeq("Nenesh/Nenesh_Fall", 2);
             cat.NeneshLand = LoadSeq("Nenesh/Nenesh_Land", 2);
             cat.NeneshAttack = LoadSeq("Nenesh/Nenesh_Attack", 4);
             cat.NeneshAttack2 = LoadSeq("Nenesh/Nenesh_Attack2", 4);
-            cat.NeneshBlock = LoadSeq("Nenesh/Nenesh_Block", 3);
+            cat.NeneshBlock = LoadSeq("Nenesh/Nenesh_Block", 2);
             cat.NeneshParry = LoadSeq("Nenesh/Nenesh_Parry", 3);
             cat.NeneshDash = LoadSeq("Nenesh/Nenesh_Dash", 3);
             cat.NeneshHurt = LoadSeq("Nenesh/Nenesh_Hurt", 2);
@@ -47,20 +47,20 @@ namespace NeneshAdventure.Editor
             cat.RaiderStagger = LoadSeq("Raider/Raider_Stagger", 2);
 
             cat.ArcherIdle = LoadSeq("Archer/Archer_Idle", 4);
-            cat.ArcherWalk = LoadSeq("Archer/Archer_Walk", 4);
+            cat.ArcherWalk = LoadSeq("Archer/Archer_Walk", 6);
             cat.ArcherAim = LoadSeq("Archer/Archer_Aim", 3);
-            cat.ArcherShoot = LoadSeq("Archer/Archer_Shoot", 2);
+            cat.ArcherShoot = LoadSeq("Archer/Archer_Shoot", 3);
             cat.ArcherStagger = LoadSeq("Archer/Archer_Stagger", 1);
 
             cat.WildWolfIdle = LoadSeq("WildWolf/WildWolf_Idle", 4);
             cat.WildWolfRun = LoadSeq("WildWolf/WildWolf_Run", 6);
             cat.WildWolfTelegraph = LoadSeq("WildWolf/WildWolf_Telegraph", 3);
-            cat.WildWolfLunge = LoadSeq("WildWolf/WildWolf_Lunge", 3);
+            cat.WildWolfLunge = LoadSeq("WildWolf/WildWolf_Lunge", 4);
 
             cat.BoarIdle = LoadSeq("WildBoar/Boar_Idle", 3);
-            cat.BoarWalk = LoadSeq("WildBoar/Boar_Walk", 4);
+            cat.BoarWalk = LoadSeq("WildBoar/Boar_Walk", 6);
             cat.BoarTelegraph = LoadSeq("WildBoar/Boar_Telegraph", 2);
-            cat.BoarCharge = LoadSeq("WildBoar/Boar_Charge", 3);
+            cat.BoarCharge = LoadSeq("WildBoar/Boar_Charge", 4);
 
             cat.SkeletonIdle = LoadSeq("Skeleton/Skeleton_Idle", 4);
             cat.SkeletonWalk = LoadSeq("Skeleton/Skeleton_Walk", 6);
@@ -90,14 +90,14 @@ namespace NeneshAdventure.Editor
             cat.FrogKingStagger = LoadSeq("FrogKing/FrogKing_Stagger", 2);
 
             cat.DeerIdle = LoadSeq("Fauna/Deer_Idle", 4);
-            cat.DeerRun = LoadSeq("Fauna/Deer_Run", 4);
+            cat.DeerRun = LoadSeq("Fauna/Deer_Run", 6);
             cat.RabbitIdle = LoadSeq("Fauna/Rabbit_Idle", 3);
-            cat.RabbitHop = LoadSeq("Fauna/Rabbit_Hop", 3);
-            cat.BirdFly = LoadSeq("Fauna/Bird_Fly", 4);
+            cat.RabbitHop = LoadSeq("Fauna/Rabbit_Hop", 6);
+            cat.BirdFly = LoadSeq("Fauna/Bird_Fly", 6);
             cat.FishSwim = LoadSeq("Fauna/Fish_Swim", 4);
             cat.SicseIdle = LoadSeq("Fauna/Sicse_Idle", 4);
-            cat.SicseHop = LoadSeq("Fauna/Sicse_Hop", 2);
-            cat.NpcBlacksmith = LoadSeq("NPCs/Npc_Blacksmith", 4);
+            cat.SicseHop = LoadSeq("Fauna/Sicse_Hop", 6);
+            cat.NpcBlacksmith = LoadSeq("NPCs/Npc_Blacksmith", 7);
             cat.NpcChef = LoadSeq("NPCs/Npc_Chef", 4);
             cat.NpcMerchant = LoadSeq("NPCs/Npc_Merchant", 4);
             cat.PortraitNenesh = LoadOne("Nenesh/Portrait_Nenesh");

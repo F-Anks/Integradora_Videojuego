@@ -62,7 +62,8 @@ namespace NeneshAdventure.World
                 var pGo = GameObject.FindWithTag("Player");
                 if (pGo != null) _player = pGo.transform;
             }
-            if (_player != null && _anim != null)
+            // The Blacksmith is drawn working at his forge (forge + anvil are part of the sprite), so he never flips.
+            if (_player != null && _anim != null && Kind != NpcKind.Blacksmith)
                 _anim.SetFacingRight(_player.position.x >= transform.position.x);
         }
 
