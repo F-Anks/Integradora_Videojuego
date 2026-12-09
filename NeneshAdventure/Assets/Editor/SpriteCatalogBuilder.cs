@@ -64,6 +64,7 @@ namespace NeneshAdventure.Editor
 
             cat.SkeletonIdle = LoadSeq("Skeleton/Skeleton_Idle", 4);
             cat.SkeletonWalk = LoadSeq("Skeleton/Skeleton_Walk", 6);
+            cat.SkeletonRun = LoadSeq("Skeleton/Skeleton_Run", 6);
             cat.SkeletonTelegraph = LoadSeq("Skeleton/Skeleton_Telegraph", 2);
             cat.SkeletonAttack = LoadSeq("Skeleton/Skeleton_Attack", 3);
 

@@ -61,6 +61,7 @@ namespace NeneshAdventure.Core
         [Header("Skeleton (Cave)")]
         public Sprite[] SkeletonIdle;
         public Sprite[] SkeletonWalk;
+        public Sprite[] SkeletonRun;
         public Sprite[] SkeletonTelegraph;
         public Sprite[] SkeletonAttack;
 
