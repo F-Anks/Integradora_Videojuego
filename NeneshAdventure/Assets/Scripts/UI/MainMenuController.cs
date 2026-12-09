@@ -170,6 +170,27 @@ namespace NeneshAdventure.UI
             LoadingScreenOverlay.Instance.LoadSceneWithScreen("L2_Pantano", "biome_2_name");
         }
 
+        public void PlayLevel3()
+        {
+            ClickSfx();
+            GameSessionState.Instance.ResetForLevel3Direct();
+            LoadingScreenOverlay.Instance.LoadSceneWithScreen("L3_Desierto", "biome_3_name");
+        }
+
+        public void PlayLevel4()
+        {
+            ClickSfx();
+            GameSessionState.Instance.ResetForLevel4Direct();
+            LoadingScreenOverlay.Instance.LoadSceneWithScreen("L4_Montana", "biome_4_name");
+        }
+
+        public void PlayLevel5()
+        {
+            ClickSfx();
+            GameSessionState.Instance.ResetForLevel5Direct();
+            LoadingScreenOverlay.Instance.LoadSceneWithScreen("L5_Caldera", "biome_5_name");
+        }
+
         public void WatchIntroC1()
         {
             ClickSfx();

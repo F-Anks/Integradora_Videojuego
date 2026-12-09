@@ -64,6 +64,11 @@ namespace NeneshAdventure.Player
         int _facing = 1;
 
         public float ExternalSpeedMultiplier = 1f;
+        /// <summary>Horizontal wind drift applied by environmental hazards (SandstormGust2D). Reset to 0 when the gust ends.</summary>
+        public float ExternalWindVx { get; set; }
+
+        /// <summary>Ground grip multiplier (1 = normal). IceFloorZone2D lowers it so Nenesh slides on frozen lakes.</summary>
+        public float ExternalTraction { get; set; } = 1f;
         public bool IsGrounded => _isGrounded;
         public bool IsOnOneWayPlatform => _onOneWayPlatform;
         public bool IsDashing => _dashTimer > 0f;
@@ -139,6 +144,11 @@ namespace NeneshAdventure.Player
             _anim.RegisterClip("Attack", cat.NeneshAttack, 16f, false);
             _anim.RegisterClip("Attack2", cat.NeneshAttack2, 16f, false);
             _anim.RegisterClip("Block", cat.NeneshBlock, 8f, true);
+            // Shield-jump: Block held while airborne (Jump + Shield at the same time)
+            bool hasShieldJump = cat.NeneshShieldJump != null && cat.NeneshShieldJump.Length > 0 && cat.NeneshShieldJump[0] != null;
+            _anim.RegisterClip("ShieldJump", hasShieldJump ? cat.NeneshShieldJump : cat.NeneshBlock, 10f, false);
+            _anim.RegisterClip("ShieldFall", hasShieldJump ? cat.NeneshShieldFall : cat.NeneshBlock, 8f, true);
+            _anim.RegisterClip("ShieldLand", hasShieldJump ? cat.NeneshShieldLand : cat.NeneshBlock, 12f, false);
             _anim.RegisterClip("Parry", cat.NeneshParry, 12f, false);
             _anim.RegisterClip("Dash", cat.NeneshDash, 12f, false);
             _anim.RegisterClip("Hurt", cat.NeneshHurt, 10f, false);
@@ -269,7 +279,9 @@ namespace NeneshAdventure.Player
             float moveX = _input != null ? _input.MoveX : 0f;
             float blockMul = (_combat != null && _combat.IsBlockingVisual) ? 0.35f : 1f;
             float targetVx = moveX * MoveSpeed * blockMul * Mathf.Clamp(ExternalSpeedMultiplier, 0.35f, 1.5f);
-            float accel = _isGrounded ? GroundAccel : AirAccel;
+            // Desert sandstorm gusts push Nenesh; bracing (block) resists most of the wind
+            targetVx += ExternalWindVx * (blockMul < 1f ? 0.25f : 1f);
+            float accel = _isGrounded ? GroundAccel * Mathf.Clamp(ExternalTraction, 0.03f, 1f) : AirAccel;
             float vx = Mathf.MoveTowards(_rb.linearVelocity.x, targetVx, accel * Time.fixedDeltaTime);
             _rb.linearVelocity = new Vector2(vx, _rb.linearVelocity.y);
         }
@@ -403,7 +415,16 @@ namespace NeneshAdventure.Player
                     _anim.Play(_combat.ComboStep == 2 ? "Attack2" : "Attack");
                     return;
                 }
-                if (_combat.IsBlockingVisual) { _anim.Play("Block"); return; }
+                if (_combat.IsBlockingVisual)
+                {
+                    if (!_isGrounded)
+                        _anim.Play(_rb.linearVelocity.y > 0.4f ? "ShieldJump" : "ShieldFall");
+                    else if (_landTimer > 0f && (_anim.CurrentClip == "ShieldFall" || _anim.CurrentClip == "ShieldJump" || _anim.CurrentClip == "ShieldLand"))
+                        _anim.Play("ShieldLand");
+                    else
+                        _anim.Play("Block");
+                    return;
+                }
             }
 
             if (!_isGrounded)

@@ -20,6 +20,11 @@ namespace NeneshAdventure.World
         public float SmoothTimeY = 0.18f;
         public float DefaultOrthoSize = 5.2f;
 
+        [Header("Pixel-Art Crispness")]
+        [Tooltip("Snaps the rendered camera position to the 8-bit pixel grid so sprites don't shimmer/blur while scrolling.")]
+        public bool PixelSnap = true;
+        public float SnapPixelsPerUnit = 32f;
+
         [Header("Clamp Bounds")]
         public float MinX = 7.5f;
         public float MaxX = 202f;
@@ -41,6 +46,9 @@ namespace NeneshAdventure.World
         float _arenaRightX;
         float _arenaFloorY;
         float _targetOrthoSize;
+        Vector3 _smoothPos;
+        Vector3 _lastWritten;
+        bool _hasSmooth;
 
         void Awake()
         {
@@ -202,9 +210,13 @@ namespace NeneshAdventure.World
                 return;
             }
 
-            float nx = Mathf.SmoothDamp(transform.position.x, goal.x, ref _vel.x, SmoothTimeX);
-            float ny = Mathf.SmoothDamp(transform.position.y, goal.y, ref _vel.y, SmoothTimeY);
+            // Use the unsnapped smooth position as the integration source (unless something else moved the camera)
+            Vector3 cur = (_hasSmooth && (transform.position - _lastWritten).sqrMagnitude < 1e-6f) ? _smoothPos : transform.position;
+            float nx = Mathf.SmoothDamp(cur.x, goal.x, ref _vel.x, SmoothTimeX);
+            float ny = Mathf.SmoothDamp(cur.y, goal.y, ref _vel.y, SmoothTimeY);
             Vector3 pos = new Vector3(nx, ny, -10f);
+            _smoothPos = pos;
+            _hasSmooth = true;
 
             if (_shakeTimer > 0f)
             {
@@ -214,7 +226,14 @@ namespace NeneshAdventure.World
                 if (_shakeTimer <= 0f) _shakeIntensity = 0f;
             }
             pos.z = -10f;
+            if (PixelSnap && SnapPixelsPerUnit > 0f)
+            {
+                float unit = 1f / SnapPixelsPerUnit;
+                pos.x = Mathf.Round(pos.x / unit) * unit;
+                pos.y = Mathf.Round(pos.y / unit) * unit;
+            }
             transform.position = pos;
+            _lastWritten = pos;
         }
     }
 }

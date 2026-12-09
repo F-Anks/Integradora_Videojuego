@@ -61,6 +61,7 @@ namespace NeneshAdventure.Core
         [Header("Skeleton (Cave)")]
         public Sprite[] SkeletonIdle;
         public Sprite[] SkeletonWalk;
+        public Sprite[] SkeletonRun;
         public Sprite[] SkeletonTelegraph;
         public Sprite[] SkeletonAttack;
 
@@ -236,5 +237,189 @@ namespace NeneshAdventure.Core
 
         [Header("Biome Cards (1..6)")]
         public Sprite[] BiomeCards;
+
+        [Header("Level 4 — Montaña: Yeti (Boss)")]
+        public Sprite[] YetiIdle;
+
+        [Header("Nenesh — Shield Jump")]
+        public Sprite[] NeneshShieldJump;
+        public Sprite[] NeneshShieldFall;
+        public Sprite[] NeneshShieldLand;
+
+        [Header("Yeti — Air moves")]
+        public Sprite[] YetiJumpCrouch;
+        public Sprite[] YetiJumpRise;
+        public Sprite[] YetiJumpFall;
+        public Sprite[] YetiJumpLand;
+        public Sprite[] YetiAirSlamDive;
+        public Sprite[] YetiAirSlamImpact;
+        public Sprite[] YetiAirIcicle;
+        public Sprite[] YetiAirIcicleLand;
+        public Sprite[] YetiSpin;
+        public Sprite[] YetiSpinLand;
+        public Sprite[] YetiAirDash;
+        public Sprite[] YetiAirDashLand;
+
+        [Header("Level 5 — Caldera: Dragon (Boss)")]
+        public Sprite[] DragonIdle;
+        public Sprite[] DragonLand;
+        public Sprite[] DragonBreathCharge;
+        public Sprite[] DragonBreath;
+        public Sprite[] DragonClaw;
+        public Sprite[] DragonTail;
+        public Sprite[] DragonHurt;
+        public Sprite[] DragonDeath;
+
+        [Header("Level 5 — Caldera: Enemies")]
+        public Sprite[] LavaGoblinIdle;
+        public Sprite[] LavaGoblinWalk;
+        public Sprite[] LavaGoblinTelegraph;
+        public Sprite[] LavaGoblinAttack;
+        public Sprite[] LavaGoblinThrow;
+        public Sprite[] LavaGoblinStagger;
+        public Sprite[] SalamanderIdle;
+        public Sprite[] SalamanderWalk;
+        public Sprite[] SalamanderTelegraph;
+        public Sprite[] SalamanderBreath;
+        public Sprite[] SalamanderStagger;
+        public Sprite[] MagmaGolemIdle;
+        public Sprite[] MagmaGolemWalk;
+        public Sprite[] MagmaGolemTelegraph;
+        public Sprite[] MagmaGolemAttack;
+        public Sprite[] MagmaGolemStagger;
+
+        [Header("Level 5 — Caldera: Environment")]
+        public Sprite BgCalderaSky;
+        public Sprite BgVolcanoFar;
+        public Sprite BgBasaltMid;
+        public Sprite BgAshCloud;
+        public Sprite FgBasaltSpikes;
+        public Sprite TileBasaltGround;
+        public Sprite TileBasaltSub;
+        public Sprite[] TileLava;
+        public Sprite TileBasaltPlatform;
+        public Sprite TileObsidianCaveRock;
+        public Sprite TileObsidianCaveWall;
+        public Sprite PropLavaRock;
+        public Sprite PropObsidianSpire;
+        public Sprite PropCharredTree;
+        public Sprite[] PropLavaFall;
+        public Sprite PropFireVent;
+        public Sprite PropObsidianArch;
+        public Sprite PropDragonStatue;
+        public Sprite PropCalderaCliffSupport;
+        public Sprite PropCalderaSign;
+        public Sprite PropEmberBrazier;
+        public Sprite VfxFireball;
+        public Sprite VfxFireballParry;
+        public Sprite VfxDragonFireball;
+        public Sprite VfxFireWave;
+        public Sprite VfxMeteor;
+        public Sprite[] VfxFirePillar;
+
+        [Header("Boss Defeat Animations")]
+        public Sprite[] GreatWolfDeath;
+        public Sprite[] FrogKingDeath;
+        public Sprite[] SandManDeath;
+
+        public Sprite[] YetiWalk;
+        public Sprite[] YetiRoar;
+        public Sprite[] YetiPound;
+        public Sprite[] YetiPoundRecover;
+        public Sprite[] YetiThrowWindup;
+        public Sprite[] YetiThrow;
+        public Sprite[] YetiStagger;
+
+        [Header("Level 4 — Montaña: Enemies")]
+        public Sprite[] SnowWolfIdle;
+        public Sprite[] SnowWolfRun;
+        public Sprite[] SnowWolfTelegraph;
+        public Sprite[] SnowWolfLunge;
+        public Sprite[] IceGoblinIdle;
+        public Sprite[] IceGoblinWalk;
+        public Sprite[] IceGoblinTelegraph;
+        public Sprite[] IceGoblinAttack;
+        public Sprite[] IceGoblinThrow;
+        public Sprite[] IceGoblinStagger;
+
+        [Header("Level 4 — Montaña: Environment")]
+        public Sprite BgSnowSky;
+        public Sprite BgSnowPeaksFar;
+        public Sprite BgSnowPinesMid;
+        public Sprite BgSnowMist;
+        public Sprite FgSnowDrift;
+        public Sprite TileSnowGround;
+        public Sprite TileSnowSubRock;
+        public Sprite TileIceFloor;
+        public Sprite TileIcePlatform;
+        public Sprite TileSnowWoodPlatform;
+        public Sprite TileIceCaveRock;
+        public Sprite TileIceCaveWall;
+        public Sprite PropSnowPine;
+        public Sprite PropSnowPineSmall;
+        public Sprite PropSnowRock;
+        public Sprite PropIceCrystal;
+        public Sprite PropFrozenLog;
+        public Sprite PropSnowman;
+        public Sprite PropMountainCabin;
+        public Sprite PropSnowSignpost;
+        public Sprite PropIceArch;
+        public Sprite PropFrozenPillar;
+        public Sprite PropSnowCliffSupport;
+        public Sprite PropIcicle;
+        public Sprite PropIcicleCluster;
+        public Sprite VfxIceSpear;
+        public Sprite VfxIceBoulder;
+        public Sprite VfxIceBoulderParry;
+        public Sprite VfxIceShockwave;
+        public Sprite VfxSnowball;
+
+        [Header("Level 3 — Desierto: Hombre Arena (Boss)")]
+        public Sprite[] SandManIdle;
+        public Sprite[] SandManTelegraph;
+        public Sprite[] SandManBreath;
+        public Sprite[] SandManWindup;
+        public Sprite[] SandManSlam;
+        public Sprite[] SandManStagger;
+        public Sprite[] SandManEmerge;
+
+        [Header("Level 3 — Desierto: Gólem de Arena")]
+        public Sprite[] SandGolemIdle;
+        public Sprite[] SandGolemWalk;
+        public Sprite[] SandGolemTelegraph;
+        public Sprite[] SandGolemAttack;
+        public Sprite[] SandGolemStagger;
+
+        [Header("Level 3 — Desierto: Environment")]
+        public Sprite BgDesertSky;
+        public Sprite BgDesertDunesFar;
+        public Sprite BgDesertMesasMid;
+        public Sprite BgDesertHaze;
+        public Sprite FgDesertGrass;
+        public Sprite TileDesertSandGround;
+        public Sprite TileDesertSubSand;
+        public Sprite TileDesertRuinFloor;
+        public Sprite TileSandstonePlatform;
+        public Sprite TileDesertCaveRock;
+        public Sprite TileDesertCaveWall;
+        public Sprite PropSaguaro;
+        public Sprite PropCactusSmall;
+        public Sprite PropDesertRock;
+        public Sprite PropBones;
+        public Sprite PropSandColumn;
+        public Sprite PropObelisk;
+        public Sprite PropPalmTree;
+        public Sprite PropDesertTent;
+        public Sprite PropSandArch;
+        public Sprite PropDesertSignpost;
+        public Sprite PropDesertTotem;
+        public Sprite PropDesertCliffSupport;
+        public Sprite PropClayPot;
+        public Sprite PropTumbleweed;
+        public Sprite[] PropQuicksand;
+        public Sprite VfxSandWave;
+        public Sprite VfxSandBolt;
+        public Sprite VfxSandBoltParry;
+        public Sprite[] VfxSandTornado;
     }
 }

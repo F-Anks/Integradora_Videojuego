@@ -20,6 +20,10 @@ namespace NeneshAdventure.World
         public float RecoverSpeedPerSec = 2.4f;
         public float DrainIntervalSeconds = 0.95f;
         public int SinkDamagePerTick = 6;
+        [Header("Biome Look (Swamp mud by default; Desert quicksand overrides)")]
+        public Color SplashColor = new Color(0.45f, 0.52f, 0.28f, 0.90f);
+        public Color SinkTint = new Color(0.76f, 0.86f, 0.64f, 1f);
+        public Color PopTextColor = new Color(0.68f, 0.95f, 0.42f, 1f);
 
         public float SinkRatio { get; private set; }
         public bool IsInSafeZone => IsPositionInSafeZone(transform.position + Vector3.up * 0.4f);
@@ -111,7 +115,7 @@ namespace NeneshAdventure.World
                 if (_splashTimer <= 0f)
                 {
                     _splashTimer = 0.42f;
-                    WorldVfxPool2D.Instance?.EmitBurst(transform.position + Vector3.up * 0.08f, new Color(0.45f, 0.52f, 0.28f, 0.90f), 4, 2.2f, 0.14f);
+                    WorldVfxPool2D.Instance?.EmitBurst(transform.position + Vector3.up * 0.08f, SplashColor, 4, 2.2f, 0.14f);
                     if (SinkRatio > 0.28f)
                         GameAudioManager.Instance.PlaySfx(SfxKind.MudSplash, 0.10f);
                 }
@@ -123,7 +127,7 @@ namespace NeneshAdventure.World
                     {
                         _damageTimer = DrainIntervalSeconds;
                         _health.TakeEnvironmentalDamage(SinkDamagePerTick, new Vector2(0f, 1.8f));
-                        FloatingText2D.Spawn(transform.position + Vector3.up * 2.1f, LocalizationTable.Get("hud_sinking_pop"), new Color(0.68f, 0.95f, 0.42f, 1f), 5.6f);
+                        FloatingText2D.Spawn(transform.position + Vector3.up * 2.1f, LocalizationTable.Get("hud_sinking_pop"), PopTextColor, 5.6f);
                     }
                 }
             }
@@ -139,7 +143,7 @@ namespace NeneshAdventure.World
 
             if (_sr != null)
             {
-                Color muddy = new Color(0.76f, 0.86f, 0.64f, 1f);
+                Color muddy = SinkTint;
                 _sr.color = SinkRatio > 0.05f ? Color.Lerp(_baseColor, muddy, SinkRatio * 0.65f) : Color.white;
             }
         }

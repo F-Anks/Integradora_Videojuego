@@ -41,7 +41,11 @@ namespace NeneshAdventure.Enemies
             var cat = SpriteCatalog.Load();
             if (cat == null) return;
             Anim.RegisterClip("Idle", cat.SkeletonIdle, 6f, true);
-            Anim.RegisterClip("Walk", cat.SkeletonWalk, 9f, true);
+            // The skeleton's "walk" drawing barely moves its legs, so patrol uses the run cycle slowly
+            // and the chase uses it fast — it now visibly strides instead of sliding left/right.
+            var stride = (cat.SkeletonRun != null && cat.SkeletonRun.Length > 0 && cat.SkeletonRun[0] != null) ? cat.SkeletonRun : cat.SkeletonWalk;
+            Anim.RegisterClip("Walk", stride, 7f, true);
+            Anim.RegisterClip("Run", stride, 12f, true);
             Anim.RegisterClip("Telegraph", cat.SkeletonTelegraph, 8f, false);
             Anim.RegisterClip("Attack", cat.SkeletonAttack, 12f, false);
             Anim.Play("Idle", true);
@@ -88,7 +92,7 @@ namespace NeneshAdventure.Enemies
                     else
                     {
                         Rb.linearVelocity = new Vector2(Facing * MoveSpeed, Rb.linearVelocity.y);
-                        Anim.Play("Walk");
+                        Anim.Play("Run");
                     }
                     break;
 

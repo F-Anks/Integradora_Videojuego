@@ -71,8 +71,9 @@ namespace NeneshAdventure.Editor
             lvlMgr.LevelNumber = 2;
             lvlMgr.CurrentSceneName = "L2_Pantano";
             lvlMgr.CurrentTitleKey = "biome_2_name";
-            lvlMgr.NextSceneName = "";
-            lvlMgr.NextSceneTitleKey = "game_title";
+            lvlMgr.NextSceneName = "L3_Desierto";
+            lvlMgr.NextSceneTitleKey = "biome_3_name";
+            lvlMgr.NextLevelLabelKey = "victory_next_l3";
             lvlMgr.AmbientMusicTag = "swamp";
             lvlMgr.UseSwampAtmosphere = true;
             lvlMgr.ZoneBannerKey = "banner_level2";
@@ -560,7 +561,7 @@ namespace NeneshAdventure.Editor
             return prefab;
         }
 
-        static void CreateSafeZoneTrigger(Transform parent, string name, float xStart, float xEnd, float topY)
+        internal static void CreateSafeZoneTrigger(Transform parent, string name, float xStart, float xEnd, float topY)
         {
             var go = new GameObject(name, typeof(BoxCollider2D), typeof(SwampSafeZone2D));
             go.transform.SetParent(parent, false);
@@ -601,7 +602,7 @@ namespace NeneshAdventure.Editor
             hb.SafeRespawnPoint = safeRespawn;
         }
 
-        static void SpawnNpc(Transform parent, string name, NpcKind kind, Vector3 pos, bool enableForge)
+        internal static void SpawnNpc(Transform parent, string name, NpcKind kind, Vector3 pos, bool enableForge)
         {
             var go = new GameObject(name, typeof(SpriteRenderer), typeof(BoxCollider2D), typeof(SpriteFrameAnimator2D), typeof(CampNpc2D));
             go.transform.SetParent(parent, false);
@@ -618,7 +619,7 @@ namespace NeneshAdventure.Editor
             npc.EnableVillageForge = enableForge;
         }
 
-        static void CreateSwampCavePortal(Transform parent, string name, Vector3 pos, Vector3 dest, bool enters, Vector4 bounds, Sprite sp)
+        internal static void CreateSwampCavePortal(Transform parent, string name, Vector3 pos, Vector3 dest, bool enters, Vector4 bounds, Sprite sp)
         {
             var go = new GameObject(name, typeof(SpriteRenderer), typeof(BoxCollider2D), typeof(CavePortal2D));
             go.transform.SetParent(parent, false);
@@ -642,7 +643,7 @@ namespace NeneshAdventure.Editor
             Sorting2DHelper.ApplyHierarchyOrder(go.transform, Sorting2DHelper.BandProps + 1);
         }
 
-        static GameObject InstantiateAt(GameObject prefab, Transform parent, string name, Vector3 pos)
+        internal static GameObject InstantiateAt(GameObject prefab, Transform parent, string name, Vector3 pos)
         {
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             inst.name = name;
@@ -650,7 +651,7 @@ namespace NeneshAdventure.Editor
             return inst;
         }
 
-        static void CreateTerrainSegment(Transform parent, string name, float xStart, float xEnd, float topY, float depthBelow, Sprite tile, Sprite subTile = null)
+        internal static void CreateTerrainSegment(Transform parent, string name, float xStart, float xEnd, float topY, float depthBelow, Sprite tile, Sprite subTile = null)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -689,7 +690,7 @@ namespace NeneshAdventure.Editor
             }
         }
 
-        static void CreateOneWayPlatform(Transform parent, string name, float x, float y, float width, Sprite tile)
+        internal static void CreateOneWayPlatform(Transform parent, string name, float x, float y, float width, Sprite tile)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -715,7 +716,7 @@ namespace NeneshAdventure.Editor
             }
         }
 
-        static void CreateSolidWall(Transform parent, string name, float x, float y, float w, float h)
+        internal static void CreateSolidWall(Transform parent, string name, float x, float y, float w, float h)
         {
             var go = new GameObject(name, typeof(BoxCollider2D));
             go.transform.SetParent(parent, false);
@@ -725,7 +726,7 @@ namespace NeneshAdventure.Editor
             go.GetComponent<BoxCollider2D>().size = new Vector2(w, h);
         }
 
-        static GameObject CreateBossGate(Transform parent, string name, Vector3 pos, Sprite sp)
+        internal static GameObject CreateBossGate(Transform parent, string name, Vector3 pos, Sprite sp)
         {
             var go = new GameObject(name, typeof(SpriteRenderer), typeof(BoxCollider2D));
             go.transform.SetParent(parent, false);
@@ -741,7 +742,7 @@ namespace NeneshAdventure.Editor
             return go;
         }
 
-        static void CreateResourceNode(Transform parent, string name, Vector3 pos, Sprite sp, ResourceType yield, int amount, bool isWood)
+        internal static void CreateResourceNode(Transform parent, string name, Vector3 pos, Sprite sp, ResourceType yield, int amount, bool isWood)
         {
             var go = new GameObject(name, typeof(SpriteRenderer), typeof(BoxCollider2D), typeof(ResourceNode2D));
             go.transform.SetParent(parent, false);
@@ -761,7 +762,7 @@ namespace NeneshAdventure.Editor
             Sorting2DHelper.ApplyHierarchyOrder(go.transform, Sorting2DHelper.BandInteractables);
         }
 
-        static void CreateLanternPost(Transform parent, string name, Vector3 pos, SpriteCatalog cat)
+        internal static void CreateLanternPost(Transform parent, string name, Vector3 pos, SpriteCatalog cat)
         {
             if (cat == null || cat.PropLanternPost == null || cat.PropLanternPost.Length == 0) return;
             var go = new GameObject(name, typeof(SpriteRenderer), typeof(AnimatedProp2D));
@@ -798,7 +799,7 @@ namespace NeneshAdventure.Editor
             Sorting2DHelper.ApplyHierarchyOrder(go.transform, Sorting2DHelper.BandFauna);
         }
 
-        static SpriteRenderer SpawnDecor(Transform parent, string name, Sprite sp, Vector3 pos, Vector3 scale, int order, int sub = 0)
+        internal static SpriteRenderer SpawnDecor(Transform parent, string name, Sprite sp, Vector3 pos, Vector3 scale, int order, int sub = 0)
         {
             if (sp == null) return null;
             var go = new GameObject(name, typeof(SpriteRenderer));

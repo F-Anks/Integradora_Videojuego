@@ -2262,10 +2262,12 @@ MonoBehaviour:
   LevelNumber: 2
   CurrentSceneName: L2_Pantano
   CurrentTitleKey: biome_2_name
-  NextSceneName: 
-  NextSceneTitleKey: game_title
+  NextSceneName: L3_Desierto
+  NextSceneTitleKey: biome_3_name
   AmbientMusicTag: swamp
   UseSwampAtmosphere: 1
+  UseDesertAtmosphere: 0
+  NextLevelLabelKey: victory_next_l3
   ZoneBannerKey: banner_level2
   BossNameKey: boss2_name
   BossSplashSubKey: boss2_splash_sub
