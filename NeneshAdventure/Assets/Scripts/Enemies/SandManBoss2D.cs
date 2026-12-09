@@ -91,6 +91,9 @@ namespace NeneshAdventure.Enemies
             Anim.RegisterClip("Stagger", cat.SandManStagger, 6f, true);
             Anim.RegisterClip("Emerge", cat.SandManEmerge, 9f, false);
             Anim.RegisterClip("Burrow", Reverse(cat.SandManEmerge), 10f, false);
+            DeathFrames = cat.SandManDeath;
+            DeathFrameRate = 6f;
+            DeathLingerSeconds = 1.3f;
             Anim.Play("Idle", true);
         }
 
@@ -214,9 +217,9 @@ namespace NeneshAdventure.Enemies
             BossProjectile2D.ClearAllActive();
 
             Vector3 c = transform.position + Vector3.up * 2.4f;
-            SmokeDeathEffect.Spawn(c, 3.6f);
-            SmokeDeathEffect.Spawn(c + new Vector3(-1.5f, -1.0f, 0f), 2.6f);
-            SmokeDeathEffect.Spawn(c + new Vector3(1.5f, -1.0f, 0f), 2.6f);
+            if (!HasDeathAnimation) SmokeDeathEffect.Spawn(c, 3.6f);
+            if (!HasDeathAnimation) SmokeDeathEffect.Spawn(c + new Vector3(-1.5f, -1.0f, 0f), 2.6f);
+            if (!HasDeathAnimation) SmokeDeathEffect.Spawn(c + new Vector3(1.5f, -1.0f, 0f), 2.6f);
             WorldVfxPool2D.Instance?.EmitBurst(c, new Color(0.98f, 0.82f, 0.52f, 1f), 40, 7.5f, 0.24f);
             WorldVfxPool2D.Instance?.EmitBurst(c, Palette.BrassGold, 24, 6.0f, 0.2f);
 

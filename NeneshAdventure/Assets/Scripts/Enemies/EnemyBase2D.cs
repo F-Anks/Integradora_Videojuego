@@ -27,6 +27,13 @@ namespace NeneshAdventure.Enemies
         [Tooltip("If knocked into a pit below its spawn, the enemy climbs back to its spawn point after this many seconds.")]
         public float PitRecoverySeconds = 2.0f;
 
+        [Header("Defeat Animation (optional)")]
+        public float DeathFrameRate = 6.5f;
+        public float DeathLingerSeconds = 1.1f;
+        /// <summary>Set by subclasses (in RegisterAnimations) to play a defeat animation before the enemy disappears.</summary>
+        protected Sprite[] DeathFrames;
+        protected bool HasDeathAnimation => DeathFrames != null && DeathFrames.Length > 0 && DeathFrames[0] != null;
+
         [Header("Loot")]
         public int GoldDrop = 10;
         public ResourceType BonusDropType = ResourceType.Rope;
@@ -155,7 +162,8 @@ namespace NeneshAdventure.Enemies
         {
             if (!_alive) return;
             _alive = false;
-            SmokeDeathEffect.Spawn(transform.position + Vector3.up * 0.85f, 1.75f);
+            if (!HasDeathAnimation)
+                SmokeDeathEffect.Spawn(transform.position + Vector3.up * 0.85f, 1.75f);
             GameAudioManager.Instance.PlaySfx(SfxKind.EnemySmokeDeath);
             GameSessionState.Instance.EnemiesDefeatedInLevel++;
 
@@ -164,6 +172,31 @@ namespace NeneshAdventure.Enemies
             if (BonusDropAmount > 0)
                 Pickup2D.Spawn(transform.position + new Vector3(0.45f, 0.75f, 0f), BonusDropType, BonusDropAmount);
 
+            if (HasDeathAnimation && gameObject.activeInHierarchy)
+                StartCoroutine(PlayDeathThenHide());
+            else
+                gameObject.SetActive(false);
+        }
+
+        System.Collections.IEnumerator PlayDeathThenHide()
+        {
+            foreach (var hb in GetComponentsInChildren<Hitbox2D>(true)) hb.Deactivate();
+            if (ExclaimSr != null) ExclaimSr.enabled = false;
+            if (_hpBarRoot != null) _hpBarRoot.gameObject.SetActive(false);
+            Rb.linearVelocity = Vector2.zero;
+            Anim.RegisterClip("Death", DeathFrames, DeathFrameRate, false);
+            Anim.Play("Death", true);
+            yield return new WaitForSeconds(DeathFrames.Length / Mathf.Max(1f, DeathFrameRate) + DeathLingerSeconds);
+
+            var sr = GetComponent<SpriteRenderer>();
+            Color baseCol = sr != null ? sr.color : Color.white;
+            for (float t = 0f; t < 0.7f && sr != null; t += Time.deltaTime)
+            {
+                sr.color = new Color(baseCol.r, baseCol.g, baseCol.b, 1f - t / 0.7f);
+                yield return null;
+            }
+            SmokeDeathEffect.Spawn(transform.position + Vector3.up * 0.4f, 1.6f);
+            if (sr != null) sr.color = baseCol;
             gameObject.SetActive(false);
         }
 
@@ -173,6 +206,8 @@ namespace NeneshAdventure.Enemies
             gameObject.SetActive(true);
             transform.position = OriginPosition;
             Rb.linearVelocity = Vector2.zero;
+            var bodySr = GetComponent<SpriteRenderer>();
+            if (bodySr != null) { var c = bodySr.color; c.a = 1f; bodySr.color = c; }
             StaggerTimer = 0f;
             AttackCooldownTimer = 0f;
             Health.InitializeHealth(Health.MaxHealth);

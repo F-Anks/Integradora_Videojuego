@@ -240,6 +240,12 @@ namespace NeneshAdventure.Core
 
         [Header("Level 4 — Montaña: Yeti (Boss)")]
         public Sprite[] YetiIdle;
+
+        [Header("Boss Defeat Animations")]
+        public Sprite[] GreatWolfDeath;
+        public Sprite[] FrogKingDeath;
+        public Sprite[] SandManDeath;
+
         public Sprite[] YetiWalk;
         public Sprite[] YetiRoar;
         public Sprite[] YetiPound;

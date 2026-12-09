@@ -242,6 +242,11 @@ namespace NeneshAdventure.Editor
                 LoadOne("Icons/Card_Biome6_Fortaleza")
             };
 
+            // ===== Boss defeat animations =====
+            cat.GreatWolfDeath = LoadSeq("GreatWolf/GreatWolf_Death", 6);
+            cat.FrogKingDeath = LoadSeq("FrogKing/FrogKing_Death", 6);
+            cat.SandManDeath = LoadSeq("SandMan/SandMan_Death", 6);
+
             // ===== Level 4: Montaña =====
             cat.YetiIdle = LoadSeq("Yeti/Yeti_Idle", 4);
             cat.YetiWalk = LoadSeq("Yeti/Yeti_Walk", 6);

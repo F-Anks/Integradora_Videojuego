@@ -68,6 +68,9 @@ namespace NeneshAdventure.Enemies
             Anim.RegisterClip("Slam", cat.GreatWolfSlam, 9f, false);
             Anim.RegisterClip("Howl", cat.GreatWolfHowl, 8f, true);
             Anim.RegisterClip("Stagger", cat.GreatWolfStagger, 7f, false);
+            DeathFrames = cat.GreatWolfDeath;
+            DeathFrameRate = 6f;
+            DeathLingerSeconds = 1.3f;
             Anim.Play("Idle", true);
         }
 
@@ -164,9 +167,9 @@ namespace NeneshAdventure.Enemies
             _active = false;
             _bodyHitbox.Deactivate();
 
-            SmokeDeathEffect.Spawn(transform.position + Vector3.up * 1.1f, 3.2f);
-            SmokeDeathEffect.Spawn(transform.position + new Vector3(-1.4f, 0.9f, 0f), 2.5f);
-            SmokeDeathEffect.Spawn(transform.position + new Vector3(1.4f, 0.9f, 0f), 2.5f);
+            if (!HasDeathAnimation) SmokeDeathEffect.Spawn(transform.position + Vector3.up * 1.1f, 3.2f);
+            if (!HasDeathAnimation) SmokeDeathEffect.Spawn(transform.position + new Vector3(-1.4f, 0.9f, 0f), 2.5f);
+            if (!HasDeathAnimation) SmokeDeathEffect.Spawn(transform.position + new Vector3(1.4f, 0.9f, 0f), 2.5f);
             WorldVfxPool2D.Instance?.EmitBurst(transform.position + Vector3.up * 1.2f, Palette.BrassGold, 26, 6.5f, 0.22f);
 
             var cam = FindAnyObjectByType<CameraFollow2D>();
