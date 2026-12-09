@@ -1,0 +1,21 @@
+# Unity YAML Smart Merge
+*.unity merge=unityyamlmerge eol=lf
+*.prefab merge=unityyamlmerge eol=lf
+*.mat merge=unityyamlmerge eol=lf
+*.asset merge=unityyamlmerge eol=lf
+
+# Reglas de binarios (sin Git LFS porque la cuenta superó la cuota de LFS)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.psd binary
+*.tga binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.fbx binary
+*.glb binary
+*.obj binary
+*.mp4 binary
+*.ttf binary
+*.otf binary

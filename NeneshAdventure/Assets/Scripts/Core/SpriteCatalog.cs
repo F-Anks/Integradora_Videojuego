@@ -1,0 +1,240 @@
+using UnityEngine;
+
+namespace NeneshAdventure.Core
+{
+    /// <summary>
+    /// ScriptableObject catalog holding all 8-bit sprites, animations, environment props,
+    /// VFX, custom UI 9-slice frames, icons, and biome cards. Loaded from Resources/SpriteCatalog.asset.
+    /// </summary>
+    [CreateAssetMenu(menuName = "NeneshAdventure/Sprite Catalog", fileName = "SpriteCatalog")]
+    public class SpriteCatalog : ScriptableObject
+    {
+        static SpriteCatalog _cached;
+        public static SpriteCatalog Load()
+        {
+            if (_cached == null)
+                _cached = Resources.Load<SpriteCatalog>("SpriteCatalog");
+            return _cached;
+        }
+
+        [Header("Nenesh (8-Bit)")]
+        public Sprite[] NeneshIdle;
+        public Sprite[] NeneshRun;
+        public Sprite[] NeneshJump;
+        public Sprite[] NeneshDoubleJump;
+        public Sprite[] NeneshFall;
+        public Sprite[] NeneshLand;
+        public Sprite[] NeneshAttack;
+        public Sprite[] NeneshAttack2;
+        public Sprite[] NeneshBlock;
+        public Sprite[] NeneshParry;
+        public Sprite[] NeneshDash;
+        public Sprite[] NeneshHurt;
+        public Sprite[] NeneshHeal;
+
+        [Header("Raider / Bandido")]
+        public Sprite[] RaiderIdle;
+        public Sprite[] RaiderWalk;
+        public Sprite[] RaiderTelegraph;
+        public Sprite[] RaiderAttack;
+        public Sprite[] RaiderStagger;
+
+        [Header("Archer / Arquero")]
+        public Sprite[] ArcherIdle;
+        public Sprite[] ArcherWalk;
+        public Sprite[] ArcherAim;
+        public Sprite[] ArcherShoot;
+        public Sprite[] ArcherStagger;
+
+        [Header("Wild Wolf")]
+        public Sprite[] WildWolfIdle;
+        public Sprite[] WildWolfRun;
+        public Sprite[] WildWolfTelegraph;
+        public Sprite[] WildWolfLunge;
+
+        [Header("Wild Boar / Jabali")]
+        public Sprite[] BoarIdle;
+        public Sprite[] BoarWalk;
+        public Sprite[] BoarTelegraph;
+        public Sprite[] BoarCharge;
+
+        [Header("Skeleton (Cave)")]
+        public Sprite[] SkeletonIdle;
+        public Sprite[] SkeletonWalk;
+        public Sprite[] SkeletonTelegraph;
+        public Sprite[] SkeletonAttack;
+
+        [Header("Great Wolf Boss")]
+        public Sprite[] GreatWolfIdle;
+        public Sprite[] GreatWolfTelegraph;
+        public Sprite[] GreatWolfCharge;
+        public Sprite[] GreatWolfLeap;
+        public Sprite[] GreatWolfSlam;
+        public Sprite[] GreatWolfHowl;
+        public Sprite[] GreatWolfStagger;
+
+        [Header("Level 2 Swamp Enemies & Frog King Boss")]
+        public Sprite[] SwampFrogIdle;
+        public Sprite[] SwampFrogHop;
+        public Sprite[] SwampFrogTelegraph;
+        public Sprite[] SwampFrogTongue;
+        public Sprite[] SwampFrogStagger;
+        public Sprite[] FrogKingIdle;
+        public Sprite[] FrogKingTelegraph;
+        public Sprite[] FrogKingTongue;
+        public Sprite[] FrogKingLeap;
+        public Sprite[] FrogKingSlam;
+        public Sprite[] FrogKingSpit;
+        public Sprite[] FrogKingStagger;
+
+        [Header("Fauna & Friendly NPCs")]
+        public Sprite[] DeerIdle;
+        public Sprite[] DeerRun;
+        public Sprite[] RabbitIdle;
+        public Sprite[] RabbitHop;
+        public Sprite[] BirdFly;
+        public Sprite[] FishSwim;
+        public Sprite[] SicseIdle;
+        public Sprite[] SicseHop;
+        public Sprite[] NpcBlacksmith;
+        public Sprite[] NpcChef;
+        public Sprite[] NpcMerchant;
+        public Sprite PortraitNenesh;
+        public Sprite PortraitBlacksmith;
+        public Sprite PortraitChef;
+        public Sprite PortraitMerchant;
+
+        [Header("Environment & Tiles")]
+        public Sprite BgForestSky;
+        public Sprite BgCloudDriftA;
+        public Sprite BgCloudDriftB;
+        public Sprite BgMountainRidgeFar;
+        public Sprite BgForestTreesFar;
+        public Sprite BgForestTreesMid;
+        public Sprite BgCastleSilhouette;
+        public Sprite BgCanopyLightShafts;
+        public Sprite FgSilhouetteBush;
+
+        public Sprite BgSwampSky;
+        public Sprite BgSwampMistCloud;
+        public Sprite BgSwampTreesFar;
+        public Sprite BgSwampTreesMid;
+        public Sprite BgSwampLightShafts;
+        public Sprite FgSwampReeds;
+
+        public Sprite TileForestGround;
+        public Sprite TileSubSoilDeep;
+        public Sprite TileForestPlatform;
+        public Sprite TileCaveStone;
+        public Sprite TileCaveBgBrick;
+
+        public Sprite TileSwampMudGround;
+        public Sprite TileSwampSubMud;
+        public Sprite TileSwampBoardwalk;
+        public Sprite TileSwampStoneGround;
+        public Sprite TileSwampCaveRock;
+        public Sprite TileSwampCaveWall;
+        public Sprite TileLilyPadPlatform;
+
+        public Sprite[] PropCampfire;
+        public Sprite[] PropWallTorch;
+        public Sprite[] PropLanternPost;
+        public Sprite PropHeroTreeOak;
+        public Sprite PropHeroTreePine;
+        public Sprite PropBushBerry;
+        public Sprite PropFernCluster;
+        public Sprite PropMushrooms;
+        public Sprite PropMossyRock;
+        public Sprite PropRuinedPillar;
+        public Sprite PropWoodenFence;
+        public Sprite PropSignpost;
+        public Sprite PropArenaTotem;
+        public Sprite PropStalactite;
+        public Sprite PropStalagmite;
+        public Sprite PropCliffSupport;
+        public Sprite[] PropThornBramble;
+        public Sprite PropWoodenSupport;
+        public Sprite PropCrystalCluster;
+
+        public Sprite PropSwampCypress;
+        public Sprite PropSwampWillow;
+        public Sprite PropCattails;
+        public Sprite PropSwampShrooms;
+        public Sprite PropSwampArch;
+        public Sprite PropSwampCliffSupport;
+        public Sprite[] PropBogBubble;
+        public Sprite PropSwampSignpost;
+        public Sprite PropSwampTotem;
+
+        public Sprite PropOreCoal;
+        public Sprite PropOreGold;
+        public Sprite PropWoodLog;
+        public Sprite PropCaveArch;
+        public Sprite PropBossGate;
+        public Sprite PropExitSign;
+
+        [Header("VFX & Projectiles")]
+        public Sprite[] VfxSmoke;
+        public Sprite[] VfxSlash;
+        public Sprite[] VfxSlashGold;
+        public Sprite[] VfxDustPuff;
+        public Sprite VfxExclaim;
+        public Sprite VfxParrySpark;
+        public Sprite VfxShockwave;
+        public Sprite VfxWindClaw;
+        public Sprite VfxWindClawParry;
+        public Sprite VfxSoftGlow;
+        public Sprite VfxRoarRing;
+        public Sprite VfxFrogTongue;
+        public Sprite VfxAcidOrb;
+        public Sprite VfxAcidOrbParry;
+        public Sprite VfxMudWave;
+        public Sprite ProjArrow;
+
+        [Header("Custom 9-Slice UI")]
+        public Sprite UiPanelFrame;
+        public Sprite UiCardFrame;
+        public Sprite UiSlotFrame;
+        public Sprite UiSlotSelected;
+        public Sprite UiButtonPrimary;
+        public Sprite UiButtonDefault;
+        public Sprite UiButtonDanger;
+        public Sprite UiBossBannerFrame;
+        public Sprite UiBarFrame;
+        public Sprite UiBarFillWhite;
+        public Sprite UiHeaderRibbon;
+        public Sprite UiHudMedallion;
+        public Sprite UiKeycapBadge;
+
+        [Header("Icons & UI")]
+        public Sprite UiTitleLogo;
+        public Sprite IconHeart;
+        public Sprite IconDash;
+        public Sprite IconShield;
+        public Sprite IconStick;
+        public Sprite IconBarrelLid;
+        public Sprite IconPickaxe;
+        public Sprite IconGold;
+        public Sprite IconWood;
+        public Sprite IconCoal;
+        public Sprite IconStone;
+        public Sprite IconRope;
+        public Sprite IconFlint;
+        public Sprite IconLeather;
+        public Sprite IconRawMeat;
+        public Sprite IconCookedMeat;
+        public Sprite IconPotion;
+        public Sprite IconArmorTunic;
+        public Sprite IconBoots;
+        public Sprite IconLock;
+        public Sprite IconSword;
+        public Sprite IconIronSword;
+        public Sprite IconReinforcedBuckler;
+        public Sprite IconGambeson;
+        public Sprite IconAxe;
+        public Sprite IconBackpack;
+
+        [Header("Biome Cards (1..6)")]
+        public Sprite[] BiomeCards;
+    }
+}
