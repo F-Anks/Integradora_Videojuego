@@ -218,7 +218,7 @@ namespace NeneshAdventure.UI
             if (DefeatTitleText != null) DefeatTitleText.text = LocalizationTable.Get(defeatKey);
             if (VictoryTitleText != null) VictoryTitleText.text = LocalizationTable.Get(victoryKey);
             if (ReplayButtonLabel != null) ReplayButtonLabel.text = LocalizationTable.Get(replayKey);
-            if (SwampSinkLabel != null) SwampSinkLabel.text = LocalizationTable.Get("hud_swamp_sink");
+            if (SwampSinkLabel != null) SwampSinkLabel.text = LocalizationTable.Get(_levelMgr != null && _levelMgr.UseDesertAtmosphere ? "hud_quicksand_sink" : "hud_swamp_sink");
             if (PauseLangText != null) PauseLangText.text = LocalizationTable.CurrentLanguage.ToString();
             RefreshGearHud();
             RefreshDynamicKeycapTexts();
@@ -556,6 +556,11 @@ namespace NeneshAdventure.UI
             if (ReplayButtonLabel != null) ReplayButtonLabel.text = LocalizationTable.Get(replayKey);
             if (NextLevelButtonObj != null)
                 NextLevelButtonObj.SetActive(_levelMgr != null && !string.IsNullOrEmpty(_levelMgr.NextSceneName));
+            if (NextLevelButtonObj != null && _levelMgr != null && !string.IsNullOrEmpty(_levelMgr.NextLevelLabelKey))
+            {
+                var nextLbl = NextLevelButtonObj.GetComponentInChildren<TMP_Text>(true);
+                if (nextLbl != null) nextLbl.text = LocalizationTable.Get(_levelMgr.NextLevelLabelKey);
+            }
             if (VictoryDetailText != null)
             {
                 var s = GameSessionState.Instance;

@@ -12,6 +12,15 @@ namespace NeneshAdventure.Editor
         void OnPreprocessTexture()
         {
             string p = assetPath.Replace('\\', '/');
+            if (p.Contains("Assets/Art/Cutouts/") || p.Contains("Assets/Art/Sprites2D/") || p.Contains("Assets/Art/Faces/"))
+            {
+                // HD hand-painted cutscene art: smooth (Bilinear) but UNCOMPRESSED so it stays sharp
+                var hd = (TextureImporter)assetImporter;
+                hd.textureCompression = TextureImporterCompression.Uncompressed;
+                hd.filterMode = FilterMode.Bilinear;
+                hd.maxTextureSize = 4096;
+                return;
+            }
             if (!p.Contains("Assets/Art/Sprites8Bit/"))
                 return;
 
@@ -40,6 +49,17 @@ namespace NeneshAdventure.Editor
             else if (p.Contains("/WildWolf/") || p.Contains("/WildBoar/") || p.Contains("/GreatWolf/") || p.Contains("/FrogKing/") || p.Contains("/Fauna/"))
             {
                 s.spritePixelsPerUnit = 24f;
+                s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
+            }
+            else if (p.Contains("/SandMan/"))
+            {
+                // Hombre Arena boss: large detailed frames, bottom-center so the sand base sits on the floor
+                s.spritePixelsPerUnit = 24f;
+                s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
+            }
+            else if (p.Contains("/SandGolem/"))
+            {
+                s.spritePixelsPerUnit = 28f;
                 s.spriteAlignment = (int)SpriteAlignment.BottomCenter;
             }
             else if (p.Contains("/SwampFrog/"))

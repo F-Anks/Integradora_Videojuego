@@ -217,6 +217,25 @@ namespace NeneshAdventure.Core
             ["victory_replay_l2"] = new[] { "REJUGAR NIVEL 2", "REPLAY LEVEL 2", "レベル2を再プレイ", "LEVEL 2 WIEDERHOLEN" },
             ["victory_next_l2"] = new[] { "CONTINUAR A NIVEL 2: EL PANTANO >>", "CONTINUE TO LEVEL 2: SWAMP >>", "レベル2: 沼地へ進む >>", "WEITER ZU LEVEL 2: SUMPF >>" },
 
+            // ===== Level 3: El Desierto =====
+            ["menu_play_l3"] = new[] { "JUGAR NIVEL 3", "PLAY LEVEL 3", "レベル3をプレイ", "LEVEL 3 SPIELEN" },
+            ["biome_3_desc"] = new[] { "Jefe: Hombre Arena\nDisponible", "Boss: Sand Man\nPlayable", "ボス: 砂の巨人\nプレイ可能", "Boss: Sandmann\nSpielbar" },
+            ["banner_level3"] = new[] { "NIVEL 3: ALDEA 2 Y EL DESIERTO", "LEVEL 3: VILLAGE 2 & THE DESERT", "レベル3: 第2の村と砂漠", "LEVEL 3: DORF 2 & DIE WÜSTE" },
+            ["banner_desert_cave"] = new[] { "TUMBA BAJO LAS DUNAS — CRISTALES", "TOMB BENEATH THE DUNES — CRYSTALS", "砂丘の下の墓 — 水晶", "GRAB UNTER DEN DÜNEN — KRISTALLE" },
+            ["prompt_desert_cave_exit"] = new[] { "[E] Salir al desierto", "[E] Exit to desert", "[E] 砂漠へ戻る", "[E] Zur Wüste zurück" },
+            ["boss3_name"] = new[] { "HOMBRE ARENA — SEÑOR DE LAS DUNAS", "SAND MAN — LORD OF THE DUNES", "砂の巨人 — 砂丘の覇者", "SANDMANN — HERR DER DÜNEN" },
+            ["boss3_splash_sub"] = new[] { "TORMENTA VIVIENTE DEL DESIERTO", "LIVING STORM OF THE DESERT", "砂漠に生きる嵐", "LEBENDER STURM DER WÜSTE" },
+            ["hud_quicksand_sink"] = new[] { "¡ARENAS MOVEDIZAS! MUÉVETE", "QUICKSAND! MOVE", "流砂！動け", "TREIBSAND! LAUF" },
+            ["hud_sandstorm"] = new[] { "¡TORMENTA DE ARENA!", "SANDSTORM!", "砂嵐！", "SANDSTURM!" },
+            ["tip_desert_1"] = new[] { "CONSEJO: En el Desierto, las arenas movedizas te hunden si te quedas quieto. ¡Pisa la piedra!", "TIP: In the Desert, quicksand swallows you if you stand still. Step on stone!", "ヒント: 砂漠の流砂で止まると沈みます！石の上へ！", "TIPP: In der Wüste verschlingt dich Treibsand, wenn du stehst. Geh auf Stein!" },
+            ["tip_desert_2"] = new[] { "CONSEJO: Las ráfagas de la tormenta de arena te empujan. ¡Bloquea o espera a que pasen!", "TIP: Sandstorm gusts push you back. Brace or wait them out!", "ヒント: 砂嵐の突風に押し戻される！耐えるか待とう！", "TIPP: Sandsturmböen drücken dich zurück. Warte sie ab!" },
+            ["defeat_title_l3"] = new[] { "HAS CAÍDO EN EL DESIERTO", "YOU FELL IN THE DESERT", "砂漠で倒れてしまった", "IN DER WÜSTE GEFALLEN" },
+            ["victory_title_l3"] = new[] { "¡VICTORIA! EL DESIERTO ES SEGURO", "VICTORY! THE DESERT IS SAFE", "勝利！砂漠は守られた", "SIEG! DIE WÜSTE IST SICHER" },
+            ["victory_stats_l3"] = new[] { "Tiempo: {0}  |  Enemigos derrotados: {1}  |  Oro total: {2}\nJefe Hombre Arena derrotado — Camino a la Montaña desbloqueado", "Time: {0}  |  Enemies defeated: {1}  |  Total Gold: {2}\nSand Man defeated — Road to the Mountain unlocked", "クリア時間: {0}  |  撃破数: {1}  |  合計ゴールド: {2}\n砂の巨人を撃破 — 雪山への道が開通", "Zeit: {0}  |  Besiegte Gegner: {1}  |  Gold: {2}\nSandmann besiegt — Weg zum Gebirge frei" },
+            ["victory_replay_l3"] = new[] { "REJUGAR NIVEL 3", "REPLAY LEVEL 3", "レベル3を再プレイ", "LEVEL 3 WIEDERHOLEN" },
+            ["victory_next_l3"] = new[] { "CONTINUAR A NIVEL 3: EL DESIERTO >>", "CONTINUE TO LEVEL 3: DESERT >>", "レベル3: 砂漠へ進む >>", "WEITER ZU LEVEL 3: WÜSTE >>" },
+            ["prompt_victory_l3"] = new[] { "[E] Camino a la Montaña", "[E] Road to the Mountain", "[E] 雪山への道", "[E] Weg zum Gebirge" },
+
             // C1 Bridge
             ["c1_skip"] = new[] { "[ESPACIO / ESC] SALTAR INTRO >>", "[SPACE / ESC] SKIP INTRO >>", "[SPACE / ESC] スキップ >>", "[LEERTASTE / ESC] ÜBERSPRINGEN >>" }
         };

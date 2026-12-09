@@ -76,6 +76,8 @@ namespace NeneshAdventure.Core
         AudioClip _caveLoop;
         AudioClip _bossLoop;
         AudioClip _bossFrogLoop;
+        AudioClip _desertLoop;
+        AudioClip _bossSandLoop;
         string _currentMusicTag = string.Empty;
 
         void Awake()
@@ -137,6 +139,8 @@ namespace NeneshAdventure.Core
                 "cave" => _caveLoop,
                 "boss" => _bossLoop,
                 "boss_frog" => _bossFrogLoop,
+                "desert" => _desertLoop,
+                "boss_sand" => _bossSandLoop,
                 _ => null
             };
             if (target == null)
@@ -233,6 +237,21 @@ namespace NeneshAdventure.Core
                 new[] { 164.81f, 246.94f, 293.66f, 329.63f, 293.66f, 261.63f, 246.94f, 196f, 164.81f, 329.63f, 392f, 369.99f, 329.63f, 293.66f, 246.94f, 220f,
                         196f, 293.66f, 369.99f, 392f, 369.99f, 329.63f, 293.66f, 246.94f, 220f, 261.63f, 293.66f, 329.63f, 261.63f, 246.94f, 196f, 164.81f },
                 new[] { 82.41f, 82.41f, 98f, 98f, 110f, 98f, 92.5f, 82.41f }
+            );
+
+            // Level 3 Desert: D Phrygian-dominant caravan theme
+            _desertLoop = MakePolyphonicLoop(
+                "Music_Desert_Poly", 16.0f, 0.18f, true, false,
+                new[] { 293.66f, 311.13f, 369.99f, 392f, 440f, 0f, 392f, 369.99f, 311.13f, 293.66f, 0f, 220f, 293.66f, 369.99f, 440f, 466.16f,
+                        440f, 392f, 369.99f, 392f, 440f, 523.25f, 466.16f, 440f, 392f, 369.99f, 311.13f, 369.99f, 293.66f, 0f, 311.13f, 293.66f },
+                new[] { 146.83f, 146.83f, 155.56f, 146.83f, 130.81f, 116.54f, 110f, 146.83f }
+            );
+
+            _bossSandLoop = MakePolyphonicLoop(
+                "Music_BossSand_Poly", 12.8f, 0.22f, true, false,
+                new[] { 293.66f, 440f, 466.16f, 440f, 369.99f, 311.13f, 293.66f, 220f, 293.66f, 587.33f, 523.25f, 466.16f, 440f, 369.99f, 392f, 440f,
+                        466.16f, 440f, 392f, 369.99f, 311.13f, 369.99f, 440f, 523.25f, 587.33f, 523.25f, 466.16f, 440f, 369.99f, 311.13f, 293.66f, 220f },
+                new[] { 73.42f, 73.42f, 77.78f, 73.42f, 73.42f, 65.41f, 58.27f, 73.42f }
             );
         }
 

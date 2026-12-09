@@ -68,6 +68,7 @@ namespace NeneshAdventure.Core
         public bool BossDefeated { get; set; }
         public bool Level1Completed { get; set; }
         public bool Level2Completed { get; set; }
+        public bool Level3Completed { get; set; }
 
         public float MasterVolume { get; private set; } = 0.85f;
         public float MusicVolume { get; private set; } = 0.65f;
@@ -109,6 +110,7 @@ namespace NeneshAdventure.Core
             SfxVolume = PlayerPrefs.GetFloat("nenesh_vol_sfx", 0.85f);
             Level1Completed = PlayerPrefs.GetInt("nenesh_lvl1_done", 0) == 1;
             Level2Completed = PlayerPrefs.GetInt("nenesh_lvl2_done", 0) == 1;
+            Level3Completed = PlayerPrefs.GetInt("nenesh_lvl3_done", 0) == 1;
 
             InitResources();
         }
@@ -326,6 +328,25 @@ namespace NeneshAdventure.Core
             OnEquipmentChanged?.Invoke();
         }
 
+        /// <summary>Level Select shortcut to Level 3 (Desierto): Level 1+2 clear starter pack.</summary>
+        public void ResetForLevel3Direct()
+        {
+            ResetForLevel2Direct();
+            _resources[ResourceType.Gold] = 120;
+            _resources[ResourceType.Wood] = 6;
+            _resources[ResourceType.Stone] = 6;
+            _resources[ResourceType.Coal] = 4;
+            _resources[ResourceType.Leather] = 5;
+            _resources[ResourceType.Potion] = 1;
+            EquippedWeapon = WeaponType.IronShortSword;
+            EquippedShield = ShieldType.ReinforcedBuckler;
+            EquippedArmor = ArmorType.Gambeson;
+            MaxHealth = GetEffectiveMaxHealth();
+            CurrentHealth = MaxHealth;
+            OnInventoryChanged?.Invoke();
+            OnEquipmentChanged?.Invoke();
+        }
+
         public void ResetFullCampaign()
         {
             InitResources();
@@ -373,9 +394,18 @@ namespace NeneshAdventure.Core
             PlayerPrefs.Save();
         }
 
+        public void MarkLevel3Completed()
+        {
+            BossDefeated = true;
+            Level3Completed = true;
+            PlayerPrefs.SetInt("nenesh_lvl3_done", 1);
+            PlayerPrefs.Save();
+        }
+
         public void MarkLevelCompleted(int levelNumber)
         {
-            if (levelNumber == 2) MarkLevel2Completed();
+            if (levelNumber == 3) MarkLevel3Completed();
+            else if (levelNumber == 2) MarkLevel2Completed();
             else MarkLevel1Completed();
         }
 

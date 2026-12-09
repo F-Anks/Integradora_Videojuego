@@ -5,7 +5,7 @@ using NeneshAdventure.Core;
 
 namespace NeneshAdventure.World
 {
-    public enum BiomeVfxMode { Forest, Cave, Swamp }
+    public enum BiomeVfxMode { Forest, Cave, Swamp, Desert }
 
     /// <summary>
     /// Pooled 2D VFX and ambient biome particle system (URP Forward+ safe: never uses SortingGroup,
@@ -42,6 +42,8 @@ namespace NeneshAdventure.World
         ParticleSystem _caveMotesPs;
         ParticleSystem _swampSporesPs;
         ParticleSystem _swampMistPs;
+        ParticleSystem _desertSandPs;
+        ParticleSystem _desertDustPs;
         ParticleSystem _burstPs;
         Material _spriteMat;
         Texture2D _dotTex;
@@ -82,6 +84,19 @@ namespace NeneshAdventure.World
             _swampSporesPs.gameObject.SetActive(false);
             _swampMistPs = CreateAmbientPs("Amb_SwampMist", new Color(0.52f, 0.80f, 0.66f, 0.40f), 0.28f, 10, 0.10f, false);
             _swampMistPs.gameObject.SetActive(false);
+
+            // Level 3 Desert: wind-blown sand grains + slow drifting dust motes
+            _desertSandPs = CreateAmbientPs("Amb_DesertSand", new Color(0.98f, 0.84f, 0.56f, 0.78f), 0.10f, 40, -0.05f, false);
+            var dVel = _desertSandPs.velocityOverLifetime;
+            dVel.x = new ParticleSystem.MinMaxCurve(2.2f, 4.4f);
+            dVel.y = new ParticleSystem.MinMaxCurve(-0.35f, 0.15f);
+            var dEm = _desertSandPs.emission;
+            dEm.rateOverTime = 11f;
+            _desertSandPs.gameObject.SetActive(false);
+            _desertDustPs = CreateAmbientPs("Amb_DesertDust", new Color(0.96f, 0.78f, 0.52f, 0.32f), 0.30f, 12, 0.06f, false);
+            var duVel = _desertDustPs.velocityOverLifetime;
+            duVel.x = new ParticleSystem.MinMaxCurve(0.6f, 1.4f);
+            _desertDustPs.gameObject.SetActive(false);
 
             _burstPs = CreateBurstPs("Pool_BurstParticles");
 
@@ -184,6 +199,8 @@ namespace NeneshAdventure.World
             if (_caveMotesPs != null) _caveMotesPs.gameObject.SetActive(mode == BiomeVfxMode.Cave);
             if (_swampSporesPs != null) _swampSporesPs.gameObject.SetActive(mode == BiomeVfxMode.Swamp);
             if (_swampMistPs != null) _swampMistPs.gameObject.SetActive(mode == BiomeVfxMode.Swamp);
+            if (_desertSandPs != null) _desertSandPs.gameObject.SetActive(mode == BiomeVfxMode.Desert);
+            if (_desertDustPs != null) _desertDustPs.gameObject.SetActive(mode == BiomeVfxMode.Desert);
         }
 
         public void EmitBurst(Vector3 pos, Color color, int count = 10, float speed = 3.5f, float size = 0.16f)
@@ -281,6 +298,8 @@ namespace NeneshAdventure.World
                 if (_leavesPs != null) _leavesPs.transform.position = ambPos + Vector3.up * 2.5f;
                 if (_caveMotesPs != null) _caveMotesPs.transform.position = ambPos;
                 if (_swampSporesPs != null) _swampSporesPs.transform.position = ambPos;
+                if (_desertSandPs != null) _desertSandPs.transform.position = ambPos + Vector3.left * 4f;
+                if (_desertDustPs != null) _desertDustPs.transform.position = ambPos;
                 if (_swampMistPs != null) _swampMistPs.transform.position = ambPos + Vector3.down * 1.4f;
             }
 

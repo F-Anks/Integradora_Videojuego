@@ -10,7 +10,7 @@ namespace NeneshAdventure.World
     /// <summary>
     /// Coordinates campaign level lifecycle: initial run reset, tight camera framing/snap, elapsed timer,
     /// death/respawn at checkpoint with 25% Gold penalty, enemy/boss restoration, Victory transition,
-    /// and seamless continuation to the next level (L1_Bosque -> L2_Pantano).
+    /// and seamless continuation to the next level (L1_Bosque -> L2_Pantano -> L3_Desierto).
     /// </summary>
     public class L1LevelManager : MonoBehaviour
     {
@@ -22,6 +22,10 @@ namespace NeneshAdventure.World
         public string NextSceneTitleKey = "biome_2_name";
         public string AmbientMusicTag = "forest";
         public bool UseSwampAtmosphere;
+        public bool UseDesertAtmosphere;
+        public string NextLevelLabelKey = "";
+
+        BiomeVfxMode LevelAtmosphere => UseDesertAtmosphere ? BiomeVfxMode.Desert : UseSwampAtmosphere ? BiomeVfxMode.Swamp : BiomeVfxMode.Forest;
 
         [Header("Localization Keys")]
         public string ZoneBannerKey = "banner_level1";
@@ -75,7 +79,7 @@ namespace NeneshAdventure.World
                 cam.SnapToTarget();
             }
 
-            WorldVfxPool2D.Instance?.SetBiomeAtmosphere(UseSwampAtmosphere ? BiomeVfxMode.Swamp : BiomeVfxMode.Forest);
+            WorldVfxPool2D.Instance?.SetBiomeAtmosphere(LevelAtmosphere);
             _ui?.ShowZoneBanner(LocalizationTable.Get(ZoneBannerKey));
         }
 
@@ -138,7 +142,7 @@ namespace NeneshAdventure.World
             if (_arena != null && !session.BossDefeated)
                 _arena.ResetForRespawn();
 
-            WorldVfxPool2D.Instance?.SetBiomeAtmosphere(UseSwampAtmosphere ? BiomeVfxMode.Swamp : BiomeVfxMode.Forest);
+            WorldVfxPool2D.Instance?.SetBiomeAtmosphere(LevelAtmosphere);
             GameAudioManager.Instance.PlayMusic(AmbientMusicTag);
             _ui?.HideAllOverlays();
         }

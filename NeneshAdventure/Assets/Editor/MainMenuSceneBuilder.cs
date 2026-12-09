@@ -319,7 +319,7 @@ namespace NeneshAdventure.Editor
                 int col = i % 3;
                 int row = i / 3;
                 Vector2 pos = new Vector2((col - 1) * 440f, row == 0 ? 128f : -162f);
-                bool unlocked = (i == 0 || i == 1);
+                bool unlocked = (i <= 2);
 
                 var slot = UiStyleFactory.CreatePanel(card.transform, $"BiomeSlot_{i + 1}", new Vector2(396f, 258f), pos, UiStyleFactory.PanelCard, true);
 
@@ -343,9 +343,10 @@ namespace NeneshAdventure.Editor
 
                 if (unlocked)
                 {
-                    string btnKey = (i == 1) ? "menu_play_l2" : "menu_play";
+                    string btnKey = (i == 2) ? "menu_play_l3" : (i == 1) ? "menu_play_l2" : "menu_play";
                     var (bGo, lGo) = UiStyleFactory.CreateButton(slot.transform, "PlayBtn", LocalizationTable.Get(btnKey), new Vector2(0f, -88f), new Vector2(330f, 48f), UiStyleFactory.BtnPrimary, 21f);
-                    UnityEventTools.AddPersistentListener(bGo.onClick, i == 1 ? (UnityEngine.Events.UnityAction)ctrl.PlayLevel2 : ctrl.PlayLevel1);
+                    UnityEngine.Events.UnityAction playAction = i == 2 ? ctrl.PlayLevel3 : i == 1 ? (UnityEngine.Events.UnityAction)ctrl.PlayLevel2 : ctrl.PlayLevel1;
+                    UnityEventTools.AddPersistentListener(bGo.onClick, playAction);
                     ctrl.TextBindings.Add(new LocalizedTextBinding { Target = lGo, Key = btnKey });
                 }
                 else
@@ -441,7 +442,8 @@ namespace NeneshAdventure.Editor
                 new EditorBuildSettingsScene("Assets/Scenes/C1_IntroTupu.unity", true),
                 new EditorBuildSettingsScene("Assets/Scenes/MainMenu.unity", true),
                 new EditorBuildSettingsScene("Assets/Scenes/L1_Bosque.unity", true),
-                new EditorBuildSettingsScene("Assets/Scenes/L2_Pantano.unity", true)
+                new EditorBuildSettingsScene("Assets/Scenes/L2_Pantano.unity", true),
+                new EditorBuildSettingsScene("Assets/Scenes/L3_Desierto.unity", true)
             };
         }
     }

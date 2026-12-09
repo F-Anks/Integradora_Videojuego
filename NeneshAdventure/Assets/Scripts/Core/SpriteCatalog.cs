@@ -236,5 +236,53 @@ namespace NeneshAdventure.Core
 
         [Header("Biome Cards (1..6)")]
         public Sprite[] BiomeCards;
+
+        [Header("Level 3 — Desierto: Hombre Arena (Boss)")]
+        public Sprite[] SandManIdle;
+        public Sprite[] SandManTelegraph;
+        public Sprite[] SandManBreath;
+        public Sprite[] SandManWindup;
+        public Sprite[] SandManSlam;
+        public Sprite[] SandManStagger;
+        public Sprite[] SandManEmerge;
+
+        [Header("Level 3 — Desierto: Gólem de Arena")]
+        public Sprite[] SandGolemIdle;
+        public Sprite[] SandGolemWalk;
+        public Sprite[] SandGolemTelegraph;
+        public Sprite[] SandGolemAttack;
+        public Sprite[] SandGolemStagger;
+
+        [Header("Level 3 — Desierto: Environment")]
+        public Sprite BgDesertSky;
+        public Sprite BgDesertDunesFar;
+        public Sprite BgDesertMesasMid;
+        public Sprite BgDesertHaze;
+        public Sprite FgDesertGrass;
+        public Sprite TileDesertSandGround;
+        public Sprite TileDesertSubSand;
+        public Sprite TileDesertRuinFloor;
+        public Sprite TileSandstonePlatform;
+        public Sprite TileDesertCaveRock;
+        public Sprite TileDesertCaveWall;
+        public Sprite PropSaguaro;
+        public Sprite PropCactusSmall;
+        public Sprite PropDesertRock;
+        public Sprite PropBones;
+        public Sprite PropSandColumn;
+        public Sprite PropObelisk;
+        public Sprite PropPalmTree;
+        public Sprite PropDesertTent;
+        public Sprite PropSandArch;
+        public Sprite PropDesertSignpost;
+        public Sprite PropDesertTotem;
+        public Sprite PropDesertCliffSupport;
+        public Sprite PropClayPot;
+        public Sprite PropTumbleweed;
+        public Sprite[] PropQuicksand;
+        public Sprite VfxSandWave;
+        public Sprite VfxSandBolt;
+        public Sprite VfxSandBoltParry;
+        public Sprite[] VfxSandTornado;
     }
 }

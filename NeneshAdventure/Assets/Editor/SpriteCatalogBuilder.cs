@@ -241,6 +241,52 @@ namespace NeneshAdventure.Editor
                 LoadOne("Icons/Card_Biome6_Fortaleza")
             };
 
+            // ===== Level 3: Desierto =====
+            cat.SandManIdle = LoadSeq("SandMan/SandMan_Idle", 4);
+            cat.SandManTelegraph = LoadSeq("SandMan/SandMan_Telegraph", 3);
+            cat.SandManBreath = LoadSeq("SandMan/SandMan_Breath", 2);
+            cat.SandManWindup = LoadSeq("SandMan/SandMan_Windup", 1);
+            cat.SandManSlam = LoadSeq("SandMan/SandMan_Slam", 3);
+            cat.SandManStagger = LoadSeq("SandMan/SandMan_Stagger", 2);
+            cat.SandManEmerge = LoadSeq("SandMan/SandMan_Emerge", 4);
+
+            cat.SandGolemIdle = LoadSeq("SandGolem/SandGolem_Idle", 4);
+            cat.SandGolemWalk = LoadSeq("SandGolem/SandGolem_Walk", 4);
+            cat.SandGolemTelegraph = LoadSeq("SandGolem/SandGolem_Telegraph", 2);
+            cat.SandGolemAttack = LoadSeq("SandGolem/SandGolem_Attack", 3);
+            cat.SandGolemStagger = LoadSeq("SandGolem/SandGolem_Stagger", 1);
+
+            cat.BgDesertSky = LoadOne("Environment/Bg_DesertSky");
+            cat.BgDesertDunesFar = LoadOne("Environment/Bg_DesertDunesFar");
+            cat.BgDesertMesasMid = LoadOne("Environment/Bg_DesertMesasMid");
+            cat.BgDesertHaze = LoadOne("Environment/Bg_DesertHaze");
+            cat.FgDesertGrass = LoadOne("Environment/Fg_DesertGrass");
+            cat.TileDesertSandGround = LoadOne("Environment/Tile_DesertSandGround");
+            cat.TileDesertSubSand = LoadOne("Environment/Tile_DesertSubSand");
+            cat.TileDesertRuinFloor = LoadOne("Environment/Tile_DesertRuinFloor");
+            cat.TileSandstonePlatform = LoadOne("Environment/Tile_SandstonePlatform");
+            cat.TileDesertCaveRock = LoadOne("Environment/Tile_DesertCaveRock");
+            cat.TileDesertCaveWall = LoadOne("Environment/Tile_DesertCaveWall");
+            cat.PropSaguaro = LoadOne("Environment/Prop_Saguaro");
+            cat.PropCactusSmall = LoadOne("Environment/Prop_CactusSmall");
+            cat.PropDesertRock = LoadOne("Environment/Prop_DesertRock");
+            cat.PropBones = LoadOne("Environment/Prop_Bones");
+            cat.PropSandColumn = LoadOne("Environment/Prop_SandColumn");
+            cat.PropObelisk = LoadOne("Environment/Prop_Obelisk");
+            cat.PropPalmTree = LoadOne("Environment/Prop_PalmTree");
+            cat.PropDesertTent = LoadOne("Environment/Prop_DesertTent");
+            cat.PropSandArch = LoadOne("Environment/Prop_SandArch");
+            cat.PropDesertSignpost = LoadOne("Environment/Prop_DesertSignpost");
+            cat.PropDesertTotem = LoadOne("Environment/Prop_DesertTotem");
+            cat.PropDesertCliffSupport = LoadOne("Environment/Prop_DesertCliffSupport");
+            cat.PropClayPot = LoadOne("Environment/Prop_ClayPot");
+            cat.PropTumbleweed = LoadOne("Environment/Prop_Tumbleweed");
+            cat.PropQuicksand = LoadSeq("Environment/Prop_Quicksand", 3);
+            cat.VfxSandWave = LoadOne("VFX/VFX_SandWave");
+            cat.VfxSandBolt = LoadOne("VFX/VFX_SandBolt");
+            cat.VfxSandBoltParry = LoadOne("VFX/VFX_SandBolt_Parry");
+            cat.VfxSandTornado = LoadSeq("VFX/VFX_SandTornado", 3);
+
             EditorUtility.SetDirty(cat);
             AssetDatabase.SaveAssets();
             Debug.Log("[SpriteCatalogBuilder] Built complete SpriteCatalog at " + CatalogPath);
